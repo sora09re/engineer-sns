@@ -1,4 +1,3 @@
-/* フォロー中のボタンは、ホバーすると赤い「フォロー解除」の見た目にする */
 @media (hover: hover) {
 	.unfollow:where(:not([data-disabled], :disabled)):hover {
 		--button-hover: var(--mantine-color-white);

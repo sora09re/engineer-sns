@@ -1,7 +1,6 @@
 import "@mantine/core/styles.css";
 import "@mantine/dropzone/styles.css";
 import "@mantine/notifications/styles.css";
-import "./global.css";
 
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
@@ -13,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { onSignedOut } from "@/entities/account";
 
 import { queryClient, router } from "./router";
-import { theme } from "./theme";
+import { cssVariablesResolver, theme } from "./theme";
 
 onSignedOut(() => {
 	queryClient.clear();
@@ -28,7 +27,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
 	<StrictMode>
 		<QueryClientProvider client={queryClient}>
-			<MantineProvider theme={theme}>
+			<MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
 				<Notifications />
 				<RouterProvider router={router} />
 			</MantineProvider>

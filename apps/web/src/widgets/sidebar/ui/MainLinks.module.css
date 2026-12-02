@@ -12,8 +12,3 @@
 		background-color: var(--mantine-color-gray-0);
 	}
 }
-
-/* v6 の ThemeIcon は中のアイコンが 24px に収まる大きさだった */
-.icon {
-	--ti-size: 26px;
-}
