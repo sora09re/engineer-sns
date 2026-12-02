@@ -128,6 +128,36 @@ test("前のページがないとき、投稿の詳細で投稿を削除する�
 	await expect(postCard(page, content)).toHaveCount(0);
 });
 
+test("投稿の詳細の「戻る」で、開く前のページに戻る", async ({ page }) => {
+	const content = uniqueText("プロフィールから開く投稿");
+	await page.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
+	await page.getByRole("main").getByRole("button", { name: "投稿する" }).click();
+	await page.getByRole("navigation").getByRole("link", { name: "プロフィール" }).click();
+	await expect(page).toHaveTitle("プロフィール | Engineer-SNS");
+	await postCard(page, content).getByText(content).click();
+	await expect(page).toHaveTitle("投稿 | Engineer-SNS");
+
+	await page.getByRole("button", { name: "戻る" }).click();
+
+	await expect(page).toHaveTitle("プロフィール | Engineer-SNS");
+});
+
+test("共有された投稿を新しいタブで開くと、「戻る」でタイムラインに行く", async ({ page }) => {
+	const content = uniqueText("共有される投稿");
+	await page.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
+	await page.getByRole("main").getByRole("button", { name: "投稿する" }).click();
+	await postCard(page, content).getByText(content).click();
+	await expect(page).toHaveTitle("投稿 | Engineer-SNS");
+	const tab = await page.context().newPage();
+	await tab.goto(page.url());
+	await expect(tab).toHaveTitle("投稿 | Engineer-SNS");
+
+	await tab.getByRole("button", { name: "戻る" }).click();
+
+	await expect(tab).toHaveURL(/\/$/);
+	await expect(tab).toHaveTitle("ホーム | Engineer-SNS");
+});
+
 test("投稿の詳細でコメントを削除しても、詳細のページに残る", async ({ page }) => {
 	const content = uniqueText("コメントを消す投稿");
 	const comment = uniqueText("消すコメント");
