@@ -13,13 +13,13 @@ beforeAll(() => {
 });
 
 const blank: UserValues = {
-	bio: "",
+	bio: null,
 	email: "new@example.com",
-	location: "",
+	location: null,
 	name: "新規 太郎",
-	profile_image_url: "",
+	profile_image_url: null,
 	username: "",
-	website: "",
+	website: null,
 };
 
 const setup = (props: { initialValues?: UserValues; withEmail?: boolean } = {}) => {
@@ -78,6 +78,24 @@ describe("UserValuesForm", () => {
 		expect(onSubmit).toHaveBeenCalledWith({
 			imageFile: null,
 			values: { ...blank, username: "taro", location: "Fukuoka" },
+		});
+	});
+
+	it("ウェブサイトが http(s) の URL でなければ、理由を出して送信しない", async () => {
+		const { onSubmit, submit, user } = setup({ initialValues: { ...blank, username: "taro" } });
+
+		await user.type(screen.getByLabelText(/ウェブサイト/), "example.com");
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"ウェブサイトは http:// か https:// で始まる URL を入力してください。",
+		);
+		expect(submit).toBeDisabled();
+
+		await user.clear(screen.getByLabelText(/ウェブサイト/));
+		await user.type(screen.getByLabelText(/ウェブサイト/), "https://example.com");
+		await user.click(submit);
+		expect(onSubmit).toHaveBeenCalledWith({
+			imageFile: null,
+			values: { ...blank, username: "taro", website: "https://example.com" },
 		});
 	});
 

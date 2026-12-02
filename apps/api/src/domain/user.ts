@@ -3,10 +3,10 @@ export type User = {
 	name: string;
 	username: string;
 	email: string;
-	bio?: string;
-	location?: string;
-	website?: string;
-	profileImageUrl?: string;
+	bio: string | null;
+	location: string | null;
+	website: string | null;
+	profileImageUrl: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 };

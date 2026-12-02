@@ -20,15 +20,15 @@ vi.mock("../api/useUpdateCurrentUser", () => {
 
 const alice: LoginUser = {
 	id: "00000000-0000-0000-0000-000000000001",
-	bio: "",
+	bio: null,
 	created_at: "2026-01-01T00:00:00Z",
 	email: "alice@example.com",
-	location: undefined,
+	location: null,
 	name: "Alice",
-	profile_image_url: undefined,
+	profile_image_url: null,
 	updated_at: "2026-01-01T00:00:00Z",
 	username: "alice",
-	website: undefined,
+	website: null,
 };
 
 const ui = (opened: boolean) => {

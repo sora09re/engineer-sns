@@ -4,7 +4,7 @@ import { Dropzone } from "@mantine/dropzone";
 import { PROFILE_IMAGE_MAX_SIZE, PROFILE_IMAGE_MIME_TYPES } from "@engineer-sns/shared/rules";
 
 interface ImageUploadProps {
-	imageUrl?: string;
+	imageUrl: string | null;
 	onDrop: (acceptedFiles: File[]) => void;
 }
 

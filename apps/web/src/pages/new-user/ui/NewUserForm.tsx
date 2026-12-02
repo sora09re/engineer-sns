@@ -30,13 +30,13 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 				<Box style={{ marginTop: 15 }}>
 					<UserValuesForm
 						initialValues={{
-							bio: "",
+							bio: null,
 							email: account.email ?? "",
-							location: "",
+							location: null,
 							name: account.name ?? "",
-							profile_image_url: account.avatarUrl ?? "",
+							profile_image_url: account.avatarUrl ?? null,
 							username: "",
-							website: "",
+							website: null,
 						}}
 						withEmail
 						submitLabel="送信"

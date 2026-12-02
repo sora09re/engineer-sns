@@ -48,13 +48,13 @@ const newUser = {
 const websiteMessage = "ウェブサイトは http:// か https:// で始まる URL を入力してください。";
 
 describe("POST /api/me", () => {
-	test("任意の項目を送らなければ、どれも null で返る", async () => {
+	test("任意の項目が空なら、どれも null で返る", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const accountId = await createAccount(db, "new@example.com");
-			const { name, username, email } = newUser;
+			const empty = { bio: "", location: " ", website: null, profile_image_url: null };
 
-			const res = await send("POST", "/api/me", accountId, { name, username, email, bio: "" });
+			const res = await send("POST", "/api/me", accountId, { ...newUser, ...empty });
 
 			expect(res.status).toBe(201);
 			expect((await res.json()) as LoginUserResponse).toMatchObject({

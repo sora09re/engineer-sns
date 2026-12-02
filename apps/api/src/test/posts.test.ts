@@ -166,6 +166,10 @@ describe("GET /api/posts/timeline", () => {
 						name: "me",
 						updated_at: expect.any(String),
 						username: "me",
+						bio: null,
+						location: null,
+						website: null,
+						profile_image_url: null,
 					},
 				},
 			]);

@@ -7,14 +7,22 @@ import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
 import { toLoginUserResponse } from "../responses";
 
+const optionalText = z
+	.string()
+	.trim()
+	.nullable()
+	.transform((value) => {
+		return value || null;
+	});
+
 const userValuesSchema = z.object({
 	name: z.string(),
 	username: z.string(),
 	email: z.string(),
-	bio: z.string().optional(),
-	location: z.string().optional(),
-	website: z.string().optional(),
-	profile_image_url: z.string().optional(),
+	bio: optionalText,
+	location: optionalText,
+	website: optionalText,
+	profile_image_url: optionalText,
 });
 
 const invalidBody = () => {
@@ -43,13 +51,6 @@ const profileImageBody = zValidator(
 	},
 );
 
-const toUserValues = <T extends { profile_image_url?: string }>({
-	profile_image_url,
-	...rest
-}: T) => {
-	return { ...rest, profileImageUrl: profile_image_url };
-};
-
 export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);
 	return new Hono()
@@ -58,16 +59,18 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			return c.json(user && toLoginUserResponse(user));
 		})
 		.post("/", auth, registerBody, async (c) => {
+			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.registerUser({
 				accountId: c.var.accountId,
-				values: toUserValues(c.req.valid("json")),
+				values: { ...rest, profileImageUrl: profile_image_url },
 			});
 			return c.json(toLoginUserResponse(user), 201);
 		})
 		.patch("/", auth, updateBody, async (c) => {
+			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.updateCurrentUser({
 				accountId: c.var.accountId,
-				values: toUserValues(c.req.valid("json")),
+				values: { ...rest, profileImageUrl: profile_image_url },
 			});
 			return c.json(toLoginUserResponse(user));
 		})

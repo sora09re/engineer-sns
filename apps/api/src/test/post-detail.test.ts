@@ -37,6 +37,10 @@ describe("GET /api/posts/:postId", () => {
 					name: "author",
 					updated_at: expect.any(String),
 					username: "author",
+					bio: null,
+					location: null,
+					website: null,
+					profile_image_url: null,
 				},
 			});
 		});
