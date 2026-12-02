@@ -82,6 +82,39 @@ describe("NewPostForm", () => {
 		expect(button).toBeEnabled();
 	});
 
+	it.each(["Meta", "Control"])(
+		"%s+Enter で本文を投稿として送り、送れたら空にする",
+		async (modifier) => {
+			const onPosted = vi.fn();
+			const { user } = setup({ onPosted });
+
+			await user.type(screen.getByPlaceholderText("今どうしてる？"), "こんにちは");
+			await user.keyboard(`{${modifier}>}{Enter}{/${modifier}}`);
+
+			await waitFor(() => expect(onPosted).toHaveBeenCalledOnce());
+			expect(server.requests).toEqual([{ path: "/api/posts", body: { content: "こんにちは" } }]);
+			expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("");
+		},
+	);
+
+	it("Enter だけでは送らず改行する", async () => {
+		const { user } = setup({});
+
+		await user.type(screen.getByPlaceholderText("今どうしてる？"), "一行目{Enter}");
+
+		expect(server.requests).toEqual([]);
+		expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("一行目\n");
+	});
+
+	it("本文が空白だけなら Meta+Enter でも送らない", async () => {
+		const { user } = setup({});
+
+		await user.type(screen.getByPlaceholderText("今どうしてる？"), "  ");
+		await user.keyboard("{Meta>}{Enter}{/Meta}");
+
+		expect(server.requests).toEqual([]);
+	});
+
 	it("送れなかったら本文を残す", async () => {
 		server.status = 500;
 		const onPosted = vi.fn();
