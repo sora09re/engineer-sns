@@ -6,7 +6,7 @@ export const searchPosts = (deps: { posts: PostRepository }) => {
 		if (!input.keyword.trim()) {
 			return [];
 		}
-		const posts = await deps.posts.searchTopLevel(input.keyword);
+		const posts = await deps.posts.searchTopLevel(input.keyword, input.accountId);
 		return posts.map((post) => toPostSummary(post, input.accountId));
 	};
 };
