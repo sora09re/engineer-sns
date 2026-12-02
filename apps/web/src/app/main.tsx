@@ -27,7 +27,11 @@ if (!rootElement) {
 createRoot(rootElement).render(
 	<StrictMode>
 		<QueryClientProvider client={queryClient}>
-			<MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
+			<MantineProvider
+				theme={theme}
+				cssVariablesResolver={cssVariablesResolver}
+				defaultColorScheme="auto"
+			>
 				<Notifications />
 				<RouterProvider router={router} />
 			</MantineProvider>

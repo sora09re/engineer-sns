@@ -19,7 +19,7 @@ const MainLinkContent = ({ icon, label }: MainLinkContentProps) => {
 	return (
 		<Box className={classes.link}>
 			<Group>
-				<ThemeIcon color="white" size={26}>
+				<ThemeIcon size={26} bg="var(--mantine-color-body)" c="bright">
 					{icon}
 				</ThemeIcon>
 				<Text size="lg">{label}</Text>
@@ -32,20 +32,14 @@ export const MainLinks = ({ currentUserId }: MainLinksProps) => {
 	return (
 		<div>
 			<Link to="/" style={linkStyle}>
-				<MainLinkContent
-					icon={<IconHome2 size="2.0rem" stroke={1.5} color="black" />}
-					label="ホーム"
-				/>
+				<MainLinkContent icon={<IconHome2 size="2.0rem" stroke={1.5} />} label="ホーム" />
 			</Link>
 			<Link to="/search" style={linkStyle}>
-				<MainLinkContent
-					icon={<IconSearch size="2.0rem" stroke={1.5} color="black" />}
-					label="検索"
-				/>
+				<MainLinkContent icon={<IconSearch size="2.0rem" stroke={1.5} />} label="検索" />
 			</Link>
 			<Link to="/profile/$userId" params={{ userId: currentUserId }} style={linkStyle}>
 				<MainLinkContent
-					icon={<IconUserCircle size="2.0rem" stroke={1.5} color="black" />}
+					icon={<IconUserCircle size="2.0rem" stroke={1.5} />}
 					label="プロフィール"
 				/>
 			</Link>

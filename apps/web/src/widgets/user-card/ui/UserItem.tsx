@@ -15,7 +15,7 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 		<Box
 			p="md"
 			w="100%"
-			style={{ borderBottom: "1px solid #E9ECEF", cursor: "pointer" }}
+			style={{ borderBottom: "1px solid var(--app-color-border)", cursor: "pointer" }}
 			onClick={() => {
 				return navigate({ to: "/profile/$userId", params: { userId: propsUser.id } });
 			}}
@@ -33,7 +33,7 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 								params={{ userId: propsUser.id }}
 								style={{ textDecoration: "none" }}
 							>
-								<Text fw={700} c="black">
+								<Text fw={700} c="bright">
 									{propsUser.name}
 								</Text>
 							</Link>

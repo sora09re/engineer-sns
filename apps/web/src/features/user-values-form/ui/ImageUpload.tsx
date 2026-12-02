@@ -55,7 +55,13 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({ imageUrl, onDrop }) =>
 							style={{ cursor: "pointer" }}
 						/>
 					) : (
-						<Center h={120} w={120} bg="gray.0" c="gray.6" style={{ cursor: "pointer" }}>
+						<Center
+							h={120}
+							w={120}
+							bg="var(--app-color-placeholder)"
+							c="dimmed"
+							style={{ cursor: "pointer" }}
+						>
 							<PlaceholderIcon />
 						</Center>
 					)}

@@ -1,5 +1,5 @@
 .inputLabel {
-	color: var(--mantine-color-gray-9);
+	color: var(--app-color-label);
 	font-weight: 500;
 }
 

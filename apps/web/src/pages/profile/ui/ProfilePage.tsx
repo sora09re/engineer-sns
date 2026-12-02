@@ -26,7 +26,7 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 				p="xl"
 				w="100%"
 				style={{
-					borderBottom: "1px solid #E9ECEF",
+					borderBottom: "1px solid var(--app-color-border)",
 				}}
 			>
 				<ProfileHeader user={profile} />

@@ -37,7 +37,7 @@ export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
 				<Flex justify="center" align="center" mt="sm">
 					<IconLink size="1.2rem" />
 					<Space w={10} />
-					<a href={user.website} style={{ color: "#197ABC" }}>
+					<a href={user.website} style={{ color: "var(--app-color-link)" }}>
 						{user.website}
 					</a>
 				</Flex>
