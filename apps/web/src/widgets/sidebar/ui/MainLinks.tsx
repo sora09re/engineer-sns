@@ -19,7 +19,7 @@ const MainLinkContent = ({ icon, label }: MainLinkContentProps) => {
 	return (
 		<Box className={classes.link}>
 			<Group>
-				<ThemeIcon color="white" className={classes.icon}>
+				<ThemeIcon color="white" size={26}>
 					{icon}
 				</ThemeIcon>
 				<Text size="lg">{label}</Text>

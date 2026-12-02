@@ -1,0 +1,20 @@
+.inputLabel {
+	color: var(--mantine-color-gray-9);
+	font-weight: 500;
+}
+
+.inputRequired {
+	font-weight: 500;
+}
+
+.inputSection[data-position="left"] {
+	color: var(--mantine-color-gray-5);
+}
+
+.inputWrapper[data-with-left-section] {
+	--input-padding-inline-start: 36px;
+}
+
+.tabLabel {
+	text-align: center;
+}
