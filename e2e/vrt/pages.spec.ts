@@ -110,6 +110,14 @@ test.describe("ログイン済み（Alice）", () => {
 		await capture(page, "menu-post");
 	});
 
+	test("アカウントメニュー", async ({ page }) => {
+		await page.goto("/");
+		await page.getByRole("button", { name: "アカウントメニュー" }).click();
+		await expect(page.getByRole("radio", { name: "システム" })).toBeChecked();
+		await expect(page.getByText("テーマ")).toBeVisible();
+		await capture(page, "menu-account");
+	});
+
 	test("404", async ({ page }) => {
 		await page.goto("/posts/00000000-0000-0000-0000-000000000000");
 		await expect(page.getByText("ページが見つかりません。")).toBeVisible();
