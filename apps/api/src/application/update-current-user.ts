@@ -2,11 +2,11 @@ import { findUserValuesError, type User, type UserValues } from "../domain/user"
 import { assertUsernameAvailable } from "./assert-username-available";
 import { ValidationError } from "./errors";
 import type { UserRepository } from "./ports";
-import { requireLoginUser } from "./require-login-user";
+import { requireLoginUser } from "./guards";
 
 export const updateCurrentUser = (deps: { users: UserRepository }) => {
 	return async (input: { accountId: string; values: Partial<UserValues> }): Promise<User> => {
-		await requireLoginUser(deps, { accountId: input.accountId });
+		await requireLoginUser(deps.users, input.accountId);
 		const error = findUserValuesError(input.values);
 		if (error) {
 			throw new ValidationError(error);

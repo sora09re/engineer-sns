@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { LoginUser } from "@engineer-sns/shared";
+import type { LoginUser } from "@/shared/api";
 
 import { EditProfileModal } from "./EditProfileModal";
 
@@ -23,9 +23,12 @@ const alice: LoginUser = {
 	bio: "",
 	created_at: "2026-01-01T00:00:00Z",
 	email: "alice@example.com",
+	location: undefined,
 	name: "Alice",
+	profile_image_url: undefined,
 	updated_at: "2026-01-01T00:00:00Z",
 	username: "alice",
+	website: undefined,
 };
 
 const ui = (opened: boolean) => {

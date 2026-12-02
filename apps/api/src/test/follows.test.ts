@@ -1,4 +1,4 @@
-import type { ProfileType, UserView } from "@engineer-sns/shared";
+import type { ProfileResponse, UserViewResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -11,11 +11,11 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const target = await createUser(db, "target");
 	const isFollowing = async (accountId: string, userId: string) => {
 		const res = await app.get(`/api/users/${userId}`, accountId);
-		return ((await res.json()) as ProfileType).is_following;
+		return ((await res.json()) as ProfileResponse).is_following;
 	};
 	const usernames = async (path: string) => {
 		const res = await app.get(path, me.id);
-		return ((await res.json()) as UserView[]).map((user) => user.username);
+		return ((await res.json()) as UserViewResponse[]).map((user) => user.username);
 	};
 	return { ...app, me, target, isFollowing, usernames };
 };
@@ -207,7 +207,7 @@ describe("一覧のユーザー", () => {
 			await follow(db, me.id, target.id);
 
 			for (const path of [`/api/users/${target.id}/followers`, `/api/users/${me.id}/followees`]) {
-				const [user] = (await (await get(path, me.id)).json()) as UserView[];
+				const [user] = (await (await get(path, me.id)).json()) as UserViewResponse[];
 				expect(user).not.toHaveProperty("email");
 			}
 		});
@@ -224,7 +224,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			await follow(db, stranger.id, me.id);
 
 			const res = await get(`/api/users/${me.id}/followers`, me.id);
-			const followers = (await res.json()) as UserView[];
+			const followers = (await res.json()) as UserViewResponse[];
 
 			expect(
 				followers.map(({ username, is_following, can_follow }) => {
@@ -243,7 +243,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			await follow(db, target.id, me.id);
 
 			const res = await get(`/api/users/${target.id}/followees`, me.id);
-			const [user] = (await res.json()) as UserView[];
+			const [user] = (await res.json()) as UserViewResponse[];
 
 			expect(user).toMatchObject({ id: me.id, is_following: false, can_follow: false });
 		});

@@ -1,6 +1,11 @@
-import type { Account } from "@engineer-sns/shared";
-
 import { supabase } from "@/shared/api";
+
+export type Account = {
+	id: string;
+	email?: string;
+	name?: string;
+	avatarUrl?: string;
+};
 
 export const getSignedInAccount = async (): Promise<Account | null> => {
 	const {

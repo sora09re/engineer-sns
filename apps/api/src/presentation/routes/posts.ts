@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
-import { toPostType } from "../responses";
+import { toPostResponse } from "../responses";
 
 const postBody = zValidator("json", z.object({ content: z.string() }), (result) => {
 	if (!result.success) {
@@ -18,33 +18,33 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	return new Hono()
 		.get("/timeline", auth, async (c) => {
 			const timeline = await useCases.getTimeline(c.var.accountId);
-			return c.json(timeline.map(toPostType));
+			return c.json(timeline.map(toPostResponse));
 		})
 		.get("/search", auth, async (c) => {
 			const results = await useCases.searchPosts({
 				accountId: c.var.accountId,
 				keyword: c.req.query("q") ?? "",
 			});
-			return c.json(results.map(toPostType));
+			return c.json(results.map(toPostResponse));
 		})
 		.get("/:postId", auth, async (c) => {
 			const post = await useCases.getPost({
 				accountId: c.var.accountId,
 				postId: c.req.param("postId"),
 			});
-			return c.json(toPostType(post));
+			return c.json(toPostResponse(post));
 		})
 		.get("/:postId/comments", auth, async (c) => {
 			const comments = await useCases.getComments({
 				accountId: c.var.accountId,
 				postId: c.req.param("postId"),
 			});
-			return c.json(comments.map(toPostType));
+			return c.json(comments.map(toPostResponse));
 		})
 		.post("/", auth, postBody, async (c) => {
 			const { content } = c.req.valid("json");
 			const post = await useCases.createPost({ accountId: c.var.accountId, content });
-			return c.json(toPostType(post), 201);
+			return c.json(toPostResponse(post), 201);
 		})
 		.post("/:postId/comments", auth, postBody, async (c) => {
 			const { content } = c.req.valid("json");
@@ -53,7 +53,7 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 				postId: c.req.param("postId"),
 				content,
 			});
-			return c.json(toPostType(comment), 201);
+			return c.json(toPostResponse(comment), 201);
 		})
 		.delete("/:postId", auth, async (c) => {
 			await useCases.deletePost({

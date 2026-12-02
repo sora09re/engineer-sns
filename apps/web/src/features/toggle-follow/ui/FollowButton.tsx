@@ -1,7 +1,7 @@
 import { Button } from "@mantine/core";
 import { useState } from "react";
 
-import type { UserView } from "@engineer-sns/shared";
+import type { UserView } from "@/shared/api";
 
 import { notifyMutation } from "@/shared/lib";
 

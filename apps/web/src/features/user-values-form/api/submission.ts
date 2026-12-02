@@ -1,6 +1,4 @@
-import type { UserValues } from "@engineer-sns/shared";
-
-import { api, parse } from "@/shared/api";
+import { api, parse, type UserValues } from "@/shared/api";
 
 export type UserValuesSubmission = {
 	imageFile: File | null;

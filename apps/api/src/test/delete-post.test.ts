@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -11,7 +11,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const other = await createUser(db, "other");
 	const createPost = async (accountId: string, content: string) => {
 		const res = await app.send("POST", "/api/posts", accountId, { content });
-		return (await res.json()) as PostType;
+		return (await res.json()) as PostResponse;
 	};
 	return { ...app, me, other, createPost };
 };
@@ -65,7 +65,7 @@ describe("DELETE /api/posts/:postId", () => {
 			const commentRes = await send("POST", `/api/posts/${post.id}/comments`, other.id, {
 				content: "コメント",
 			});
-			const comment = (await commentRes.json()) as PostType;
+			const comment = (await commentRes.json()) as PostResponse;
 
 			await send("DELETE", `/api/posts/${post.id}`, me.id);
 

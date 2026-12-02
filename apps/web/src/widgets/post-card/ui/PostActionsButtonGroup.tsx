@@ -4,7 +4,7 @@ import { IconMessageCircle2, IconThumbUp } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 
 import { useToggleLike } from "../api/useToggleLike";
-import type { PostType } from "@engineer-sns/shared";
+import type { PostType } from "@/shared/api";
 
 import { notifyMutation } from "@/shared/lib";
 

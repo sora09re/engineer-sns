@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { and, eq, sql } from "drizzle-orm";
 
 import type { Db } from "../infrastructure/db/client";
@@ -48,7 +48,7 @@ export const createPost = async (
 ) => {
 	const path = values.parentPostId ? `/api/posts/${values.parentPostId}/comments` : "/api/posts";
 	const res = await request(db, "POST", path, values.userId, { content: values.content });
-	const post = (await res.json()) as PostType;
+	const post = (await res.json()) as PostResponse;
 	if (values.createdAt) {
 		const createdAt = new Date(values.createdAt);
 		await db.update(posts).set({ createdAt }).where(eq(posts.id, post.id));

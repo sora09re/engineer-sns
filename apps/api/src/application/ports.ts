@@ -24,11 +24,11 @@ export type UserRepository = {
 
 export type PostRepository = {
 	findById: (postId: string) => Promise<Post | null>;
-	findSummaryById: (postId: string) => Promise<PostRecord | null>;
-	findTopLevelByAuthors: (authorIds: string[]) => Promise<PostRecord[]>;
-	findCommentsOf: (postId: string) => Promise<PostRecord[]>;
-	findByAuthor: (authorId: string) => Promise<PostRecord[]>;
-	searchTopLevel: (keyword: string) => Promise<PostRecord[]>;
+	findSummaryById: (postId: string, viewerId: string) => Promise<PostRecord | null>;
+	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostRecord[]>;
+	findCommentsOf: (postId: string, viewerId: string) => Promise<PostRecord[]>;
+	findByAuthor: (authorId: string, viewerId: string) => Promise<PostRecord[]>;
+	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostRecord[]>;
 	create: (values: {
 		authorId: string;
 		content: string;
