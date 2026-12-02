@@ -1,5 +1,6 @@
-import { createAppFromEnv } from "@engineer-sns/api";
 import { handle } from "hono/vercel";
+
+import { createAppFromEnv } from "./index";
 
 const handler = handle(createAppFromEnv());
 
