@@ -55,7 +55,7 @@ pnpm test       # 単体テスト。API のテストは apps/api/.env.local の 
 pnpm mutation   # Mutation Testing（Stryker）。packages/shared と apps/web の純粋なロジックが対象。結果は各パッケージの reports/mutation/index.html
 ```
 
-スキーマを変えたら（`supabase/migrations` に SQL を足したら）、`apps/api/src/infrastructure/db/schema.ts` も合わせて手で直す。
+スキーマを変えたら（`supabase/migrations` に SQL を足したら）、`apps/api/src/infrastructure/db/schema.ts` も合わせて直す。直し忘れて列の名前・型・NOT NULL がずれると、`pnpm test` の `apps/api/src/test/schema.test.ts` が落ちる。
 
 # E2E / VRT
 
