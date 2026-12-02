@@ -45,6 +45,11 @@ if (typeof window !== "undefined") {
 			dispatchEvent: () => false,
 		};
 	};
+	window.ResizeObserver ??= class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
+	};
 	if (!("fonts" in document)) {
 		Object.defineProperty(document, "fonts", {
 			value: { addEventListener: () => {}, removeEventListener: () => {} },

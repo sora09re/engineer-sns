@@ -2,6 +2,7 @@ import { Box, Button, Modal, Space } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 
 import { AccountButton } from "./AccountButton";
+import { ColorSchemeControl } from "./ColorSchemeControl";
 import { LogoutButton } from "./LogoutButton";
 import { MainLinks } from "./MainLinks";
 import { NewPostForm } from "@/features/create-post";
@@ -40,6 +41,8 @@ export const Sidebar = () => {
 				</Modal>
 				<Space h="md" />
 				<LogoutButton />
+				<Space h="md" />
+				<ColorSchemeControl />
 			</Box>
 			<Box>
 				<AccountButton currentUser={currentUser} />
