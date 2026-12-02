@@ -1,5 +1,3 @@
--- シード用のアカウント。public.users はこれらの ID を参照する。
--- パスワードは持たせない（ローカルでは GitHub ログインした自分のアカウントから閲覧する想定）。
 -- トークン系のカラムは空文字にする。NULL のままだと Auth サーバーがユーザー一覧を読めない
 -- （admin API の GET /admin/users が "converting NULL to string is unsupported" で失敗する）。
 INSERT INTO auth.users (
