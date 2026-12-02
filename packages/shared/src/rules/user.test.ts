@@ -86,3 +86,26 @@ describe("findUserValuesError", () => {
 		);
 	});
 });
+
+describe("findUserValuesError のウェブサイト", () => {
+	const message = "ウェブサイトは http:// か https:// で始まる URL を入力してください。";
+
+	it.each(["https://example.com", "http://example.com/path?q=1", " https://example.com ", ""])(
+		"%j は受け付ける",
+		(website) => {
+			expect(findUserValuesError({ website })).toBe(null);
+		},
+	);
+
+	it("null と、渡さないときは受け付ける", () => {
+		expect(findUserValuesError({ website: null })).toBe(null);
+		expect(findUserValuesError({})).toBe(null);
+	});
+
+	it.each(["example.com", "/users/me", "javascript:alert(1)", "ftp://example.com", "https://"])(
+		"%j は断る",
+		(website) => {
+			expect(findUserValuesError({ website })).toBe(message);
+		},
+	);
+});
