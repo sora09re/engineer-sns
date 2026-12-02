@@ -40,11 +40,11 @@ export const SignInPage = () => {
 				<Text style={{ marginBottom: 20 }}>
 					採用担当の方は「Githubでログイン」ボタン押下後に表示されるGithubログイン画面にて下記の情報をご入力ください。
 				</Text>
-				<Text style={{ marginBottom: 20 }}>
+				<Box style={{ marginBottom: 20 }}>
 					<Text>【ログイン情報 (採用担当者用)】</Text>
 					<Text>ユーザー名：Engineer-1234</Text>
 					<Text>パスワード：EngineerTestUser1234</Text>
-				</Text>
+				</Box>
 				<Button fullWidth variant="outline" color="dark" onClick={handleSignIn}>
 					Githubでログイン
 				</Button>
