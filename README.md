@@ -34,7 +34,7 @@ pnpm workspace のモノレポ。
 | ----------------- | ------------------------------------------------------------------ |
 | `apps/web`        | SPA（React + Vite）                                                |
 | `apps/api`        | API サーバー（Hono）。本番は Vercel Functions で `/api/*` を受ける |
-| `packages/shared` | FE と BE で共有するドメイン型                                      |
+| `packages/shared` | FE と BE で共有する入力のルール                                    |
 | `api/`            | Vercel Functions の入口（`apps/api` を公開するだけ）               |
 | `supabase/`       | マイグレーション・シード・ローカルの Supabase の設定               |
 | `e2e/`            | E2E / VRT（Playwright）                                            |
