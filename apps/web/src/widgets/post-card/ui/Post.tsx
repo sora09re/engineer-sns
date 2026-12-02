@@ -23,7 +23,7 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 			p="md"
 			w="100%"
 			style={{
-				borderBottom: "1px solid #E9ECEF",
+				borderBottom: "1px solid var(--app-color-border)",
 				cursor: "pointer",
 				position: "relative",
 			}}
@@ -54,7 +54,7 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 								event.stopPropagation();
 							}}
 						>
-							<Text fw={700} c="black">
+							<Text fw={700} c="bright">
 								{post.users.name}
 							</Text>
 						</Link>

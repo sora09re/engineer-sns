@@ -21,8 +21,8 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 	const likeCount =
 		post.like_count + (isLikedByCurrentUser === post.is_liked ? 0 : isLikedByCurrentUser ? 1 : -1);
 
-	const commentsColor = hoveredComments ? "#228be6" : "black";
-	const likesColor = hoveredLikes ? "#37B24D" : isLikedByCurrentUser ? "#37B24D" : "black";
+	const commentsColor = hoveredComments ? "#228be6" : "bright";
+	const likesColor = hoveredLikes ? "#37B24D" : isLikedByCurrentUser ? "#37B24D" : "bright";
 
 	const handleLikeClick = () => {
 		if (toggleLike.isPending) {
@@ -45,8 +45,8 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 					}}
 				>
 					<Tooltip label="コメント" position="bottom" withArrow>
-						<Group ref={refComments} align="center" gap="sm">
-							<IconMessageCircle2 size="1.2rem" color={commentsColor} />
+						<Group ref={refComments} align="center" gap="sm" c={commentsColor}>
+							<IconMessageCircle2 size="1.2rem" />
 							<Text c={commentsColor}>{post.comment_count}</Text>
 						</Group>
 					</Tooltip>
@@ -65,8 +65,8 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 					position="bottom"
 					withArrow
 				>
-					<Group ref={refLikes} align="center" gap="sm">
-						<IconThumbUp size="1.2rem" color={likesColor} />
+					<Group ref={refLikes} align="center" gap="sm" c={likesColor}>
+						<IconThumbUp size="1.2rem" />
 						<Text c={likesColor}>{likeCount}</Text>
 					</Group>
 				</Tooltip>
