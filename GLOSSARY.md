@@ -47,7 +47,3 @@ _Avoid_: プロフィールの値, フォームの値
 - **ユーザー** は複数の **投稿** を書く
 - **コメント** は1つの親 **投稿** に属する
 - **フォロー** は follower と followee の2ユーザーを結ぶ
-
-## Flagged ambiguities
-
-- 既存コードの `follows.follower_id` は「フォローされる側」、`following_id` は「フォローする側」を指しており、用語と逆。follower = フォローする側に統一する。
