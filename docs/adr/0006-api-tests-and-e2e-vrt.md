@@ -1,6 +1,6 @@
 # API・web のテストと E2E・VRT の動かし方
 
-テストは、API のテスト（Vitest）、web のテスト（Vitest）、E2E（Playwright）、VRT（Playwright のスクリーンショット）の 4 つにする。web のテスト以外は、ローカルの Supabase（`pnpm exec supabase start`）が起動している前提で動く。
+テストは、API のテスト（Vitest）、web のテスト（Vitest）、shared のテスト（Vitest）、E2E（Playwright）、VRT（Playwright のスクリーンショット）の 5 つにする。web と shared のテスト以外は、ローカルの Supabase（`pnpm exec supabase start`）が起動している前提で動く。
 
 ## API のテスト
 
@@ -20,6 +20,27 @@
 - そのため、テストする module から `shared/api/http.ts`・`shared/api/supabase.ts` を読み込まない。supabase-js のクライアントは、読み込んだ時点で環境変数がないとエラーになる。レスポンスの検査は `shared/api/response.ts` に置く。
 - `@/shared/api` を経由すると、どちらも間接的に読み込まれる。そこで `apps/web/vitest-setup.ts` で両方を差し替え、使うとこの ADR を指すエラーで落とす。API を呼ぶ部品（フォームなど）を試すときは、テストで `@/shared/api/http` を `vi.mock` し、`fetch` を差し替えた Hono のクライアント（`hc<AppType>`）を渡す。送り先と本文はそこで確かめる。
 - 部品のテストで済ませず、変えた挙動が実際のページに出ることは E2E でも確かめる。API の結果を変えたいときは、`respondNotFoundFrom` のように `page.route` で差し替える。
+
+## shared のテスト
+
+- `packages/shared/src/rules/`（0008）の入力のルールを、ルールのファイルの隣（`rules/*.test.ts`）で直接試す。ルールは純粋な関数なので、DB も API のサーバーも使わない。
+- API のテストは HTTP から試すので、ルールの境界（自己紹介の上限ちょうどと 1 文字超え、空白だけの必須の項目など）を細かく押さえるのには向かない。境界はここで押さえる。API のテストでは、ルールが API に組み込まれていることを確かめれば足りる。
+
+## Property-based Testing
+
+- 入力の組み合わせが多い純粋な関数（入力のルール、投稿の本文の `parseContent`）は、例に加えて fast-check で性質を確かめる。境界の値は、性質に任せず例のテストとしても書く。
+- `fc.assert(fc.property(...))` を `vite-plus/test` の `it` の中で使う。`@fast-check/vitest` は使わない。pnpm の peer 依存の解決で `vite-plus/test` と別の Vitest の実体を読み込み、テストを集められずに落ちる。
+- 失敗すると fast-check が seed と縮めた反例を出す。直すときは、その反例を例のテストとして足す。
+
+## Mutation Testing
+
+- Stryker で、テストが見逃す変更（生き残ったミュータント）を探し、テストを足す手がかりにする。スコアは目安で、閾値で落とすことはしない（`thresholds.break` は設定しない）。CI でも動かさず、手元で `pnpm mutation` を流す。
+- 対象は純粋なロジック（`packages/shared/src/rules`、`apps/web` の `lib`）に絞る。API のテストは実 DB を使って直列に動くので、ミュータントごとに流すと遅すぎる。api の domain はほぼ shared のルールの再 export なので、対象にしない。
+- 設定はパッケージごとの `stryker.config.mjs` に置き、Stryker もそれぞれのパッケージに入れる。
+- テストは `command` ランナーで、ミュータントごとに `vp test run` を流す。`@stryker-mutator/vitest-runner` は、pnpm の peer 依存の解決で `vite-plus/test` とは別の Vitest の実体を読み込むことがあり、そのときは最初のテストの実行で落ちる。どちらの実体になるかはインストールのたびに変わる。`command` ランナーはテストごとのカバレッジ分析ができず、ミュータントごとにテストをすべて流すので、web は並列数を 2 に絞る（Vitest がそれぞれ複数のワーカーを使い、並列を増やすと時間切れになる）。
+- Stryker はサンドボックスにパッケージを写し、tsconfig の `extends` の相対パスを TypeScript の JS API で書き換える。TS 7 にはこの API がないので、`pnpm-workspace.yaml` の `packageExtensions` で `@stryker-mutator/core` にだけ TypeScript 5 を渡す。
+- `@stryker-mutator/typescript-checker`（型エラーになるミュータントを先に除く）は、同じ理由で TS 7 を読み込んで初期化に失敗するので使わない。型エラーになるミュータントも「殺された」と数えられるので、スコアは少し甘く出る。
+- 等価なミュータント（結果が変わらない変更）は、コードにコメントを書いて抑えない（`no-comments`）。残っていてよく、どうしても外すなら `stryker.config.mjs` の `mutate` で外す。通知の色のように、見た目だけが変わるミュータントも残してよい。
 
 ## E2E と VRT
 

@@ -4,12 +4,13 @@
 	"scripts": {
 		"prepare": "vp config --hooks --no-agent",
 		"dev": "pnpm -r --parallel dev",
-		"build": "pnpm --filter @engineer-sns/web build",
+		"build": "pnpm --filter @engineer-sns/web --filter @engineer-sns/api build",
 		"check": "vp check && pnpm --filter @engineer-sns/web lint:fsd",
 		"fix": "vp check --fix",
 		"comments": "node lint/comments.mts",
 		"typecheck": "tsc -p . && pnpm -r typecheck",
 		"test": "pnpm -r test",
+		"mutation": "pnpm -r --workspace-concurrency=1 mutation",
 		"e2e": "playwright test --project=e2e",
 		"vrt": "playwright test --project=vrt-desktop",
 		"vrt:update": "playwright test --project=vrt-desktop --update-snapshots"
