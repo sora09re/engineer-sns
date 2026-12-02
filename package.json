@@ -4,7 +4,7 @@
 	"scripts": {
 		"prepare": "vp config --hooks --no-agent",
 		"dev": "pnpm -r --parallel dev",
-		"build": "pnpm --filter @engineer-sns/web build",
+		"build": "pnpm --filter @engineer-sns/web --filter @engineer-sns/api build",
 		"check": "vp check && pnpm --filter @engineer-sns/web lint:fsd",
 		"fix": "vp check --fix",
 		"comments": "node lint/comments.mts",
