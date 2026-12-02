@@ -10,4 +10,4 @@ GitHub Issues（sora09re/engineer-sns）を `gh` CLI で使う。See `docs/agent
 
 ### Domain docs
 
-single-context（ルートの `GLOSSARY.md` + `docs/adr/`）。See `docs/agents/domain.md`.
+single-context（ルートの `GLOSSARY.md`）。See `docs/agents/domain.md`.

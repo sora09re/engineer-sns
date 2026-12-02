@@ -10,13 +10,7 @@ type ContentPartProps = {
 	part: ParsedContent;
 };
 
-const COMPONENT_MAP = {
-	code: SyntaxHighlighter,
-	text: Text,
-};
-
 export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
-	const Component = COMPONENT_MAP[part.type];
 	const value = part.content.trim();
 
 	if (part.type === "code") {
@@ -25,18 +19,18 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 				<Box style={{ position: "absolute", right: 10, top: 10 }}>
 					<CopyButton value={value} />
 				</Box>
-				<Component
+				<SyntaxHighlighter
 					language={part.language || "htmlbars"}
 					style={monokaiSublime}
-					onClick={(event) => {
+					onClick={(event: React.MouseEvent) => {
 						event.stopPropagation();
 					}}
 				>
 					{value}
-				</Component>
+				</SyntaxHighlighter>
 			</Box>
 		);
 	}
 
-	return <Component>{value}</Component>;
+	return <Text>{value}</Text>;
 };
