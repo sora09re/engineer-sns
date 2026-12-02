@@ -43,10 +43,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - name: 束ねた API を import できる
-        env:
-          DATABASE_URL: postgres://dummy:dummy@127.0.0.1:1/dummy
-          SUPABASE_URL: http://127.0.0.1:1
-          SUPABASE_SECRET_KEY: dummy
         run: |
           node --input-type=module -e "
             const api = await import('./api/index.mjs');
