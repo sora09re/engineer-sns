@@ -30,7 +30,7 @@ const noManualMutationNotice = defineRule({
 	meta: {
 		messages: {
 			manual:
-				"送信中から結果への通知を手で組まない。更新は notifyMutation（shared/lib）で知らせる（docs/adr/0007）。",
+				"送信中から結果への通知を手で組まない。更新は notifyMutation（shared/lib）で知らせる。",
 		},
 	},
 	create(context) {

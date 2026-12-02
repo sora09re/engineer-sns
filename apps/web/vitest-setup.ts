@@ -9,7 +9,7 @@ const forbidden = (name: string, instead: string) => {
 				if (property === "then") {
 					return undefined;
 				}
-				const error = new Error(`テストから ${name} を使わない（docs/adr/0006）。${instead}`);
+				const error = new Error(`テストから ${name} を使わない。${instead}`);
 				queueMicrotask(() => {
 					throw error;
 				});

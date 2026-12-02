@@ -24,12 +24,12 @@ const restrictImports = (
 				"error",
 				{
 					paths: forbiddenPackages.map((name) => {
-						return { name, message: `${layer} は ${name} に依存しない（docs/adr/0002）。` };
+						return { name, message: `${layer} は ${name} に依存しない。` };
 					}),
 					patterns: [
 						{
 							group: layers(...forbiddenLayers),
-							message: `${layer} から ${forbiddenLayers.join(" / ")} は import しない。依存は内側にだけ向ける（docs/adr/0002）。`,
+							message: `${layer} から ${forbiddenLayers.join(" / ")} は import しない。依存は内側にだけ向ける。`,
 						},
 					],
 				},
