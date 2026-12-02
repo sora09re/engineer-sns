@@ -45,3 +45,6 @@ pnpm-debug.log*
 # Stryker
 .stryker-tmp/
 reports/
+
+# 検証スキル (.claude/skills/verify-engineer-sns) の実行状態と証拠
+/.verify/
