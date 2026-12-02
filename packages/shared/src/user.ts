@@ -18,8 +18,3 @@ export type UserView = User & {
 export type LoginUser = User & {
 	email: string;
 };
-
-export type UserValues = Pick<
-	LoginUser,
-	"bio" | "email" | "location" | "name" | "profile_image_url" | "username" | "website"
->;

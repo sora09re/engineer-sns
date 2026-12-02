@@ -1,5 +1,5 @@
 export { defineDetailQuery } from "./detail-query";
-export { api } from "./http";
+export { api, type UserValues } from "./http";
 export { ensureOk, parse } from "./response";
 export {
 	afterFollowChanged,

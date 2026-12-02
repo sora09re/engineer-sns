@@ -1,8 +1,9 @@
 import { Button, Flex, Grid, Group, Text, TextInput, Textarea } from "@mantine/core";
 import { useEffect, useState } from "react";
 
-import type { UserValues } from "@engineer-sns/shared";
 import { BIO_MAX_LENGTH, findUserValuesError } from "@engineer-sns/shared/rules";
+
+import type { UserValues } from "@/shared/api";
 
 import type { UserValuesSubmission } from "../api/submission";
 import { ImageUpload } from "./ImageUpload";

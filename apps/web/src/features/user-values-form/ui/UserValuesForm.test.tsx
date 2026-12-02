@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
-import type { UserValues } from "@engineer-sns/shared";
+import type { UserValues } from "@/shared/api";
 
 import { UserValuesForm } from "./UserValuesForm";
 
