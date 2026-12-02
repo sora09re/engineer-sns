@@ -1,5 +1,5 @@
 import type { LikeRepository, PostRepository, UserRepository } from "./ports";
-import { requirePost } from "./require-login-user";
+import { requireLoginUser, requirePost } from "./guards";
 
 export const likePost = (deps: {
 	users: UserRepository;
@@ -7,7 +7,8 @@ export const likePost = (deps: {
 	posts: PostRepository;
 }) => {
 	return async (input: { accountId: string; postId: string }): Promise<void> => {
-		await requirePost(deps, input);
+		await requireLoginUser(deps.users, input.accountId);
+		await requirePost(deps.posts, input.postId);
 		await deps.likes.add({ postId: input.postId, userId: input.accountId });
 	};
 };
