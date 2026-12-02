@@ -1,4 +1,4 @@
-import type { UserView } from "@engineer-sns/shared";
+import type { UserViewResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -34,7 +34,7 @@ describe("ユーザーの読み取りの can_follow は、フォローの API �
 				};
 				const canFollow: Record<string, boolean> = {};
 				for (const [name, read] of Object.entries(readers)) {
-					const body = (await read()) as UserView | UserView[];
+					const body = (await read()) as UserViewResponse | UserViewResponse[];
 					const user = Array.isArray(body) ? body.find((u) => u.id === target.id) : body;
 					canFollow[name] = user!.can_follow;
 				}

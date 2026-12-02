@@ -5,7 +5,7 @@ import { ContentPart, parseContent } from "@/entities/post";
 import { DateFormat } from "@/shared/ui";
 import { PostActionMenu } from "./PostActionMenu";
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
-import type { PostType } from "@engineer-sns/shared";
+import type { PostType } from "@/shared/api";
 
 interface PostProps {
 	post: PostType;

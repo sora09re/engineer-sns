@@ -1,17 +1,9 @@
-import type {
-	LoginUser as LoginUserResponse,
-	PostType,
-	ProfileType,
-	User as UserResponse,
-	UserView as UserViewResponse,
-} from "@engineer-sns/shared";
-
 import type { PostSummary } from "../application/post-summary";
 import type { UserProfile } from "../application/user-profile";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
 
-export const toUserResponse = (user: User): UserResponse => {
+export const toUserResponse = (user: User) => {
 	return {
 		id: user.id,
 		bio: user.bio,
@@ -25,11 +17,11 @@ export const toUserResponse = (user: User): UserResponse => {
 	};
 };
 
-export const toLoginUserResponse = (user: User): LoginUserResponse => {
+export const toLoginUserResponse = (user: User) => {
 	return { ...toUserResponse(user), email: user.email };
 };
 
-export const toPostType = (summary: PostSummary): PostType => {
+export const toPostResponse = (summary: PostSummary) => {
 	const { post, author } = summary;
 	return {
 		id: post.id,
@@ -45,7 +37,7 @@ export const toPostType = (summary: PostSummary): PostType => {
 	};
 };
 
-export const toUserViewResponse = (view: UserView): UserViewResponse => {
+export const toUserViewResponse = (view: UserView) => {
 	return {
 		...toUserResponse(view.user),
 		can_follow: view.canFollow,
@@ -53,10 +45,18 @@ export const toUserViewResponse = (view: UserView): UserViewResponse => {
 	};
 };
 
-export const toProfileType = (profile: UserProfile): ProfileType => {
+export const toProfileResponse = (profile: UserProfile) => {
 	return {
 		...toUserViewResponse(profile),
 		follower_count: profile.followerCount,
 		followee_count: profile.followeeCount,
 	};
 };
+
+export type PostResponse = ReturnType<typeof toPostResponse>;
+
+export type UserViewResponse = ReturnType<typeof toUserViewResponse>;
+
+export type ProfileResponse = ReturnType<typeof toProfileResponse>;
+
+export type LoginUserResponse = ReturnType<typeof toLoginUserResponse>;

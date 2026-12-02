@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { createApp } from "../app";
@@ -9,7 +9,7 @@ import { createPost, createUser, follow, like } from "./fixtures";
 import { storageConfig } from "./storage";
 
 const contentsOf = async (res: Response) => {
-	const posts = (await res.json()) as PostType[];
+	const posts = (await res.json()) as PostResponse[];
 	return posts.map((post) => post.content);
 };
 

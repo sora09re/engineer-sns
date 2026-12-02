@@ -1,5 +1,12 @@
 export { defineDetailQuery } from "./detail-query";
-export { api, type UserValues } from "./http";
+export {
+	api,
+	type LoginUser,
+	type PostType,
+	type ProfileType,
+	type UserValues,
+	type UserView,
+} from "./http";
 export { ensureOk, parse } from "./response";
 export {
 	afterFollowChanged,

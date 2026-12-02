@@ -1,4 +1,4 @@
-import type { UserView } from "@engineer-sns/shared";
+import type { UserViewResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -10,7 +10,7 @@ const search = (q: string) => {
 };
 
 const usernamesOf = async (res: Response) => {
-	return ((await res.json()) as UserView[]).map((user) => user.username);
+	return ((await res.json()) as UserViewResponse[]).map((user) => user.username);
 };
 
 describe("GET /api/users/search", () => {
@@ -85,7 +85,7 @@ describe("検索結果のユーザー", () => {
 			const word = uniqueWord();
 			await createUser(db, `${word}_user`);
 
-			const [user] = (await (await get(search(word), me.id)).json()) as UserView[];
+			const [user] = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
 
 			expect(user).toMatchObject({ username: `${word}_user` });
 			expect(user).not.toHaveProperty("email");
@@ -101,7 +101,7 @@ describe("検索結果のユーザー", () => {
 			await createUser(db, `${word}_stranger`);
 			await follow(db, me.id, followee.id);
 
-			const users = (await (await get(search(word), me.id)).json()) as UserView[];
+			const users = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
 
 			expect(
 				users.map(({ username, is_following, can_follow }) => {

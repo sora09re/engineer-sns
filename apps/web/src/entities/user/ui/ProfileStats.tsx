@@ -1,7 +1,7 @@
 import { Group, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 
-import type { ProfileType } from "@engineer-sns/shared";
+import type { ProfileType } from "@/shared/api";
 
 interface ProfileStatsProps {
 	user: ProfileType;

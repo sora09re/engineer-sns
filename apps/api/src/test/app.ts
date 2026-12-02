@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 
 import { createApp } from "../app";
 import type { Db } from "../infrastructure/db/client";
@@ -27,7 +27,7 @@ export const setupApp = async (db: Db) => {
 };
 
 export const contentsOf = async (res: Response) => {
-	const posts = (await res.json()) as PostType[];
+	const posts = (await res.json()) as PostResponse[];
 	return posts.map((post) => post.content);
 };
 

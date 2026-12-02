@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -10,10 +10,10 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const me = await createUser(db, "me");
 	const other = await createUser(db, "other");
 	const res = await app.send("POST", "/api/posts", other.id, { content: "いいねされる投稿" });
-	const post = (await res.json()) as PostType;
+	const post = (await res.json()) as PostResponse;
 	const likeOf = async (accountId: string) => {
 		const detail = await app.get(`/api/posts/${post.id}`, accountId);
-		const { is_liked, like_count } = (await detail.json()) as PostType;
+		const { is_liked, like_count } = (await detail.json()) as PostResponse;
 		return { is_liked, like_count };
 	};
 	return { ...app, me, other, post, likeOf };

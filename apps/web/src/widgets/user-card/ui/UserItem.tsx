@@ -2,7 +2,7 @@ import { Avatar, Box, Flex, Space, Text } from "@mantine/core";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { FollowButton } from "@/features/toggle-follow";
-import type { UserView } from "@engineer-sns/shared";
+import type { UserView } from "@/shared/api";
 
 type UserItemProps = {
 	propsUser: UserView;

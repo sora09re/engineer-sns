@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useCreateCurrentUser } from "../api/useCreateCurrentUser";
 import { notifyMutation } from "@/shared/lib";
-import type { Account } from "@engineer-sns/shared";
+import type { Account } from "@/entities/account";
 
 interface NewUserFormProps {
 	account: Account;

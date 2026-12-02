@@ -4,7 +4,7 @@ import { useState } from "react";
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useUpdateCurrentUser } from "../api/useUpdateCurrentUser";
 import { notifyMutation } from "@/shared/lib";
-import type { LoginUser } from "@engineer-sns/shared";
+import type { LoginUser } from "@/shared/api";
 
 interface EditProfileModalProps {
 	currentUser: LoginUser;

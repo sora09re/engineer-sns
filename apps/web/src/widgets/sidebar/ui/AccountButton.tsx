@@ -1,11 +1,11 @@
 import { Avatar, Group, Popover, Text, UnstyledButton } from "@mantine/core";
 
-import type { User } from "@engineer-sns/shared";
+import type { LoginUser } from "@/shared/api";
 
 import { ColorSchemeControl } from "./ColorSchemeControl";
 
 interface AccountButtonProps {
-	currentUser: Pick<User, "name" | "username" | "profile_image_url">;
+	currentUser: Pick<LoginUser, "name" | "username" | "profile_image_url">;
 }
 
 export const AccountButton = ({ currentUser }: AccountButtonProps) => {

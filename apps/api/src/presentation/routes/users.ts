@@ -2,7 +2,7 @@ import { Hono } from "hono";
 
 import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
-import { toPostType, toProfileType, toUserViewResponse } from "../responses";
+import { toPostResponse, toProfileResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);
@@ -19,14 +19,14 @@ export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 				accountId: c.var.accountId,
 				userId: c.req.param("userId"),
 			});
-			return c.json(toProfileType(profile));
+			return c.json(toProfileResponse(profile));
 		})
 		.get("/:userId/posts", auth, async (c) => {
 			const posts = await useCases.getUserPosts({
 				accountId: c.var.accountId,
 				userId: c.req.param("userId"),
 			});
-			return c.json(posts.map(toPostType));
+			return c.json(posts.map(toPostResponse));
 		})
 		.put("/:userId/follow", auth, async (c) => {
 			await useCases.followUser({

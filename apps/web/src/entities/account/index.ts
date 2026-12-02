@@ -1,1 +1,1 @@
-export { getSignedInAccount, onSignedOut } from "./api/session";
+export { type Account, getSignedInAccount, onSignedOut } from "./api/session";

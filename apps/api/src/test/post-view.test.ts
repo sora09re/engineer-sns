@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -19,7 +19,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	await follow(db, me.id, author.id);
 	await like(db, me.id, post.id);
 	const viewOf = async (path: string, accountId: string, postId: string) => {
-		const body = (await (await app.get(path, accountId)).json()) as PostType | PostType[];
+		const body = (await (await app.get(path, accountId)).json()) as PostResponse | PostResponse[];
 		const found = (Array.isArray(body) ? body : [body]).find((item) => item.id === postId);
 		if (!found) {
 			throw new Error(`${path} に投稿 ${postId} がない`);

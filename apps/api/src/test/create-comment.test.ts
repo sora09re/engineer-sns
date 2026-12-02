@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { contentsOf, setupApp } from "./app";
@@ -10,7 +10,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const author = await createUser(db, "author");
 	const me = await createUser(db, "me");
 	const res = await app.send("POST", "/api/posts", author.id, { content: "親の投稿" });
-	const parent = (await res.json()) as PostType;
+	const parent = (await res.json()) as PostResponse;
 	return { ...app, author, me, parent };
 };
 

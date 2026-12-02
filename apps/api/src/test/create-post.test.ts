@@ -1,4 +1,4 @@
-import type { PostType } from "@engineer-sns/shared";
+import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -14,7 +14,7 @@ describe("POST /api/posts", () => {
 			const res = await send("POST", "/api/posts", me.id, { content: "新しい投稿" });
 
 			expect(res.status).toBe(201);
-			const created = (await res.json()) as PostType;
+			const created = (await res.json()) as PostResponse;
 			expect(created).toMatchObject({
 				content: "新しい投稿",
 				can_delete: true,
