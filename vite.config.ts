@@ -23,14 +23,17 @@ const restrictImports = (
 			"no-restricted-imports": [
 				"error",
 				{
-					paths: forbiddenPackages.map((name) => {
-						return { name, message: `${layer} は ${name} に依存しない。` };
-					}),
 					patterns: [
 						{
 							group: layers(...forbiddenLayers),
 							message: `${layer} から ${forbiddenLayers.join(" / ")} は import しない。依存は内側にだけ向ける。`,
 						},
+						...forbiddenPackages.map((name) => {
+							return {
+								group: [name, `${name}/*`],
+								message: `${layer} は ${name} に依存しない。`,
+							};
+						}),
 					],
 				},
 			],
@@ -38,7 +41,8 @@ const restrictImports = (
 	};
 };
 
-const frameworkPackages = ["hono", "drizzle-orm", "postgres", "jose", "@engineer-sns/shared"];
+const frameworkPackages = ["hono", "drizzle-orm", "postgres", "jose"];
+const shared = "@engineer-sns/shared";
 
 export default defineConfig({
 	lint: {
@@ -54,9 +58,13 @@ export default defineConfig({
 				["application", "infrastructure", "presentation", "app"],
 				frameworkPackages,
 			),
-			restrictImports("application", ["infrastructure", "presentation", "app"], frameworkPackages),
-			restrictImports("presentation", ["infrastructure", "app"]),
-			restrictImports("infrastructure", ["presentation", "app"]),
+			restrictImports(
+				"application",
+				["infrastructure", "presentation", "app"],
+				[...frameworkPackages, shared],
+			),
+			restrictImports("presentation", ["infrastructure", "app"], [shared]),
+			restrictImports("infrastructure", ["presentation", "app"], [shared]),
 		],
 	},
 	fmt: {
