@@ -1,4 +1,4 @@
-# PR とマージのたびに、lint・型チェック・単体テスト・E2E を流す。
+# PR とマージのたびに、lint・型チェック・本番ビルド・単体テスト・E2E を流す。
 # VRT は macOS で撮ったベースラインと Linux の描画が合わないので、手元だけで流す。
 name: CI
 
@@ -45,6 +45,21 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm typecheck
+      # 本番（Vercel）と同じビルド。E2E は開発サーバーで動くので、束ね方が壊れてもここでしか分からない
+      - run: pnpm build
+      - name: 束ねた API を import できる
+        # readEnv は import 時に env を読むので、接続しないダミーの値を渡す
+        env:
+          DATABASE_URL: postgres://dummy:dummy@127.0.0.1:1/dummy
+          SUPABASE_URL: http://127.0.0.1:1
+          SUPABASE_SECRET_KEY: dummy
+        run: |
+          node --input-type=module -e "
+            const api = await import('./api/index.mjs');
+            for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+              if (typeof api[method] !== 'function') throw new Error(method + ' が export されていない');
+            }
+          "
 
   test:
     runs-on: ubuntu-latest
