@@ -41,11 +41,11 @@ export const Sidebar = () => {
 				</Modal>
 				<Space h="md" />
 				<LogoutButton />
-				<Space h="md" />
-				<ColorSchemeControl />
 			</Box>
 			<Box>
 				<AccountButton currentUser={currentUser} />
+				<Space h="md" />
+				<ColorSchemeControl />
 			</Box>
 		</Box>
 	);
