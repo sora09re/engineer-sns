@@ -11,7 +11,7 @@ export default defineConfig({
 	fullyParallel: true,
 	retries: 0,
 	assertionTimeout: 15_000,
-	services: { supabase, api: api(API_PORT) },
+	services: { api: api(API_PORT), supabase },
 	targets: [
 		{
 			name: "desktop",
