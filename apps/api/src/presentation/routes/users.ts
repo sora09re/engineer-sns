@@ -2,6 +2,7 @@ import { Hono } from "hono";
 
 import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
+import { userIdParam } from "../middleware/id-param";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse, toProfileResponse, toUserViewResponse } from "../responses";
 
@@ -16,45 +17,45 @@ export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(results.map(toUserViewResponse));
 		})
-		.get("/:userId", auth, async (c) => {
+		.get("/:userId", auth, userIdParam, async (c) => {
 			const profile = await useCases.getUserProfile({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.json(toProfileResponse(profile));
 		})
-		.get("/:userId/posts", auth, async (c) => {
+		.get("/:userId/posts", auth, userIdParam, async (c) => {
 			const posts = await useCases.getUserPosts({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.json(posts.map(toPostResponse));
 		})
-		.put("/:userId/follow", auth, loginUser, async (c) => {
+		.put("/:userId/follow", auth, userIdParam, loginUser, async (c) => {
 			await useCases.followUser({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.body(null, 204);
 		})
-		.delete("/:userId/follow", auth, async (c) => {
+		.delete("/:userId/follow", auth, userIdParam, async (c) => {
 			await useCases.unfollowUser({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.body(null, 204);
 		})
-		.get("/:userId/followers", auth, async (c) => {
+		.get("/:userId/followers", auth, userIdParam, async (c) => {
 			const followers = await useCases.getFollowers({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.json(followers.map(toUserViewResponse));
 		})
-		.get("/:userId/followees", auth, async (c) => {
+		.get("/:userId/followees", auth, userIdParam, async (c) => {
 			const followees = await useCases.getFollowees({
 				accountId: c.var.accountId,
-				userId: c.req.param("userId"),
+				userId: c.req.valid("param").userId,
 			});
 			return c.json(followees.map(toUserViewResponse));
 		});

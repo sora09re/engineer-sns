@@ -83,6 +83,21 @@ describe("GET /api/posts/timeline", () => {
 		});
 	});
 
+	test.each(["/api/me", "/api/posts/timeline"])(
+		"アカウント（sub）が UUID の形をしていないトークンなら %s は 401",
+		async (path) => {
+			await withRollback(async (db) => {
+				const { app, sign } = await setup(db);
+				const token = await sign({ sub: "not-a-uuid" });
+
+				const res = await app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+
+				expect(res.status).toBe(401);
+				expect(await res.json()).toEqual({ message: "ログインしていません。" });
+			});
+		},
+	);
+
 	test("自分の投稿が返る", async () => {
 		await withRollback(async (db) => {
 			const { getTimeline } = await setup(db);

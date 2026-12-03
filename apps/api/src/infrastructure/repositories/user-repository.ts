@@ -10,7 +10,6 @@ import type { UserRepository } from "../../application/ports";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { isUuid } from "./is-uuid";
 import { toUser } from "./to-user";
 
 const outerUserId = sql`${users}.${sql.identifier("id")}`;
@@ -34,23 +33,14 @@ const toConflict = (error: unknown) => {
 export const createUserRepository = (db: Db): UserRepository => {
 	return {
 		exists: async (userId) => {
-			if (!isUuid(userId)) {
-				return false;
-			}
 			const rows = await db.select({ id: users.id }).from(users).where(eq(users.id, userId));
 			return rows.length > 0;
 		},
 		findById: async (userId) => {
-			if (!isUuid(userId)) {
-				return null;
-			}
 			const [row] = await db.select().from(users).where(eq(users.id, userId));
 			return row ? toUser(row) : null;
 		},
 		findProfile: async (userId) => {
-			if (!isUuid(userId)) {
-				return null;
-			}
 			const [row] = await db
 				.select({
 					user: users,
@@ -75,9 +65,6 @@ export const createUserRepository = (db: Db): UserRepository => {
 			};
 		},
 		findFollowersOf: async (userId) => {
-			if (!isUuid(userId)) {
-				return [];
-			}
 			const rows = await db
 				.select({ user: users })
 				.from(follows)
@@ -87,9 +74,6 @@ export const createUserRepository = (db: Db): UserRepository => {
 			return rows.map((row) => toUser(row.user));
 		},
 		findFolloweesOf: async (userId) => {
-			if (!isUuid(userId)) {
-				return [];
-			}
 			const rows = await db
 				.select({ user: users })
 				.from(follows)
