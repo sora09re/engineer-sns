@@ -31,6 +31,7 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 	const createPost = useCreatePost();
 	const isMounted = useIsMounted();
 	const wording = parentPostId === undefined ? wordings.post : wordings.comment;
+	const canSubmit = isValidPostContent(content) && !createPost.isPending;
 
 	const submit = async () => {
 		const variables = { content, parentPostId };
@@ -53,14 +54,20 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 				onChange={(e) => {
 					return setContent(e.currentTarget.value);
 				}}
+				onKeyDown={(e) => {
+					if (
+						(e.metaKey || e.ctrlKey) &&
+						e.key === "Enter" &&
+						!e.nativeEvent.isComposing &&
+						canSubmit
+					) {
+						e.preventDefault();
+						void submit();
+					}
+				}}
 			/>
 			<Space h="md" />
-			<Button
-				fullWidth
-				onClick={submit}
-				loading={createPost.isPending}
-				disabled={!isValidPostContent(content)}
-			>
+			<Button fullWidth onClick={submit} loading={createPost.isPending} disabled={!canSubmit}>
 				{wording.submit}
 			</Button>
 		</Box>
