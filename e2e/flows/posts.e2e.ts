@@ -1,3 +1,5 @@
+import type { Screen } from "e2e";
+
 import { expect, notification, postCard, respondNotFoundFrom, test } from "../support/test";
 
 test.beforeEach(async ({ app, browser, createUser, signIn }) => {
@@ -8,6 +10,14 @@ test.beforeEach(async ({ app, browser, createUser, signIn }) => {
 
 const uniqueText = (label: string) => {
 	return `${label} ${crypto.randomUUID().slice(0, 8)}`;
+};
+
+const postFromHome = async (screen: Screen, label: string) => {
+	const content = uniqueText(label);
+	const form = screen.getByRole("main");
+	await form.getByPlaceholder("今どうしてる？").fill(content);
+	await form.getByRole("button", "投稿する").click();
+	return content;
 };
 
 test("ホームのフォームから投稿するとタイムラインに出る", async ({ screen }) => {
@@ -50,9 +60,7 @@ test("コードブロックはハイライトして表示する", async ({ scree
 });
 
 test("いいねを付けて外せる。再読み込みしても残る", async ({ screen, browser }) => {
-	const content = uniqueText("いいね");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "いいね");
 	const card = postCard(screen, content);
 
 	await card.getByRole("button", "いいね").click();
@@ -70,10 +78,8 @@ test("投稿の詳細でコメントすると、コメント一覧とコメン�
 	screen,
 	browser,
 }) => {
-	const content = uniqueText("コメントされる投稿");
+	const content = await postFromHome(screen, "コメントされる投稿");
 	const comment = uniqueText("コメント");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
 
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveURL(/\/posts\/[0-9a-f-]+$/);
@@ -90,9 +96,7 @@ test("投稿の詳細でコメントすると、コメント一覧とコメン�
 });
 
 test("自分の投稿はメニューから削除できる", async ({ screen }) => {
-	const content = uniqueText("削除する投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "削除する投稿");
 
 	await postCard(screen, content).getByRole("button", "投稿メニュー").click();
 	await screen.getByRole("menuitem", "削除").click();
@@ -103,9 +107,7 @@ test("自分の投稿はメニューから削除できる", async ({ screen }) =
 });
 
 test("投稿の詳細で投稿を削除すると、前のページに戻る", async ({ screen, browser }) => {
-	const content = uniqueText("詳細で削除する投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "詳細で削除する投稿");
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveTitle("投稿 | Engineer-SNS");
 
@@ -123,9 +125,7 @@ test("前のページがないとき、投稿の詳細で投稿を削除する�
 	screen,
 	browser,
 }) => {
-	const content = uniqueText("直接開いて削除する投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "直接開いて削除する投稿");
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveTitle("投稿 | Engineer-SNS");
 	await app.open(await browser.url());
@@ -140,9 +140,7 @@ test("前のページがないとき、投稿の詳細で投稿を削除する�
 });
 
 test("投稿の詳細の「戻る」で、開く前のページに戻る", async ({ screen, browser }) => {
-	const content = uniqueText("プロフィールから開く投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "プロフィールから開く投稿");
 	await screen.getByRole("navigation").getByRole("link", "プロフィール").click();
 	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
 	await postCard(screen, content).getByText(content).click();
@@ -157,9 +155,7 @@ test("共有された投稿を新しいタブで開くと、「戻る」でタ�
 	screen,
 	browser,
 }) => {
-	const content = uniqueText("共有される投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "共有される投稿");
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveTitle("投稿 | Engineer-SNS");
 	const url = await browser.url();
@@ -174,10 +170,8 @@ test("共有された投稿を新しいタブで開くと、「戻る」でタ�
 });
 
 test("投稿の詳細でコメントを削除しても、詳細のページに残る", async ({ screen, browser }) => {
-	const content = uniqueText("コメントを消す投稿");
+	const content = await postFromHome(screen, "コメントを消す投稿");
 	const comment = uniqueText("消すコメント");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
 	await postCard(screen, content).getByText(content).click();
 	await screen.getByPlaceholder("コメント").fill(comment);
 	await screen.getByRole("button", "コメントする").click();
@@ -205,9 +199,7 @@ test("開いたあとに投稿を取り直して 404 になると、見つから
 	screen,
 	browser,
 }) => {
-	const content = uniqueText("取り直すと消えている投稿");
-	await screen.getByRole("main").getByPlaceholder("今どうしてる？").fill(content);
-	await screen.getByRole("main").getByRole("button", "投稿する").click();
+	const content = await postFromHome(screen, "取り直すと消えている投稿");
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveTitle("投稿 | Engineer-SNS");
 	const postId = new URL(await browser.url()).pathname.split("/").at(-1);
