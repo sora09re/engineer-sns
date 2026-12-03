@@ -16,9 +16,9 @@ const optionalText = z
 	});
 
 const userValuesSchema = z.object({
-	name: z.string(),
-	username: z.string(),
-	email: z.string(),
+	name: z.string().trim(),
+	username: z.string().trim(),
+	email: z.string().trim(),
 	bio: optionalText,
 	location: optionalText,
 	website: optionalText,

@@ -7,7 +7,7 @@ const timestamps = {
 export const users = pgTable("users", {
 	id: uuid().primaryKey(),
 	name: text().notNull(),
-	username: text().notNull().unique(),
+	username: text().notNull(),
 	email: text().notNull(),
 	bio: text(),
 	location: text(),
@@ -19,9 +19,7 @@ export const users = pgTable("users", {
 
 export const posts = pgTable("posts", {
 	id: uuid().defaultRandom().primaryKey(),
-	userId: uuid("user_id")
-		.notNull()
-		.references(() => users.id),
+	userId: uuid("user_id").notNull(),
 	parentPostId: uuid("parent_post_id"),
 	content: text().notNull(),
 	...timestamps,
@@ -30,22 +28,14 @@ export const posts = pgTable("posts", {
 
 export const likes = pgTable("likes", {
 	id: uuid().defaultRandom().primaryKey(),
-	postId: uuid("post_id")
-		.notNull()
-		.references(() => posts.id),
-	userId: uuid("user_id")
-		.notNull()
-		.references(() => users.id),
+	postId: uuid("post_id").notNull(),
+	userId: uuid("user_id").notNull(),
 	...timestamps,
 });
 
 export const follows = pgTable("follows", {
 	id: uuid().defaultRandom().primaryKey(),
-	followerId: uuid("follower_id")
-		.notNull()
-		.references(() => users.id),
-	followeeId: uuid("followee_id")
-		.notNull()
-		.references(() => users.id),
+	followerId: uuid("follower_id").notNull(),
+	followeeId: uuid("followee_id").notNull(),
 	...timestamps,
 });
