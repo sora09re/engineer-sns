@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { HttpAppDeps } from "../http-app";
 import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
+import { requireLoginUser } from "../middleware/require-login-user";
 import { toLoginUserResponse } from "../responses";
 
 const optionalText = z
@@ -37,6 +38,7 @@ const profileImageBody = jsonBody(
 
 export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);
+	const loginUser = requireLoginUser(useCases.getCurrentUser);
 	return new Hono()
 		.get("/", auth, async (c) => {
 			const user = await useCases.getCurrentUser(c.var.accountId);
@@ -50,7 +52,7 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(toLoginUserResponse(user), 201);
 		})
-		.patch("/", auth, updateBody, async (c) => {
+		.patch("/", auth, updateBody, loginUser, async (c) => {
 			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.updateCurrentUser({
 				accountId: c.var.accountId,

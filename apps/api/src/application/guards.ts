@@ -1,12 +1,6 @@
 import type { Post } from "../domain/post";
-import { ForbiddenError, NotFoundError, notRegisteredMessage } from "./errors";
+import { NotFoundError } from "./errors";
 import type { PostRepository, UserRepository } from "./ports";
-
-export const requireLoginUser = async (users: UserRepository, accountId: string) => {
-	if (!(await users.exists(accountId))) {
-		throw new ForbiddenError(notRegisteredMessage);
-	}
-};
 
 export const requirePost = async (posts: PostRepository, postId: string): Promise<Post> => {
 	const post = await posts.findById(postId);

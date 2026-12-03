@@ -17,8 +17,11 @@ const toUserView = (user: User, viewer: Viewer, isFollowing: boolean): UserView 
 		user,
 		isFollowing,
 		canFollow:
-			findFollowRefusal({ followerId: viewer.accountId, followeeId: user.id }, viewer.hasUser) ===
-			null,
+			findFollowRefusal({
+				followerId: viewer.accountId,
+				followeeId: user.id,
+				followerIsRegistered: viewer.hasUser,
+			}) === null,
 	};
 };
 

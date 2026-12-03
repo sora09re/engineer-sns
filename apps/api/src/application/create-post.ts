@@ -1,12 +1,10 @@
 import { isValidPostContent } from "../domain/post";
 import { ValidationError } from "./errors";
-import type { PostRepository, UserRepository } from "./ports";
+import type { PostRepository } from "./ports";
 import { type PostSummary, toPostSummary } from "./post-summary";
-import { requireLoginUser } from "./guards";
 
-export const createPost = (deps: { users: UserRepository; posts: PostRepository }) => {
+export const createPost = (deps: { posts: PostRepository }) => {
 	return async (input: { accountId: string; content: string }): Promise<PostSummary> => {
-		await requireLoginUser(deps.users, input.accountId);
 		if (!isValidPostContent(input.content)) {
 			throw new ValidationError("本文を入力してください。");
 		}

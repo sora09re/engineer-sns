@@ -3,14 +3,12 @@ import { assertProfileImageUrlAllowed } from "./assert-profile-image-url-allowed
 import { assertUsernameAvailable } from "./assert-username-available";
 import { ValidationError } from "./errors";
 import type { ProfileImageStorage, UserRepository } from "./ports";
-import { requireLoginUser } from "./guards";
 
 export const updateCurrentUser = (deps: {
 	users: UserRepository;
 	storage: ProfileImageStorage;
 }) => {
 	return async (input: { accountId: string; values: Partial<UserValues> }): Promise<User> => {
-		await requireLoginUser(deps.users, input.accountId);
 		const error = findUserValuesError(input.values);
 		if (error) {
 			throw new ValidationError(error);
