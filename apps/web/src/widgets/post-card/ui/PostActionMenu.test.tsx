@@ -28,7 +28,7 @@ describe("PostActionMenu", () => {
 	it("メニューの「削除」だけでは消さず、確認で「削除する」を押すと消す", async () => {
 		const user = userEvent.setup();
 		render(
-			<MantineProvider>
+			<MantineProvider env="test">
 				<PostActionMenu postId={postId} />
 			</MantineProvider>,
 		);
@@ -47,7 +47,7 @@ describe("PostActionMenu", () => {
 	it("確認で「キャンセル」を押すと消さない", async () => {
 		const user = userEvent.setup();
 		render(
-			<MantineProvider>
+			<MantineProvider env="test">
 				<PostActionMenu postId={postId} />
 			</MantineProvider>,
 		);
