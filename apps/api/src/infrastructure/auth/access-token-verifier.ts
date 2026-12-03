@@ -2,9 +2,12 @@ import { type JWTVerifyGetKey, jwtVerify } from "jose";
 
 import type { AccessTokenVerifier } from "../../application/ports";
 
-export const createAccessTokenVerifier = (jwks: JWTVerifyGetKey): AccessTokenVerifier => {
+export const createAccessTokenVerifier = (
+	jwks: JWTVerifyGetKey,
+	issuer: string,
+): AccessTokenVerifier => {
 	return async (token) => {
-		const payload = await jwtVerify(token, jwks).then(
+		const payload = await jwtVerify(token, jwks, { issuer, audience: "authenticated" }).then(
 			(result) => result.payload,
 			() => null,
 		);

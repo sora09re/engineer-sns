@@ -13,11 +13,11 @@ import {
 } from "./infrastructure/storage/profile-image-storage";
 import { createHttpApp } from "./presentation/http-app";
 
-export type AppDeps = { db: Db; jwks: JWTVerifyGetKey; storage: StorageConfig };
+export type AppDeps = { db: Db; jwks: JWTVerifyGetKey; issuer: string; storage: StorageConfig };
 
-export const createApp = ({ db, jwks, storage }: AppDeps) => {
+export const createApp = ({ db, jwks, issuer, storage }: AppDeps) => {
 	return createHttpApp({
-		verifyAccessToken: createAccessTokenVerifier(jwks),
+		verifyAccessToken: createAccessTokenVerifier(jwks, issuer),
 		useCases: createUseCases({
 			follows: createFollowRepository(db),
 			likes: createLikeRepository(db),

@@ -15,7 +15,7 @@ const contentsOf = async (res: Response) => {
 
 const setup = async (db: Db) => {
 	const keys = await createTestKeys();
-	const app = createApp({ db, jwks: keys.jwks, storage: storageConfig });
+	const app = createApp({ db, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
 
 	const getTimeline = async (accountId: string) => {
 		const token = await keys.sign({ sub: accountId });

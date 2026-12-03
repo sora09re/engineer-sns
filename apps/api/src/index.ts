@@ -13,6 +13,7 @@ export const createAppFromEnv = () => {
 	return createApp({
 		db,
 		jwks,
+		issuer: new URL("/auth/v1", env.SUPABASE_URL).href,
 		storage: { url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY },
 	});
 };
