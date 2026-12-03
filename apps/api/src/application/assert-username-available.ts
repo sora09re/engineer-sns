@@ -1,4 +1,4 @@
-import { ConflictError } from "./errors";
+import { ConflictError, usernameTakenMessage } from "./errors";
 import type { UserRepository } from "./ports";
 
 export const assertUsernameAvailable = async (
@@ -7,6 +7,6 @@ export const assertUsernameAvailable = async (
 ) => {
 	const ownerId = await users.findIdByUsername(input.username);
 	if (ownerId && ownerId !== input.accountId) {
-		throw new ConflictError("このユーザーネームはすでに使われています。");
+		throw new ConflictError(usernameTakenMessage);
 	}
 };

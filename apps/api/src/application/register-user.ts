@@ -1,6 +1,6 @@
 import { findUserValuesError, type User, type UserValues } from "../domain/user";
 import { assertUsernameAvailable } from "./assert-username-available";
-import { ConflictError, ValidationError } from "./errors";
+import { alreadyRegisteredMessage, ConflictError, ValidationError } from "./errors";
 import type { UserRepository } from "./ports";
 
 export const registerUser = (deps: { users: UserRepository }) => {
@@ -10,7 +10,7 @@ export const registerUser = (deps: { users: UserRepository }) => {
 			throw new ValidationError(error);
 		}
 		if (await deps.users.exists(input.accountId)) {
-			throw new ConflictError("新規ユーザー登録は済んでいます。");
+			throw new ConflictError(alreadyRegisteredMessage);
 		}
 		await assertUsernameAvailable(deps.users, {
 			accountId: input.accountId,
