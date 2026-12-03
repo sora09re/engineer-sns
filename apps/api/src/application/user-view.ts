@@ -1,4 +1,4 @@
-import { canFollow } from "../domain/follow";
+import { findFollowRefusal } from "../domain/follow";
 import type { User } from "../domain/user";
 import type { FollowRepository, UserRepository } from "./ports";
 
@@ -16,7 +16,9 @@ const toUserView = (user: User, viewer: Viewer, isFollowing: boolean): UserView 
 	return {
 		user,
 		isFollowing,
-		canFollow: viewer.hasUser && canFollow({ followerId: viewer.accountId, followeeId: user.id }),
+		canFollow:
+			findFollowRefusal({ followerId: viewer.accountId, followeeId: user.id }, viewer.hasUser) ===
+			null,
 	};
 };
 

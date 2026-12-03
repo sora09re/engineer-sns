@@ -1,16 +1,15 @@
-import { findProfileImageError, profileImageExtension } from "../domain/profile-image";
+import { parseProfileImage, profileImageExtension } from "../domain/profile-image";
 import { ValidationError } from "./errors";
 import type { ProfileImageStorage } from "./ports";
 
 export const issueProfileImageUpload = (deps: { storage: ProfileImageStorage }) => {
 	return async (input: { accountId: string; contentType: string; size: number }) => {
-		const error = findProfileImageError(input);
-		if (error) {
-			throw new ValidationError(error);
+		const image = parseProfileImage(input);
+		if (!image.ok) {
+			throw new ValidationError(image.error);
 		}
-		const extension = profileImageExtension(input.contentType);
 		return deps.storage.createUploadTarget(
-			`${input.accountId}/${crypto.randomUUID()}.${extension}`,
+			`${input.accountId}/${crypto.randomUUID()}.${profileImageExtension(image.contentType)}`,
 		);
 	};
 };

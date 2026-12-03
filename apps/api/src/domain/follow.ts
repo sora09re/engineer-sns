@@ -3,6 +3,17 @@ export type Follow = {
 	followeeId: string;
 };
 
-export const canFollow = (follow: Follow) => {
-	return follow.followerId !== follow.followeeId;
+export type FollowRefusal = "follower-not-registered" | "self";
+
+export const findFollowRefusal = (
+	follow: Follow,
+	followerIsRegistered: boolean,
+): FollowRefusal | null => {
+	if (!followerIsRegistered) {
+		return "follower-not-registered";
+	}
+	if (follow.followerId === follow.followeeId) {
+		return "self";
+	}
+	return null;
 };

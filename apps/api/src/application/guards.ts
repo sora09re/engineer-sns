@@ -1,10 +1,10 @@
 import type { Post } from "../domain/post";
-import { ForbiddenError, NotFoundError } from "./errors";
+import { ForbiddenError, NotFoundError, notRegisteredMessage } from "./errors";
 import type { PostRepository, UserRepository } from "./ports";
 
 export const requireLoginUser = async (users: UserRepository, accountId: string) => {
 	if (!(await users.exists(accountId))) {
-		throw new ForbiddenError("新規ユーザー登録が済んでいません。");
+		throw new ForbiddenError(notRegisteredMessage);
 	}
 };
 
