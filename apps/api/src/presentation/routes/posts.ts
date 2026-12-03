@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { HttpAppDeps } from "../http-app";
 import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
+import { postIdParam } from "../middleware/id-param";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse } from "../responses";
 
@@ -24,17 +25,17 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(results.map(toPostResponse));
 		})
-		.get("/:postId", auth, async (c) => {
+		.get("/:postId", auth, postIdParam, async (c) => {
 			const post = await useCases.getPost({
 				accountId: c.var.accountId,
-				postId: c.req.param("postId"),
+				postId: c.req.valid("param").postId,
 			});
 			return c.json(toPostResponse(post));
 		})
-		.get("/:postId/comments", auth, async (c) => {
+		.get("/:postId/comments", auth, postIdParam, async (c) => {
 			const comments = await useCases.getComments({
 				accountId: c.var.accountId,
-				postId: c.req.param("postId"),
+				postId: c.req.valid("param").postId,
 			});
 			return c.json(comments.map(toPostResponse));
 		})
@@ -43,30 +44,30 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			const post = await useCases.createPost({ accountId: c.var.accountId, content });
 			return c.json(toPostResponse(post), 201);
 		})
-		.post("/:postId/comments", auth, postBody, loginUser, async (c) => {
+		.post("/:postId/comments", auth, postIdParam, postBody, loginUser, async (c) => {
 			const { content } = c.req.valid("json");
 			const comment = await useCases.createComment({
 				accountId: c.var.accountId,
-				postId: c.req.param("postId"),
+				postId: c.req.valid("param").postId,
 				content,
 			});
 			return c.json(toPostResponse(comment), 201);
 		})
-		.delete("/:postId", auth, loginUser, async (c) => {
+		.delete("/:postId", auth, postIdParam, loginUser, async (c) => {
 			await useCases.deletePost({
 				accountId: c.var.accountId,
-				postId: c.req.param("postId"),
+				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
 		})
-		.put("/:postId/like", auth, loginUser, async (c) => {
-			await useCases.likePost({ accountId: c.var.accountId, postId: c.req.param("postId") });
+		.put("/:postId/like", auth, postIdParam, loginUser, async (c) => {
+			await useCases.likePost({ accountId: c.var.accountId, postId: c.req.valid("param").postId });
 			return c.body(null, 204);
 		})
-		.delete("/:postId/like", auth, async (c) => {
+		.delete("/:postId/like", auth, postIdParam, async (c) => {
 			await useCases.unlikePost({
 				accountId: c.var.accountId,
-				postId: c.req.param("postId"),
+				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
 		});

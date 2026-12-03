@@ -6,7 +6,6 @@ import type { Post } from "../../domain/post";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { isUuid } from "./is-uuid";
 import { toUser } from "./to-user";
 
 const toPost = (row: typeof posts.$inferSelect): Post => {
@@ -56,14 +55,11 @@ const findSummaryById = async (db: Db, postId: string, viewerId: string) => {
 export const createPostRepository = (db: Db): PostRepository => {
 	return {
 		findById: async (postId) => {
-			if (!isUuid(postId)) {
-				return null;
-			}
 			const [row] = await db.select().from(posts).where(eq(posts.id, postId));
 			return row ? toPost(row) : null;
 		},
-		findSummaryById: async (postId, viewerId) => {
-			return isUuid(postId) ? findSummaryById(db, postId, viewerId) : null;
+		findSummaryById: (postId, viewerId) => {
+			return findSummaryById(db, postId, viewerId);
 		},
 		findTopLevelByAuthors: (authorIds, viewerId) => {
 			return findSummaries(
@@ -72,16 +68,10 @@ export const createPostRepository = (db: Db): PostRepository => {
 				viewerId,
 			);
 		},
-		findCommentsOf: async (postId, viewerId) => {
-			if (!isUuid(postId)) {
-				return [];
-			}
+		findCommentsOf: (postId, viewerId) => {
 			return findSummaries(db, eq(posts.parentPostId, postId), viewerId);
 		},
-		findByAuthor: async (authorId, viewerId) => {
-			if (!isUuid(authorId)) {
-				return [];
-			}
+		findByAuthor: (authorId, viewerId) => {
 			return findSummaries(db, eq(posts.userId, authorId), viewerId);
 		},
 		searchTopLevel: (keyword, viewerId) => {
