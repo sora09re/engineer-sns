@@ -99,19 +99,22 @@ export const createAccount = async (email: string, id?: string): Promise<TestAcc
 };
 
 export const deleteTestAccounts = async () => {
+	const targets: { id: string }[] = [];
 	for (let page = 1; ; page++) {
 		const { users } = await request<{ users: { id: string; email?: string }[] }>(
 			`/auth/v1/admin/users?page=${page}&per_page=1000`,
 		);
-		const targets = users.filter((user) => {
-			return TEST_EMAIL_PREFIXES.some((prefix) => user.email?.startsWith(prefix));
-		});
-		for (const user of targets) {
-			await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
-		}
+		targets.push(
+			...users.filter((user) => {
+				return TEST_EMAIL_PREFIXES.some((prefix) => user.email?.startsWith(prefix));
+			}),
+		);
 		if (users.length < 1000) {
 			break;
 		}
+	}
+	for (const user of targets) {
+		await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
 	}
 };
 
