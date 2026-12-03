@@ -42,10 +42,15 @@ const newUser = {
 	bio: "よろしく",
 	location: "東京",
 	website: "https://example.com",
-	profile_image_url: "https://example.com/me.png",
+	profile_image_url: "https://avatars.githubusercontent.com/u/1?v=4",
 };
 
 const websiteMessage = "ウェブサイトは http:// か https:// で始まる URL を入力してください。";
+
+const profileImageUrlMessage =
+	"プロフィール画像は、アップロードした画像か GitHub のアイコンにしてください。";
+
+const storageUrl = `${process.env.SUPABASE_URL}/storage/v1/object`;
 
 describe("POST /api/me", () => {
 	test("任意の項目が空なら、どれも null で返る", async () => {
@@ -305,6 +310,77 @@ describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
+		});
+	});
+});
+
+describe("プロフィール画像の URL", () => {
+	test("POST /api/me/profile-image が返した public_url なら保存できる", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const me = await createUser(db, "me");
+			const target = (await (
+				await send("POST", "/api/me/profile-image", me.id, { content_type: "image/png", size: 100 })
+			).json()) as { public_url: string };
+
+			const res = await send("PATCH", "/api/me", me.id, { profile_image_url: target.public_url });
+
+			expect(res.status).toBe(200);
+			expect((await res.json()) as LoginUserResponse).toMatchObject({
+				profile_image_url: target.public_url,
+			});
+		});
+	});
+
+	test("GitHub のアイコンの URL なら新規ユーザー登録で保存できる", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+
+			const res = await send("POST", "/api/me", accountId, newUser);
+
+			expect(res.status).toBe(201);
+			expect((await res.json()) as LoginUserResponse).toMatchObject({
+				profile_image_url: newUser.profile_image_url,
+			});
+		});
+	});
+
+	test.each([
+		["ほかのサイトの画像", "https://example.com/me.png"],
+		["URL でない文字列", "me.png"],
+		["javascript: の URL", "javascript:alert(1)"],
+		["Storage のほかのバケット", `${storageUrl}/public/other_bucket/me.png`],
+		["バケットの外へ戻るパス", `${storageUrl}/public/profile_image/../other_bucket/me.png`],
+		["GitHub に似せたホスト", "https://avatars.githubusercontent.com.example.com/u/1"],
+	])("%sなら PATCH は 422。画像は変わらない", async (_, url) => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const me = await createUser(db, "me");
+
+			const res = await send("PATCH", "/api/me", me.id, { profile_image_url: url });
+
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: profileImageUrlMessage });
+			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject({
+				profile_image_url: null,
+			});
+		});
+	});
+
+	test("ほかのサイトの画像なら新規ユーザー登録は 422。ユーザーは作られない", async () => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+
+			const res = await send("POST", "/api/me", accountId, {
+				...newUser,
+				profile_image_url: "https://example.com/me.png",
+			});
+
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: profileImageUrlMessage });
+			expect(await (await get("/api/me", accountId)).json()).toBeNull();
 		});
 	});
 });
