@@ -1,1 +1,1 @@
-export { FollowsPage } from "./ui/FollowsPage";
+export { FollowsPage, type FollowsTab } from "./ui/FollowsPage";
