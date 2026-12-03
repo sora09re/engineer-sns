@@ -68,11 +68,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: ローカルの Supabase を起動する
+      # ブラウザの導入（apt）と Supabase の起動（docker pull）は待ち時間が重ならないので、同時に進める。
+      - name: ローカルの Supabase を起動し、e2e のブラウザを入れる
         run: |
+          pnpm exec e2e-web install chromium --with-deps > "$RUNNER_TEMP/browser-install.log" 2>&1 &
+          browser_install=$!
           echo '[]' > supabase/signing_keys.json
           pnpm exec supabase gen signing-key --algorithm ES256
           pnpm exec supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime
+          status=0
+          wait "$browser_install" || status=$?
+          echo "::group::ブラウザの導入ログ"
+          cat "$RUNNER_TEMP/browser-install.log"
+          echo "::endgroup::"
+          exit "$status"
 
       - name: .env.local を作る
         run: |
@@ -89,7 +98,6 @@ jobs:
 
       - run: pnpm test
 
-      - run: pnpm exec e2e-web install chromium --with-deps
       - run: pnpm e2e --workers 2
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
