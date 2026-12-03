@@ -1,9 +1,8 @@
 import { type Browser, test as base } from "@e2e-dev/web";
-import { expect, type Screen } from "e2e";
+import { expect } from "e2e";
 
 import type config from "../../e2e.config";
-import type { TestUser } from "./services";
-import type { TestAccount } from "./supabase";
+import type { TestAccount, TestUser } from "./supabase";
 
 interface Fixtures {
 	blockExternalRequests: void;
@@ -43,13 +42,7 @@ export const test = base.extend<Fixtures, {}, typeof config>({
 
 export { expect };
 
-export const postCard = (screen: Screen, text: string) => {
-	return screen.getByRole("article").filter({ hasText: text });
-};
-
-export const notification = (screen: Screen, message: string) => {
-	return screen.getByRole("alert").filter({ hasText: message });
-};
+export { notification, postCard } from "./locators";
 
 export const respondNotFoundFrom = (browser: Browser, pathname: string) => {
 	const escaped = pathname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

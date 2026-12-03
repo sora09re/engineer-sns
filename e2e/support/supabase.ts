@@ -62,7 +62,10 @@ export const supabaseEnv = (): SupabaseEnv => {
 	return cachedEnv;
 };
 
-const request = async <T>(path: string, init: RequestInit & { key?: "anon" | "service" } = {}) => {
+export const request = async <T>(
+	path: string,
+	init: RequestInit & { key?: "anon" | "service" } = {},
+) => {
 	const env = supabaseEnv();
 	const key = init.key === "anon" ? env.anonKey : env.serviceRoleKey;
 	const response = await fetch(`${env.url}${path}`, {
@@ -98,20 +101,47 @@ export const createAccount = async (email: string, id?: string): Promise<TestAcc
 	return { id: user.id, email, password };
 };
 
+export interface TestUser extends TestAccount {
+	name: string;
+	username: string;
+}
+
+export const createTestUser = async (
+	prefix: string,
+	{ withProfile = true, name }: { withProfile?: boolean; name?: string } = {},
+): Promise<TestUser> => {
+	const suffix = crypto.randomUUID().slice(0, 8);
+	const account = await createAccount(`${prefix}-${suffix}@example.com`);
+	const user = {
+		...account,
+		name: name ?? `${prefix.toUpperCase()} ${suffix}`,
+		username: `${prefix}_${suffix}`,
+	};
+	if (withProfile) {
+		await insertRows("users", [
+			{ id: user.id, name: user.name, username: user.username, email: user.email },
+		]);
+	}
+	return user;
+};
+
 export const deleteTestAccounts = async () => {
+	const targets: { id: string }[] = [];
 	for (let page = 1; ; page++) {
 		const { users } = await request<{ users: { id: string; email?: string }[] }>(
 			`/auth/v1/admin/users?page=${page}&per_page=1000`,
 		);
-		const targets = users.filter((user) => {
-			return TEST_EMAIL_PREFIXES.some((prefix) => user.email?.startsWith(prefix));
-		});
-		for (const user of targets) {
-			await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
-		}
+		targets.push(
+			...users.filter((user) => {
+				return TEST_EMAIL_PREFIXES.some((prefix) => user.email?.startsWith(prefix));
+			}),
+		);
 		if (users.length < 1000) {
 			break;
 		}
+	}
+	for (const user of targets) {
+		await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
 	}
 };
 
