@@ -66,6 +66,23 @@ describe("GET /api/posts/timeline", () => {
 		});
 	});
 
+	test.each([
+		["発行元（iss）が別の Supabase のトークン", { iss: "https://other.supabase.co/auth/v1" }],
+		["対象（aud）が authenticated でないトークン", { aud: "anon" }],
+	])("%sなら 401", async (_, claims) => {
+		await withRollback(async (db) => {
+			const { app, sign } = await setup(db);
+			const me = await createUser(db, "me");
+			const token = await sign({ sub: me.id, ...claims });
+
+			const res = await app.request("/api/posts/timeline", {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+
+			expect(res.status).toBe(401);
+		});
+	});
+
 	test("自分の投稿が返る", async () => {
 		await withRollback(async (db) => {
 			const { getTimeline } = await setup(db);
