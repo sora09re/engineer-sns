@@ -1,6 +1,10 @@
+import { z } from "zod";
+
 import type { ProfileImageStorage } from "../../application/ports";
 
 const BUCKET = "profile_image";
+
+const signedUploadSchema = z.object({ url: z.string() });
 
 export type StorageConfig = {
 	url: string;
@@ -27,7 +31,7 @@ export const createProfileImageStorage = ({
 					`署名付きのアップロード URL を発行できません（${response.status}）: ${await response.text()}`,
 				);
 			}
-			const body = (await response.json()) as { url: string };
+			const body = signedUploadSchema.parse(await response.json());
 			return {
 				uploadUrl: `${storageUrl}${body.url}`,
 				publicUrl: `${publicPrefix}${path}`,
