@@ -1,6 +1,6 @@
-import { isProfileImageMimeType, type ProfileImageMimeType } from "@engineer-sns/shared/rules";
+import type { ProfileImageMimeType } from "@engineer-sns/shared/rules";
 
-export { findProfileImageError } from "@engineer-sns/shared/rules";
+export { parseProfileImage } from "@engineer-sns/shared/rules";
 
 const EXTENSIONS: Record<ProfileImageMimeType, string> = {
 	"image/gif": "gif",
@@ -15,6 +15,6 @@ export const isGitHubAvatarUrl = (value: string): boolean => {
 	return URL.canParse(value) && new URL(value).href.startsWith(GITHUB_AVATAR_PREFIX);
 };
 
-export const profileImageExtension = (contentType: string): string | null => {
-	return isProfileImageMimeType(contentType) ? EXTENSIONS[contentType] : null;
+export const profileImageExtension = (contentType: ProfileImageMimeType): string => {
+	return EXTENSIONS[contentType];
 };

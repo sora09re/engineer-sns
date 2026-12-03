@@ -15,12 +15,19 @@ export const isProfileImageMimeType = (
 	return (PROFILE_IMAGE_MIME_TYPES as readonly string[]).includes(contentType);
 };
 
-export const findProfileImageError = (image: { contentType: string; size: number }) => {
+export type ProfileImageParse =
+	| { ok: true; contentType: ProfileImageMimeType }
+	| { ok: false; error: string };
+
+export const parseProfileImage = (image: {
+	contentType: string;
+	size: number;
+}): ProfileImageParse => {
 	if (!isProfileImageMimeType(image.contentType)) {
-		return "対応していない画像形式です。";
+		return { ok: false, error: "対応していない画像形式です。" };
 	}
 	if (image.size > PROFILE_IMAGE_MAX_SIZE) {
-		return `画像は${PROFILE_IMAGE_MAX_SIZE / 1024 / 1024}MBまでです。`;
+		return { ok: false, error: `画像は${PROFILE_IMAGE_MAX_SIZE / 1024 / 1024}MBまでです。` };
 	}
-	return null;
+	return { ok: true, contentType: image.contentType };
 };
