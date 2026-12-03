@@ -1,0 +1,9 @@
+scripts:
+  setup: |
+    root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+    for f in apps/api/.env.local apps/web/.env.local supabase/signing_keys.json; do
+      if [ -f "$root/$f" ] && [ ! -e "$f" ]; then
+        cp "$root/$f" "$f"
+      fi
+    done
+    pnpm install --frozen-lockfile
