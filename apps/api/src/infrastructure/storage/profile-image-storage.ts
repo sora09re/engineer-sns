@@ -12,7 +12,11 @@ export const createProfileImageStorage = ({
 	secretKey,
 }: StorageConfig): ProfileImageStorage => {
 	const storageUrl = `${url}/storage/v1`;
+	const publicPrefix = `${storageUrl}/object/public/${BUCKET}/`;
 	return {
+		isPublicUrl: (value) => {
+			return URL.canParse(value) && new URL(value).href.startsWith(publicPrefix);
+		},
 		createUploadTarget: async (path) => {
 			const response = await fetch(`${storageUrl}/object/upload/sign/${BUCKET}/${path}`, {
 				method: "POST",
@@ -26,7 +30,7 @@ export const createProfileImageStorage = ({
 			const body = (await response.json()) as { url: string };
 			return {
 				uploadUrl: `${storageUrl}${body.url}`,
-				publicUrl: `${storageUrl}/object/public/${BUCKET}/${path}`,
+				publicUrl: `${publicPrefix}${path}`,
 			};
 		},
 	};

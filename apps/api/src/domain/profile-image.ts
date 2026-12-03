@@ -9,6 +9,12 @@ const EXTENSIONS: Record<ProfileImageMimeType, string> = {
 	"image/webp": "webp",
 };
 
+const GITHUB_AVATAR_PREFIX = "https://avatars.githubusercontent.com/";
+
+export const isGitHubAvatarUrl = (value: string): boolean => {
+	return URL.canParse(value) && new URL(value).href.startsWith(GITHUB_AVATAR_PREFIX);
+};
+
 export const profileImageExtension = (contentType: string): string | null => {
 	return isProfileImageMimeType(contentType) ? EXTENSIONS[contentType] : null;
 };
