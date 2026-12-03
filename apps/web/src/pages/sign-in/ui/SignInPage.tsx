@@ -1,6 +1,6 @@
 import { Box, Button, Paper, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconX } from "@tabler/icons-react";
+import { errorNotification } from "@/shared/lib";
 
 import { signInWithGitHub } from "../api/signInWithGitHub";
 
@@ -11,11 +11,7 @@ export const SignInPage = () => {
 		} catch {
 			notifications.show({
 				id: "signin-error",
-				autoClose: 2000,
-				color: "red",
-				icon: <IconX size="1rem" />,
-				message: "ログインに失敗しました。",
-				title: "エラー",
+				...errorNotification("ログインに失敗しました。"),
 			});
 		}
 	};

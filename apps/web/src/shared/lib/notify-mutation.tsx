@@ -1,7 +1,8 @@
 import { notifications } from "@mantine/notifications";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck } from "@tabler/icons-react";
 
 import { ApiError } from "../api/response";
+import { errorNotification } from "./error-notification";
 
 export interface MutationNotice {
 	label: string;
@@ -14,13 +15,7 @@ interface Mutation<V> {
 }
 
 const failure = (error: unknown, label: string) => {
-	return {
-		autoClose: 2000,
-		color: "red",
-		icon: <IconX size="1rem" />,
-		message: error instanceof ApiError ? error.message : `${label}に失敗しました。`,
-		title: "エラー",
-	};
+	return errorNotification(error instanceof ApiError ? error.message : `${label}に失敗しました。`);
 };
 
 export const notifyMutation = async <V,>(
