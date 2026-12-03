@@ -1,8 +1,8 @@
 import { notifications } from "@mantine/notifications";
-import { IconX } from "@tabler/icons-react";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 
+import { errorNotification } from "@/shared/lib";
 import { CenteredLoader, ErrorView } from "@/shared/ui";
 
 import { routeTree } from "./routeTree.gen";
@@ -17,11 +17,7 @@ export const queryClient = new QueryClient({
 		onError: () => {
 			notifications.show({
 				id: "query-error",
-				autoClose: 2000,
-				color: "red",
-				icon: <IconX size="1rem" />,
-				message: "データの取得に失敗しました。",
-				title: "エラー",
+				...errorNotification("データの取得に失敗しました。"),
 			});
 		},
 	}),

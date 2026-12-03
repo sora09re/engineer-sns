@@ -1,7 +1,9 @@
 import { Button, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { IconLogout, IconX } from "@tabler/icons-react";
+import { IconLogout } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
+
+import { errorNotification } from "@/shared/lib";
 
 import { signOut } from "../api/signOut";
 
@@ -15,11 +17,7 @@ export const LogoutButton = () => {
 		} catch {
 			notifications.show({
 				id: "logout-error",
-				autoClose: 2000,
-				color: "red",
-				icon: <IconX size="1rem" />,
-				message: "ログアウトに失敗しました。",
-				title: "エラー",
+				...errorNotification("ログアウトに失敗しました。"),
 			});
 		}
 	};

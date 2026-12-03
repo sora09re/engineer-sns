@@ -1,5 +1,4 @@
-import { Box, Button, Center } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { Box, Center } from "@mantine/core";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import { FollowButton } from "@/features/toggle-follow";
@@ -7,7 +6,7 @@ import { userPostsQuery } from "@/entities/post";
 import { ProfileHeader, ProfileStats, userProfileDetail, useCurrentUser } from "@/entities/user";
 import { Post } from "@/widgets/post-card";
 
-import { EditProfileModal } from "./EditProfileModal";
+import { EditProfileButton } from "./EditProfileButton";
 
 interface ProfilePageProps {
 	userId: string;
@@ -17,7 +16,6 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 	const currentUser = useCurrentUser();
 	const profile = userProfileDetail.useData(userId);
 	const { data: posts } = useSuspenseQuery(userPostsQuery(userId));
-	const [isEditProfileOpened, editProfileModal] = useDisclosure(false);
 	const isCurrentUser = currentUser.id === userId;
 
 	return (
@@ -33,9 +31,7 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 				<ProfileStats user={profile} />
 				<Center>
 					{isCurrentUser ? (
-						<Button variant="outline" color="dark" onClick={editProfileModal.open}>
-							プロフィールを編集
-						</Button>
+						<EditProfileButton currentUser={currentUser} />
 					) : (
 						<FollowButton user={profile} />
 					)}
@@ -44,13 +40,6 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 			{posts.map((post) => {
 				return <Post key={post.id} post={post} />;
 			})}
-			{isCurrentUser && (
-				<EditProfileModal
-					currentUser={currentUser}
-					opened={isEditProfileOpened}
-					onClose={editProfileModal.close}
-				/>
-			)}
 		</>
 	);
 };
