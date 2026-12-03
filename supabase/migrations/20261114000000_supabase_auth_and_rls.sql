@@ -1,13 +1,9 @@
--- Auth.js (next_auth スキーマ) から Supabase Auth への移行。
--- アカウントの ID が変わるため、既存データは引き継がずに作り直す（docs/adr/0001 参照）。
-
 drop table if exists public.likes cascade;
 drop table if exists public.follows cascade;
 drop table if exists public.posts cascade;
 drop table if exists public.users cascade;
 drop schema if exists next_auth cascade;
 
--- updated_at を自動更新する
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -19,7 +15,6 @@ begin
 end;
 $$;
 
--- ユーザー: アカウント (auth.users) に 0..1 で紐づくプロフィール
 create table public.users (
 	id uuid primary key references auth.users (id) on delete cascade,
 	name text not null,
@@ -37,7 +32,6 @@ create trigger users_set_updated_at
 before update on public.users
 for each row execute function public.set_updated_at();
 
--- 投稿。parent_post_id を持つものはコメント
 create table public.posts (
 	id uuid primary key default gen_random_uuid(),
 	user_id uuid not null references public.users (id) on delete cascade,
@@ -64,7 +58,6 @@ create table public.likes (
 
 create index likes_user_id_idx on public.likes (user_id);
 
--- フォロー: follower (フォローする側) が followee (フォローされる側) を購読する
 create table public.follows (
 	id uuid primary key default gen_random_uuid(),
 	follower_id uuid not null references public.users (id) on delete cascade,
@@ -76,7 +69,6 @@ create table public.follows (
 
 create index follows_followee_id_idx on public.follows (followee_id);
 
--- 権限: 未ログイン (anon) には何も見せない
 revoke all on public.users, public.posts, public.likes, public.follows from anon;
 grant select, insert, update on public.users to authenticated;
 grant select, insert, delete on public.posts to authenticated;
@@ -88,7 +80,6 @@ alter table public.posts enable row level security;
 alter table public.likes enable row level security;
 alter table public.follows enable row level security;
 
--- users
 create policy "users: ログイン済みなら読める" on public.users
 for select to authenticated using (true);
 
@@ -100,7 +91,6 @@ for update to authenticated
 using (id = (select auth.uid()))
 with check (id = (select auth.uid()));
 
--- posts
 create policy "posts: ログイン済みなら読める" on public.posts
 for select to authenticated using (true);
 
@@ -110,7 +100,6 @@ for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "posts: 投稿者のみ削除できる" on public.posts
 for delete to authenticated using (user_id = (select auth.uid()));
 
--- likes
 create policy "likes: ログイン済みなら読める" on public.likes
 for select to authenticated using (true);
 
@@ -120,7 +109,6 @@ for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "likes: 本人のみ削除できる" on public.likes
 for delete to authenticated using (user_id = (select auth.uid()));
 
--- follows
 create policy "follows: ログイン済みなら読める" on public.follows
 for select to authenticated using (true);
 
@@ -130,7 +118,6 @@ for insert to authenticated with check (follower_id = (select auth.uid()));
 create policy "follows: フォローする側の本人のみ削除できる" on public.follows
 for delete to authenticated using (follower_id = (select auth.uid()));
 
--- プロフィール画像: 公開バケット。{userId}/ 配下に本人のみアップロードできる
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('profile_image', 'profile_image', true, 3145728, array['image/png', 'image/jpeg', 'image/gif', 'image/webp'])
 on conflict (id) do update

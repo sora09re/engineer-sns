@@ -2,7 +2,12 @@ import { handle } from "hono/vercel";
 
 import { createAppFromEnv } from "./index";
 
-const handler = handle(createAppFromEnv());
+let app: ReturnType<typeof createAppFromEnv> | undefined;
+
+const handler = (request: Request) => {
+	app ??= createAppFromEnv();
+	return handle(app)(request);
+};
 
 export const GET = handler;
 export const POST = handler;
