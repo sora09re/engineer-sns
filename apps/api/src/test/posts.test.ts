@@ -15,7 +15,7 @@ const contentsOf = async (res: Response) => {
 
 const setup = async (db: Db) => {
 	const keys = await createTestKeys();
-	const app = createApp({ db, jwks: keys.jwks, storage: storageConfig });
+	const app = createApp({ db, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
 
 	const getTimeline = async (accountId: string) => {
 		const token = await keys.sign({ sub: accountId });
@@ -57,6 +57,23 @@ describe("GET /api/posts/timeline", () => {
 		await withRollback(async (db) => {
 			const { app, sign } = await setup(db);
 			const token = await sign({ sub: crypto.randomUUID(), expiresIn: "-1m" });
+
+			const res = await app.request("/api/posts/timeline", {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+
+			expect(res.status).toBe(401);
+		});
+	});
+
+	test.each([
+		["発行元（iss）が別の Supabase のトークン", { iss: "https://other.supabase.co/auth/v1" }],
+		["対象（aud）が authenticated でないトークン", { aud: "anon" }],
+	])("%sなら 401", async (_, claims) => {
+		await withRollback(async (db) => {
+			const { app, sign } = await setup(db);
+			const me = await createUser(db, "me");
+			const token = await sign({ sub: me.id, ...claims });
 
 			const res = await app.request("/api/posts/timeline", {
 				headers: { Authorization: `Bearer ${token}` },

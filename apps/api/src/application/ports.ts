@@ -44,6 +44,7 @@ export type LikeRepository = {
 
 export type ProfileImageStorage = {
 	createUploadTarget: (path: string) => Promise<{ uploadUrl: string; publicUrl: string }>;
+	isPublicUrl: (url: string) => boolean;
 };
 
 export type AccessTokenVerifier = (token: string) => Promise<{ accountId: string } | null>;

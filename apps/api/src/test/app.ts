@@ -7,7 +7,7 @@ import { storageConfig } from "./storage";
 
 export const setupApp = async (db: Db) => {
 	const keys = await createTestKeys();
-	const app = createApp({ db, jwks: keys.jwks, storage: storageConfig });
+	const app = createApp({ db, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
 
 	const get = async (path: string, accountId: string) => {
 		const token = await keys.sign({ sub: accountId });
