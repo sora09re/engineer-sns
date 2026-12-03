@@ -20,7 +20,7 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 					<CopyButton value={value} />
 				</Box>
 				<SyntaxHighlighter
-					language={part.language || "htmlbars"}
+					language={part.language ?? "htmlbars"}
 					style={monokaiSublime}
 					onClick={(event: React.MouseEvent) => {
 						event.stopPropagation();

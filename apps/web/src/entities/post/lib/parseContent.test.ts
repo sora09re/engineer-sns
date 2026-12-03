@@ -6,7 +6,7 @@ import { parseContent } from "./parseContent";
 describe("parseContent", () => {
 	it("コードブロックがなければ、全体を 1 つのテキストとして返す", () => {
 		expect(parseContent("こんにちは")).toEqual([
-			{ content: "こんにちは", language: "", offset: 0, type: "text" },
+			{ content: "こんにちは", offset: 0, type: "text" },
 		]);
 	});
 
@@ -24,10 +24,15 @@ describe("parseContent", () => {
 		expect(parts[2].content).toBe("\n後の文");
 	});
 
-	it("言語の指定がないコードブロックは、言語を空にして中身をそのまま残す", () => {
+	it("言語の指定がないコードブロックは、言語をなしにして中身をそのまま残す", () => {
 		const parts = parseContent("```\nplain code\n```");
 
-		expect(parts[1]).toEqual({ content: "\nplain code\n", language: "", offset: 3, type: "code" });
+		expect(parts[1]).toEqual({
+			content: "\nplain code\n",
+			language: null,
+			offset: 3,
+			type: "code",
+		});
 	});
 
 	it("複数のコードブロックをそれぞれの言語で分ける", () => {
@@ -42,9 +47,9 @@ describe("parseContent", () => {
 
 	it("言語の指定がないコードブロックは、前のコードブロックの言語を引き継がない", () => {
 		const parts = parseContent("```ts\na\n```\n```\nb\n```");
-		const codes = parts.filter((part) => part.type === "code");
+		const languages = parts.flatMap((part) => (part.type === "code" ? [part.language] : []));
 
-		expect(codes.map((part) => part.language)).toEqual(["ts", ""]);
+		expect(languages).toEqual(["ts", null]);
 	});
 
 	it("それぞれの部分に、元の本文の中で始まる位置を持たせる", () => {
@@ -98,15 +103,20 @@ const render = ({ head, blocks, unclosed }: Document) => {
 };
 
 const expectedParts = ({ head, blocks, unclosed }: Document) => {
-	const parts: { type: "text" | "code"; content: string; language?: string; offset: number }[] = [];
+	const parts: {
+		type: "text" | "code";
+		content: string;
+		language?: string | null;
+		offset: number;
+	}[] = [];
 	let offset = 0;
-	const push = (type: "text" | "code", raw: string, content: string, language?: string) => {
+	const push = (type: "text" | "code", raw: string, content: string, language?: string | null) => {
 		parts.push({ type, content, language, offset });
 		offset += raw.length + fence.length;
 	};
 	const pushCode = (code: { language: string; body: string }) => {
 		const raw = `${code.language ? `${code.language}\n` : ""}${code.body}`;
-		push("code", raw, code.body, code.language);
+		push("code", raw, code.body, code.language || null);
 	};
 	push("text", head, head);
 	for (const { code, after } of blocks) {
@@ -149,7 +159,7 @@ describe("parseContent（性質）", () => {
 				expect(parts.map(({ type, content, offset }) => ({ type, content, offset }))).toEqual(
 					expected.map(({ type, content, offset }) => ({ type, content, offset })),
 				);
-				expect(parts.filter((part) => part.type === "code").map((part) => part.language)).toEqual(
+				expect(parts.flatMap((part) => (part.type === "code" ? [part.language] : []))).toEqual(
 					expected.filter((part) => part.type === "code").map((part) => part.language),
 				);
 			}),

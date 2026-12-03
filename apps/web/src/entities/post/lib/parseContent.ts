@@ -1,9 +1,6 @@
-export type ParsedContent = {
-	content: string;
-	language?: string;
-	offset: number;
-	type: "text" | "code";
-};
+export type ParsedContent =
+	| { type: "text"; content: string; offset: number }
+	| { type: "code"; content: string; language: string | null; offset: number };
 
 const fence = "```";
 
@@ -11,25 +8,20 @@ export const parseContent = (content: string): ParsedContent[] => {
 	const parts = content.split(fence);
 	let offset = 0;
 
-	return parts.map((part, index) => {
+	return parts.map((part, index): ParsedContent => {
 		const partOffset = offset;
 		offset += part.length + fence.length;
 
-		let partContent = part;
-		let language = "";
-		if (index % 2 !== 0) {
-			const match = part.match(/^([a-zA-Z0-9]+)\n/);
-			if (match) {
-				language = match[1];
-				partContent = part.replace(match[0], "");
-			}
+		if (index % 2 === 0) {
+			return { type: "text", content: part, offset: partOffset };
 		}
 
+		const match = part.match(/^([a-zA-Z0-9]+)\n/);
 		return {
-			content: partContent,
-			language,
+			type: "code",
+			content: match ? part.replace(match[0], "") : part,
+			language: match ? match[1] : null,
 			offset: partOffset,
-			type: index % 2 === 0 ? "text" : "code",
 		};
 	});
 };
