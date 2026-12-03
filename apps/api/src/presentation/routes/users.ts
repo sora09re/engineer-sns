@@ -2,10 +2,12 @@ import { Hono } from "hono";
 
 import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
+import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse, toProfileResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);
+	const loginUser = requireLoginUser(useCases.getCurrentUser);
 	return new Hono()
 		.get("/search", auth, async (c) => {
 			const results = await useCases.searchUsers({
@@ -28,7 +30,7 @@ export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(posts.map(toPostResponse));
 		})
-		.put("/:userId/follow", auth, async (c) => {
+		.put("/:userId/follow", auth, loginUser, async (c) => {
 			await useCases.followUser({
 				accountId: c.var.accountId,
 				userId: c.req.param("userId"),

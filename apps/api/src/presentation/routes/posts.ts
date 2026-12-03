@@ -4,12 +4,14 @@ import { z } from "zod";
 import type { HttpAppDeps } from "../http-app";
 import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
+import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse } from "../responses";
 
 const postBody = jsonBody(z.object({ content: z.string() }), "本文を入力してください。");
 
 export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);
+	const loginUser = requireLoginUser(useCases.getCurrentUser);
 	return new Hono()
 		.get("/timeline", auth, async (c) => {
 			const timeline = await useCases.getTimeline(c.var.accountId);
@@ -36,12 +38,12 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(comments.map(toPostResponse));
 		})
-		.post("/", auth, postBody, async (c) => {
+		.post("/", auth, postBody, loginUser, async (c) => {
 			const { content } = c.req.valid("json");
 			const post = await useCases.createPost({ accountId: c.var.accountId, content });
 			return c.json(toPostResponse(post), 201);
 		})
-		.post("/:postId/comments", auth, postBody, async (c) => {
+		.post("/:postId/comments", auth, postBody, loginUser, async (c) => {
 			const { content } = c.req.valid("json");
 			const comment = await useCases.createComment({
 				accountId: c.var.accountId,
@@ -50,14 +52,14 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(toPostResponse(comment), 201);
 		})
-		.delete("/:postId", auth, async (c) => {
+		.delete("/:postId", auth, loginUser, async (c) => {
 			await useCases.deletePost({
 				accountId: c.var.accountId,
 				postId: c.req.param("postId"),
 			});
 			return c.body(null, 204);
 		})
-		.put("/:postId/like", auth, async (c) => {
+		.put("/:postId/like", auth, loginUser, async (c) => {
 			await useCases.likePost({ accountId: c.var.accountId, postId: c.req.param("postId") });
 			return c.body(null, 204);
 		})

@@ -6,10 +6,9 @@ export type Follow = {
 export type FollowRefusal = "follower-not-registered" | "self";
 
 export const findFollowRefusal = (
-	follow: Follow,
-	followerIsRegistered: boolean,
+	follow: Follow & { followerIsRegistered: boolean },
 ): FollowRefusal | null => {
-	if (!followerIsRegistered) {
+	if (!follow.followerIsRegistered) {
 		return "follower-not-registered";
 	}
 	if (follow.followerId === follow.followeeId) {
