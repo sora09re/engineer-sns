@@ -39,7 +39,9 @@ $V up
 $V doctor
 ```
 
-すべて `ok` なら操作してよい。見るのは、API と web のプロセスが生きていること、5189 / 8798 を持っているのがこの run のプロセスグループであること、Supabase Auth が応答すること、service role key が admin API に通ること、web 経由の API が 401 を返すこと、起動したときのコミットが今の `HEAD` と同じこと。最後が `FAIL` なら、web は Vite の HMR で追従しているが API（`tsx watch`）が古い可能性があるので、`down` と `up` をやり直す。
+すべて `ok` なら操作してよい。見るのは、API と web のプロセスが生きていること、5189 / 8798 を持っているのがこの run のプロセスグループであること、Supabase Auth が応答すること、service role key が admin API に通ること、web 経由の API が 401 を返すこと、起動したときのコミットが今の `HEAD` と同じこと。コミットの行が `FAIL` なら、web は Vite の HMR で追従しているが API（`tsx watch`）が古い可能性があるので、`down` と `up` をやり直す。
+
+最後の行は、共有の Supabase にこのチェックアウトの `supabase/migrations/` がすべて入っているかを見る。足りなくても `doctor` は失敗せず、`warn` と足りないバージョンを出す。扱いは「はまりどころ」を参照。
 
 ## 操作（Drive）
 
@@ -98,7 +100,7 @@ VERIFY_HEADED=1 node .verify/scripts/post-home.mts   # ブラウザを見なが�
 
 ### 安定した手がかり
 
-e2e（`e2e/flows/*.spec.ts`）と同じ手がかりを使う。座標や DOM の順番には頼らない。
+e2e（`e2e/flows/*.e2e.ts`）と同じ手がかりを使う。座標や DOM の順番には頼らない。
 
 - ページはタイトルで見分ける: `ホーム | Engineer-SNS`、`投稿 | Engineer-SNS`、`プロフィール | Engineer-SNS`、`フォロー | Engineer-SNS`、`検索 | Engineer-SNS`、`ログイン | Engineer-SNS`、`ユーザー新規登録 | Engineer-SNS`。
 - サイドバーは `getByRole("navigation")`。中にリンク `ホーム` / `検索` / `プロフィール`、ボタン `投稿する` / `ログアウト` / `アカウントメニュー`。
@@ -144,6 +146,7 @@ $V down
 ## はまりどころ
 
 - 本体のチェックアウト（`supabase/.temp/` に本番にリンクしたバージョン指定がある）から Supabase を起動し直すと失敗することがある。`up` が Supabase を起動するのは、どこにも動いていないときだけで、そのときはこのチェックアウトの設定を使う。このチェックアウトに `supabase/.temp/` があり起動に失敗したら、`.temp` のバージョン指定のファイル（`gotrue-version`、`postgres-version`、`rest-version`、`storage-version`、`storage-migration`）を一時的によけて `up` し、終わったら戻す。
+- 共有の Supabase は、それを起動したチェックアウトのマイグレーションしか入っていない。`doctor` が `warn` を出したら、足りないマイグレーションのファイルを読む。データを直すだけ（テーブル・列・RLS・関数を変えない）なら、そのまま検証してよい。スキーマを変えるものなら、結果を信用しない。共有の Supabase に勝手に当てず、ユーザーに伝えて判断を仰ぐ。
 - `pnpm e2e` の global setup は `e2e-` / `vrt-` のアカウントを消す。`verify-` は消さないので、同時に流しても互いのデータは消えない。
 - Docker の負荷が高いと Supabase の応答が遅れ、`expect` の既定 5 秒で落ちることがある。`doctor` で Supabase が応答するかを見て、使っていない別のコンテナを止める。
 - Vite の初回アクセスは依存の最適化で遅い。`up` の待ちは 90 秒まで。それでも落ちたら `.verify/run/web.log` を見る。
