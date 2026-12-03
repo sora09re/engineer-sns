@@ -135,6 +135,37 @@ describe("POST /api/me", () => {
 		});
 	});
 
+	test("必須の項目の前後の空白は落として保存する", async () => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+			const padded = { name: "　新しい人 ", username: " new_user　", email: " new@example.com " };
+			const expected = { name: "新しい人", username: "new_user", email: "new@example.com" };
+
+			const res = await send("POST", "/api/me", accountId, { ...newUser, ...padded });
+
+			expect(res.status).toBe(201);
+			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
+			expect((await (await get("/api/me", accountId)).json()) as LoginUserResponse).toMatchObject(
+				expected,
+			);
+		});
+	});
+
+	test("前後に空白を足しただけでも、ほかのユーザーのユーザーネームなら 409", async () => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			await createUser(db, "taken");
+			const accountId = await createAccount(db, "new@example.com");
+
+			const res = await send("POST", "/api/me", accountId, { ...newUser, username: "taken　" });
+
+			expect(res.status).toBe(409);
+			expect(await res.json()).toEqual({ message: "このユーザーネームはすでに使われています。" });
+			expect(await (await get("/api/me", accountId)).json()).toBeNull();
+		});
+	});
+
 	test("ユーザーネームがほかのユーザーに使われていれば 409", async () => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);
@@ -206,6 +237,40 @@ describe("PATCH /api/me", () => {
 			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
 				expected,
 			);
+		});
+	});
+
+	test("必須の項目の前後の空白は落として保存する", async () => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const me = await createUser(db, "me");
+			const padded = {
+				name: " 新しい名前　",
+				username: "　renamed ",
+				email: " renamed@example.com ",
+			};
+			const expected = { name: "新しい名前", username: "renamed", email: "renamed@example.com" };
+
+			const res = await send("PATCH", "/api/me", me.id, padded);
+
+			expect(res.status).toBe(200);
+			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
+			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
+				expected,
+			);
+		});
+	});
+
+	test("前後に空白を足しただけでも、ほかのユーザーのユーザーネームへの変更は 409", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const me = await createUser(db, "me");
+			await createUser(db, "taken");
+
+			const res = await send("PATCH", "/api/me", me.id, { username: " taken" });
+
+			expect(res.status).toBe(409);
+			expect(await res.json()).toEqual({ message: "このユーザーネームはすでに使われています。" });
 		});
 	});
 
