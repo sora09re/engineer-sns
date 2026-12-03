@@ -1,90 +1,61 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { type Browser, test as base } from "@e2e-dev/web";
+import { expect, type Screen } from "e2e";
 
-import {
-	createAccount,
-	insertRows,
-	sessionStorageKey,
-	signInWithPassword,
-	type TestAccount,
-} from "./supabase";
-
-export interface TestUser extends TestAccount {
-	name: string;
-	username: string;
-}
+import type config from "../../e2e.config";
+import type { TestUser } from "./services";
+import type { TestAccount } from "./supabase";
 
 interface Fixtures {
+	blockExternalRequests: void;
 	createUser: (options?: { withProfile?: boolean; name?: string }) => Promise<TestUser>;
 	signIn: (account: TestAccount) => Promise<void>;
 }
 
-const blockExternalRequests = async (page: Page) => {
-	await page.route(
-		(url) => {
-			return !["localhost", "127.0.0.1"].includes(url.hostname);
+export const test = base.extend<Fixtures, {}, typeof config>({
+	blockExternalRequests: [
+		async ({ browser }, use) => {
+			await browser.route(/^https?:\/\/(?!(localhost|127\.0\.0\.1)[:/])/, (route) => {
+				return route.abort();
+			});
+			await use();
 		},
-		(route) => {
-			return route.abort();
-		},
-	);
-};
-
-export const signIn = async (page: Page, account: TestAccount) => {
-	const session = await signInWithPassword(account);
-	await page.goto("/auth/signin");
-	await page.evaluate(
-		([key, value]) => {
-			localStorage.setItem(key, value);
-		},
-		[sessionStorageKey(), JSON.stringify(session)] as const,
-	);
-};
-
-export const test = base.extend<Fixtures>({
-	page: async ({ page }, use) => {
-		await blockExternalRequests(page);
-		await use(page);
-	},
-	// oxlint-disable-next-line no-empty-pattern
-	createUser: async ({}, use) => {
-		await use(async ({ withProfile = true, name } = {}) => {
-			const suffix = crypto.randomUUID().slice(0, 8);
-			const account = await createAccount(`e2e-${suffix}@example.com`);
-			const user = { ...account, name: name ?? `E2E ${suffix}`, username: `e2e_${suffix}` };
-			if (withProfile) {
-				await insertRows("users", [
-					{ id: account.id, name: user.name, username: user.username, email: account.email },
-				]);
-			}
-			return user;
+		{ auto: true },
+	],
+	createUser: async ({ services }, use) => {
+		await use((options = {}) => {
+			return services.supabase.createUser(options);
 		});
 	},
-	signIn: async ({ page }, use) => {
-		await use((account) => {
-			return signIn(page, account);
+	signIn: async ({ app, browser, services }, use) => {
+		await use(async (account) => {
+			const session = await services.supabase.session(account);
+			await app.open("/auth/signin");
+			await browser.evaluate(
+				([key, value]) => {
+					localStorage.setItem(key, value);
+					return null;
+				},
+				[services.supabase.storageKey, session],
+			);
 		});
 	},
 });
 
 export { expect };
 
-export const postCard = (page: Page, text: string) => {
-	return page.getByRole("article").filter({ hasText: text });
+export const postCard = (screen: Screen, text: string) => {
+	return screen.getByRole("article").filter({ hasText: text });
 };
 
-export const notification = (page: Page, message: string) => {
-	return page.getByRole("alert").filter({ hasText: message });
+export const notification = (screen: Screen, message: string) => {
+	return screen.getByRole("alert").filter({ hasText: message });
 };
 
-export const respondNotFoundFrom = (page: Page, pathname: string) => {
-	return page.route(
-		(url) => {
-			return url.pathname === pathname;
-		},
+export const respondNotFoundFrom = (browser: Browser, pathname: string) => {
+	const escaped = pathname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	return browser.route(
+		{ method: "GET", url: new RegExp(`^https?://[^/]+${escaped}(\\?.*)?$`) },
 		(route) => {
-			if (route.request().method() !== "GET") {
-				return route.fallback();
-			}
 			return route.fulfill({ status: 404, json: { message: "見つかりません。" } });
 		},
 	);
