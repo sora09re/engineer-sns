@@ -134,6 +134,15 @@ cmd_doctor() {
 	check "service role key が有効 (admin API)" 'curl -fsS -o /dev/null --max-time 3 -H "apikey: $VERIFY_SERVICE_ROLE_KEY" -H "Authorization: Bearer $VERIFY_SERVICE_ROLE_KEY" "$VERIFY_SUPABASE_URL/auth/v1/admin/users?per_page=1"'
 	check "web 経由で API が応答する (未ログインの timeline が 401)" '[[ "$(curl -sS -o /dev/null -w "%{http_code}" --max-time 5 "$VERIFY_WEB_URL/api/posts/timeline")" == 401 ]]'
 	check "起動時のコミット ($VERIFY_GIT_HEAD) が今の HEAD と同じ" '[[ "$(git rev-parse HEAD)" == "$VERIFY_GIT_HEAD" ]]'
+	local applied expected missing
+	applied="$(docker exec "$DB_CONTAINER" psql -U postgres -Atc 'select version from supabase_migrations.schema_migrations' 2>/dev/null | sort)"
+	expected="$(ls supabase/migrations | sed -n 's/^\([0-9]*\)_.*\.sql$/\1/p' | sort)"
+	missing="$(comm -13 <(echo "$applied") <(echo "$expected") | tr '\n' ' ')"
+	if [[ -z "$missing" ]]; then
+		printf 'ok    共有の Supabase にこのチェックアウトのマイグレーションがすべて入っている\n'
+	else
+		printf 'warn  共有の Supabase に入っていないマイグレーションがある: %s(はまりどころを参照)\n' "$missing"
+	fi
 	[[ $ok == 1 ]] || exit 1
 }
 
