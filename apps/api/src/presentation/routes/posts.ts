@@ -1,17 +1,12 @@
-import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 
 import type { HttpAppDeps } from "../http-app";
+import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
 import { toPostResponse } from "../responses";
 
-const postBody = zValidator("json", z.object({ content: z.string() }), (result) => {
-	if (!result.success) {
-		throw new HTTPException(422, { message: "本文を入力してください。" });
-	}
-});
+const postBody = jsonBody(z.object({ content: z.string() }), "本文を入力してください。");
 
 export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const auth = requireAccount(verifyAccessToken);

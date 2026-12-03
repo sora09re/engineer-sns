@@ -1,9 +1,8 @@
-import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 
 import type { HttpAppDeps } from "../http-app";
+import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
 import { toLoginUserResponse } from "../responses";
 
@@ -25,30 +24,15 @@ const userValuesSchema = z.object({
 	profile_image_url: optionalText,
 });
 
-const invalidBody = () => {
-	return new HTTPException(422, { message: "入力の形式が正しくありません。" });
-};
+const invalidBodyMessage = "入力の形式が正しくありません。";
 
-const registerBody = zValidator("json", userValuesSchema, (result) => {
-	if (!result.success) {
-		throw invalidBody();
-	}
-});
+const registerBody = jsonBody(userValuesSchema, invalidBodyMessage);
 
-const updateBody = zValidator("json", userValuesSchema.partial(), (result) => {
-	if (!result.success) {
-		throw invalidBody();
-	}
-});
+const updateBody = jsonBody(userValuesSchema.partial(), invalidBodyMessage);
 
-const profileImageBody = zValidator(
-	"json",
+const profileImageBody = jsonBody(
 	z.object({ content_type: z.string(), size: z.number() }),
-	(result) => {
-		if (!result.success) {
-			throw invalidBody();
-		}
-	},
+	invalidBodyMessage,
 );
 
 export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
