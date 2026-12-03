@@ -308,3 +308,69 @@ describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
 		});
 	});
 });
+
+describe("同時に届いたリクエストの衝突", () => {
+	const resultsOf = async (requests: Promise<Response>[]) => {
+		const responses = await Promise.all(requests);
+		const results = await Promise.all(
+			responses.map(async (res) => ({ status: res.status, body: await res.json() })),
+		);
+		return results.sort((a, b) => a.status - b.status);
+	};
+
+	test("同じアカウントの新規ユーザー登録が 2 つ同時に届いたら、片方は 409", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+
+			const [created, conflict] = await resultsOf([
+				send("POST", "/api/me", accountId, newUser),
+				send("POST", "/api/me", accountId, { ...newUser, username: "other_name" }),
+			]);
+
+			expect(created?.status).toBe(201);
+			expect(conflict).toEqual({
+				status: 409,
+				body: { message: "新規ユーザー登録は済んでいます。" },
+			});
+		});
+	});
+
+	test("同じユーザーネームの新規ユーザー登録が 2 つ同時に届いたら、片方は 409", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const first = await createAccount(db, "first@example.com");
+			const second = await createAccount(db, "second@example.com");
+
+			const [created, conflict] = await resultsOf([
+				send("POST", "/api/me", first, newUser),
+				send("POST", "/api/me", second, newUser),
+			]);
+
+			expect(created?.status).toBe(201);
+			expect(conflict).toEqual({
+				status: 409,
+				body: { message: "このユーザーネームはすでに使われています。" },
+			});
+		});
+	});
+
+	test("同じユーザーネームへの変更が 2 つ同時に届いたら、片方は 409", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const first = await createUser(db, "first");
+			const second = await createUser(db, "second");
+
+			const [updated, conflict] = await resultsOf([
+				send("PATCH", "/api/me", first.id, { username: "wanted" }),
+				send("PATCH", "/api/me", second.id, { username: "wanted" }),
+			]);
+
+			expect(updated?.status).toBe(200);
+			expect(conflict).toEqual({
+				status: 409,
+				body: { message: "このユーザーネームはすでに使われています。" },
+			});
+		});
+	});
+});
