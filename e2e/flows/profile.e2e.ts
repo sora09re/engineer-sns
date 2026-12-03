@@ -40,44 +40,47 @@ const solidPng = (size: number, [r, g, b]: [number, number, number]) => {
 };
 
 test("プロフィールを編集すると、プロフィールとサイドバーに反映される", async ({
-	page,
+	app,
+	screen,
+	browser,
 	createUser,
 	signIn,
 }) => {
 	const user = await createUser();
 	await signIn(user);
-	await page.goto(`/profile/${user.id}`);
-	await expect(page).toHaveTitle("プロフィール | Engineer-SNS");
+	await app.open(`/profile/${user.id}`);
+	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
 
-	await page.getByRole("button", { name: "プロフィールを編集" }).click();
-	const dialog = page.getByRole("dialog", { name: "プロフィールを編集" });
+	await screen.getByRole("button", "プロフィールを編集").click();
+	const dialog = screen.getByRole("dialog", "プロフィールを編集");
 	await expect(dialog).toBeVisible();
 	await dialog.getByLabel("名前").fill("編集後の名前");
 	await dialog.getByLabel("自己紹介").fill("編集後の自己紹介です。");
 	await dialog.getByLabel("場所").fill("Fukuoka");
 	await dialog.getByLabel("場所").press("Enter");
 
-	await expect(notification(page, "更新に成功しました！")).toBeVisible();
+	await expect(notification(screen, "更新に成功しました！")).toBeVisible();
 	await expect(dialog).toBeHidden();
-	const main = page.getByRole("main");
+	const main = screen.getByRole("main");
 	await expect(main.getByText("編集後の名前").first()).toBeVisible();
 	await expect(main.getByText("編集後の自己紹介です。")).toBeVisible();
 	await expect(main.getByText("Fukuoka")).toBeVisible();
-	await expect(page.getByRole("navigation").getByText("編集後の名前")).toBeVisible();
+	await expect(screen.getByRole("navigation").getByText("編集後の名前")).toBeVisible();
 });
 
 test("名前を空にすると、理由が表示されて保存できず、入れ直すと保存できる", async ({
-	page,
+	app,
+	screen,
 	createUser,
 	signIn,
 }) => {
 	const user = await createUser();
 	await signIn(user);
-	await page.goto(`/profile/${user.id}`);
+	await app.open(`/profile/${user.id}`);
 
-	await page.getByRole("button", { name: "プロフィールを編集" }).click();
-	const dialog = page.getByRole("dialog", { name: "プロフィールを編集" });
-	const save = dialog.getByRole("button", { name: "保存" });
+	await screen.getByRole("button", "プロフィールを編集").click();
+	const dialog = screen.getByRole("dialog", "プロフィールを編集");
+	const save = dialog.getByRole("button", "保存");
 	await expect(save).toBeEnabled();
 
 	await dialog.getByLabel("名前").fill("  ");
@@ -88,80 +91,101 @@ test("名前を空にすると、理由が表示されて保存できず、入�
 	await expect(dialog.getByRole("alert")).toBeHidden();
 	await expect(save).toBeEnabled();
 	await save.click();
-	await expect(notification(page, "更新に成功しました！")).toBeVisible();
+	await expect(notification(screen, "更新に成功しました！")).toBeVisible();
 });
 
 test("保存せずに閉じ、閉じ終わる前に開き直しても、入力は捨てられて今の値から始まる", async ({
-	page,
+	app,
+	screen,
+	browser,
 	createUser,
 	signIn,
 }) => {
 	const user = await createUser();
 	await signIn(user);
-	await page.goto(`/profile/${user.id}`);
+	await app.open(`/profile/${user.id}`);
 
-	const open = page.getByRole("button", { name: "プロフィールを編集" });
-	const dialog = page.getByRole("dialog", { name: "プロフィールを編集" });
+	const open = screen.getByRole("button", "プロフィールを編集");
+	const dialog = screen.getByRole("dialog", "プロフィールを編集");
 	await open.click();
 	const name = dialog.getByLabel("名前");
 	const before = await name.inputValue();
 	await name.fill("保存しない名前");
-	await page.keyboard.press("Escape");
+	await browser.keyboard.press("Escape");
 	await expect(open).toBeFocused();
-	await page.keyboard.press("Enter");
+	await browser.keyboard.press("Enter");
 
 	await expect(dialog.getByLabel("名前")).toHaveValue(before);
 });
 
-test("プロフィール画像をアップロードできる", async ({ page, createUser, signIn }) => {
+test("プロフィール画像をアップロードできる", async ({
+	app,
+	screen,
+	browser,
+	createUser,
+	signIn,
+}) => {
 	const user = await createUser();
 	await signIn(user);
-	await page.goto(`/profile/${user.id}`);
+	await app.open(`/profile/${user.id}`);
 
-	await page.getByRole("button", { name: "プロフィールを編集" }).click();
-	const dialog = page.getByRole("dialog", { name: "プロフィールを編集" });
-	await dialog.locator('input[type="file"]').setInputFiles({
+	await screen.getByRole("button", "プロフィールを編集").click();
+	const dialog = screen.getByRole("dialog", "プロフィールを編集");
+	await browser.locator('[role="dialog"] input[type="file"]').setInputFiles({
 		name: "avatar.png",
 		mimeType: "image/png",
 		buffer: solidPng(32, [255, 99, 71]),
 	});
-	await expect(dialog.getByRole("img", { name: "Profile image" })).toHaveAttribute("src", /^blob:/);
-	await dialog.getByRole("button", { name: "保存" }).click();
-	await expect(notification(page, "更新に成功しました！")).toBeVisible();
+	await expect(dialog.getByRole("img", "Profile image")).toHaveAttribute("src", /^blob:/);
+	await dialog.getByRole("button", "保存").click();
+	await expect(notification(screen, "更新に成功しました！")).toBeVisible();
 
-	const avatar = page.getByRole("main").getByRole("img", { name: "プロフィール画像" });
+	const avatar = screen.getByRole("main").getByRole("img", "プロフィール画像");
 	await expect(avatar).toHaveAttribute(
 		"src",
 		new RegExp(`/storage/v1/object/public/profile_image/${user.id}/[0-9a-f-]{36}\\.png$`),
 	);
 	await expect
 		.poll(() => {
-			return avatar.evaluate((img: HTMLImageElement) => img.naturalWidth);
+			return browser.evaluate(() => {
+				return (
+					document.querySelector<HTMLImageElement>('main img[alt="プロフィール画像"]')
+						?.naturalWidth ?? null
+				);
+			});
 		})
 		.toBe(32);
 });
 
-test("存在しないユーザーのプロフィールは 404 を表示する", async ({ page, createUser, signIn }) => {
+test("存在しないユーザーのプロフィールは 404 を表示する", async ({
+	app,
+	screen,
+	browser,
+	createUser,
+	signIn,
+}) => {
 	await signIn(await createUser());
-	await page.goto("/profile/00000000-0000-0000-0000-000000000000");
+	await app.open("/profile/00000000-0000-0000-0000-000000000000");
 
-	await expect(page.getByText("ページが見つかりません。")).toBeVisible();
-	await page.getByRole("link", { name: "ホームへ戻る" }).click();
-	await expect(page).toHaveTitle("ホーム | Engineer-SNS");
+	await expect(screen.getByText("ページが見つかりません。")).toBeVisible();
+	await screen.getByRole("link", "ホームへ戻る").click();
+	await expect(browser).toHaveTitle("ホーム | Engineer-SNS");
 });
 
 test("開いたあとにプロフィールを取り直して 404 になると、見つからないと表示する", async ({
-	page,
+	app,
+	screen,
+	browser,
 	createUser,
 	signIn,
 }) => {
 	const other = await createUser();
 	await signIn(await createUser());
-	await page.goto(`/profile/${other.id}`);
-	await expect(page).toHaveTitle("プロフィール | Engineer-SNS");
+	await app.open(`/profile/${other.id}`);
+	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
 
-	await respondNotFoundFrom(page, `/api/users/${other.id}`);
-	await page.getByRole("button", { name: "フォロー", exact: true }).click();
+	await respondNotFoundFrom(browser, `/api/users/${other.id}`);
+	await screen.getByRole("button", "フォロー").click();
 
-	await expect(page.getByText("ページが見つかりません。")).toBeVisible();
+	await expect(screen.getByText("ページが見つかりません。")).toBeVisible();
 });

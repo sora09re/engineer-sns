@@ -27,8 +27,7 @@ pnpm-debug.log*
 .env.local
 .vitest/
 
-/playwright-report/
-/test-results/
+/.e2e/
 
 .stryker-tmp/
 reports/

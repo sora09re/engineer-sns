@@ -37,7 +37,7 @@ pnpm workspace のモノレポ。
 | `packages/shared` | FE と BE で共有する入力のルール                                    |
 | `api/`            | Vercel Functions の入口（`apps/api` を公開するだけ）               |
 | `supabase/`       | マイグレーション・シード・ローカルの Supabase の設定               |
-| `e2e/`            | E2E / VRT（Playwright）                                            |
+| `e2e/`            | E2E / VRT（[e2e](https://e2e.com)）                                |
 
 # ローカル開発
 
@@ -59,15 +59,16 @@ pnpm mutation   # Mutation Testing（Stryker）。packages/shared と apps/web �
 
 # E2E / VRT
 
-ローカルの Supabase を起動した状態で実行する（Playwright）。web と API は毎回このチェックアウトのものを、開発用とは別のポート（web 5179、API 8788）で起動するので、`pnpm dev` を動かしたままでもよい。そのポートがほかで使われていると、エラーで止まる。
+ローカルの Supabase を起動した状態で実行する（[e2e](https://e2e.com)、設定は `e2e.config.ts`）。web と API は毎回このチェックアウトのものを、開発用とは別のポート（web 5179、API 8788）で起動するので、`pnpm dev` を動かしたままでもよい。そのポートがほかで使われていると、エラーで止まる。
 
 ```sh
-pnpm exec playwright install chromium  # 初回のみ
+pnpm exec e2e-web install chromium  # 初回のみ（無ければ実行時にも入る）
 pnpm e2e         # 動きの確認。合否の判定に使う
-pnpm vrt         # 見た目の確認。e2e/vrt/__screenshots__ と比べる
+pnpm vrt         # 見た目の確認。e2e/vrt/pages.e2e.ts-snapshots と比べる
 pnpm vrt:update  # 見た目の差分を確認したうえで、基準のスクリーンショットを更新する
 ```
 
+- 失敗したテストのトレースは `.e2e/results/` に残る（`trace.md` とトレースのページ）
 - テスト用のアカウント（`e2e-*@example.com` / `vrt-*@example.com`）は実行のたびに作り直す。VRT は固定のデータ（`e2e/support/vrt-fixtures.ts`）だけを撮る
 - service role key は `supabase status` から取る。別のディレクトリから起動した Supabase を使うときは `E2E_SUPABASE_WORKDIR=<dir>` を付けるか、`E2E_SUPABASE_SERVICE_ROLE_KEY` で直接渡す
 - ほかのローカル Supabase などで Docker の負荷が高いと、テストが止まることがある。使っていないものは止めてから実行する

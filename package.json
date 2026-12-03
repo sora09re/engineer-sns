@@ -10,17 +10,20 @@
 		"typecheck": "tsc -p . && pnpm -r typecheck",
 		"test": "pnpm -r test",
 		"mutation": "pnpm -r --workspace-concurrency=1 mutation",
-		"e2e": "playwright test --project=e2e",
-		"vrt": "playwright test --project=vrt-desktop",
-		"vrt:update": "playwright test --project=vrt-desktop --update-snapshots"
+		"e2e": "e2e run e2e/flows",
+		"vrt": "e2e run e2e/vrt",
+		"vrt:update": "e2e run e2e/vrt --update-snapshots"
 	},
 	"dependencies": {
 		"@engineer-sns/api": "workspace:*",
 		"hono": "^4.13.18"
 	},
 	"devDependencies": {
+		"@e2e-dev/core": "0.26.1",
+		"@e2e-dev/web": "0.17.2",
 		"@playwright/test": "1.64.1",
 		"@types/node": "24.19.2",
+		"e2e": "0.26.1",
 		"supabase": "^3.1.0",
 		"typescript": "7.0.2",
 		"vite-plus": "catalog:"

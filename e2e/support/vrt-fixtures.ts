@@ -34,8 +34,6 @@ export const POSTS = {
 	aliceComment: "a11ce000-0000-4000-8000-0000000000a4",
 };
 
-export const VRT_PASSWORDS_ENV = "E2E_VRT_PASSWORDS";
-
 export const createVrtFixtures = async () => {
 	const alice = await createAccount(ALICE.email, ALICE.id);
 	await createAccount(BOB.email, BOB.id);
