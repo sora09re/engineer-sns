@@ -22,3 +22,12 @@ packageExtensions:
   "@stryker-mutator/core":
     dependencies:
       typescript: "5.9.3"
+allowBuilds:
+  esbuild: false
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/router-plugin":
+    skills: false
+  e2e:
+    skills: false
