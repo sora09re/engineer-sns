@@ -5,6 +5,17 @@ import { fileURLToPath } from "node:url";
 
 import { chromium, expect, type Browser, type Page } from "@playwright/test";
 
+import { notification as sharedNotification, postCard } from "../../../../e2e/support/locators.ts";
+import {
+	createTestUser,
+	insertRows,
+	request,
+	SERVICE_ROLE_KEY_ENV,
+	sessionStorageKey,
+	signInWithPassword,
+	type TestAccount,
+} from "../../../../e2e/support/supabase.ts";
+
 const ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], {
 	cwd: path.dirname(fileURLToPath(import.meta.url)),
 	encoding: "utf8",
@@ -31,90 +42,29 @@ const readState = () => {
 
 export const state = readState();
 
-const supabase = async <T,>(
-	pathname: string,
-	init: RequestInit & { key?: "anon" | "service" } = {},
-): Promise<T> => {
-	const key = init.key === "anon" ? state.VERIFY_ANON_KEY : state.VERIFY_SERVICE_ROLE_KEY;
-	const response = await fetch(`${state.VERIFY_SUPABASE_URL}${pathname}`, {
-		...init,
-		headers: {
-			apikey: key,
-			Authorization: `Bearer ${key}`,
-			"Content-Type": "application/json",
-			...init.headers,
-		},
-	});
-	const text = await response.text();
-	if (!response.ok) {
-		throw new Error(`${init.method ?? "GET"} ${pathname} → ${response.status}: ${text}`);
-	}
-	return (text ? JSON.parse(text) : undefined) as T;
-};
+process.env.VITE_SUPABASE_URL = state.VERIFY_SUPABASE_URL;
+process.env.VITE_SUPABASE_ANON_KEY = state.VERIFY_ANON_KEY;
+process.env[SERVICE_ROLE_KEY_ENV] = state.VERIFY_SERVICE_ROLE_KEY;
 
-export interface VerifyUser {
-	id: string;
-	email: string;
-	password: string;
-	name: string;
-	username: string;
-}
-
-export const createUser = async ({
-	withProfile = true,
-	name,
-}: { withProfile?: boolean; name?: string } = {}): Promise<VerifyUser> => {
-	const suffix = crypto.randomUUID().slice(0, 8);
-	const email = `verify-${suffix}@example.com`;
-	const password = `pw-${crypto.randomUUID()}`;
-	const { id } = await supabase<{ id: string }>("/auth/v1/admin/users", {
-		method: "POST",
-		body: JSON.stringify({ email, password, email_confirm: true }),
-	});
-	const user = {
-		id,
-		email,
-		password,
-		name: name ?? `Verify ${suffix}`,
-		username: `verify_${suffix}`,
-	};
-	if (withProfile) {
-		await insertRows("users", [{ id, name: user.name, username: user.username, email }]);
-	}
-	return user;
-};
-
-export const insertRows = async (table: string, rows: Record<string, unknown>[]) => {
-	await supabase(`/rest/v1/${table}`, {
-		method: "POST",
-		headers: { Prefer: "return=minimal" },
-		body: JSON.stringify(rows),
-	});
+export const createUser = (options?: { withProfile?: boolean; name?: string }) => {
+	return createTestUser("verify", options);
 };
 
 export const selectRows = async <T = Record<string, unknown>,>(table: string, query: string) => {
-	return supabase<T[]>(`/rest/v1/${table}?${query}`);
+	return request<T[]>(`/rest/v1/${table}?${query}`);
 };
 
-export const signIn = async (page: Page, user: VerifyUser) => {
-	const session = await supabase("/auth/v1/token?grant_type=password", {
-		method: "POST",
-		key: "anon",
-		body: JSON.stringify({ email: user.email, password: user.password }),
-	});
-	const storageKey = `sb-${new URL(state.VERIFY_SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
+export const signIn = async (page: Page, user: TestAccount) => {
+	const session = await signInWithPassword(user);
 	await page.goto("/auth/signin");
 	await page.evaluate(([k, v]) => localStorage.setItem(k, v), [
-		storageKey,
+		sessionStorageKey(),
 		JSON.stringify(session),
 	] as const);
 };
 
-export const postCard = (page: Page, text: string) =>
-	page.getByRole("article").filter({ hasText: text });
-
 export const notification = (page: Page, message: string) =>
-	page.getByRole("alert").filter({ hasText: message }).last();
+	sharedNotification(page, message).last();
 
 export interface Evidence {
 	dir: string;
@@ -202,4 +152,4 @@ export const run = async (
 	}
 };
 
-export { expect };
+export { expect, insertRows, postCard };

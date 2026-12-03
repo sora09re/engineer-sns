@@ -5,7 +5,7 @@ import { setTimeout } from "node:timers/promises";
 import { defineService } from "e2e";
 
 import {
-	createAccount,
+	createTestUser,
 	deleteTestAccounts,
 	insertRows,
 	sessionStorageKey,
@@ -13,11 +13,6 @@ import {
 	type TestAccount,
 } from "./supabase";
 import { createVrtFixtures } from "./vrt-fixtures";
-
-export interface TestUser extends TestAccount {
-	name: string;
-	username: string;
-}
 
 export const supabase = defineService({
 	async *start() {
@@ -27,26 +22,8 @@ export const supabase = defineService({
 		yield {
 			storageKey: sessionStorageKey(),
 			vrt,
-			createUser: async ({
-				withProfile = true,
-				name,
-			}: {
-				withProfile?: boolean;
-				name?: string;
-			}) => {
-				const suffix = crypto.randomUUID().slice(0, 8);
-				const account = await createAccount(`e2e-${suffix}@example.com`);
-				const user: TestUser = {
-					...account,
-					name: name ?? `E2E ${suffix}`,
-					username: `e2e_${suffix}`,
-				};
-				if (withProfile) {
-					await insertRows("users", [
-						{ id: user.id, name: user.name, username: user.username, email: user.email },
-					]);
-				}
-				return user;
+			createUser: (options: { withProfile?: boolean; name?: string }) => {
+				return createTestUser("e2e", options);
 			},
 			insertRows,
 			session: async (account: TestAccount) => {
