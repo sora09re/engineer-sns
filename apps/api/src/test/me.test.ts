@@ -45,7 +45,40 @@ const newUser = {
 	profile_image_url: "https://example.com/me.png",
 };
 
+const websiteMessage = "ウェブサイトは http:// か https:// で始まる URL を入力してください。";
+
 describe("POST /api/me", () => {
+	test("任意の項目が空なら、どれも null で返る", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+			const empty = { bio: "", location: " ", website: null, profile_image_url: null };
+
+			const res = await send("POST", "/api/me", accountId, { ...newUser, ...empty });
+
+			expect(res.status).toBe(201);
+			expect((await res.json()) as LoginUserResponse).toMatchObject({
+				bio: null,
+				location: null,
+				website: null,
+				profile_image_url: null,
+			});
+		});
+	});
+
+	test("ウェブサイトが http(s) の URL でなければ 422", async () => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
+
+			const res = await send("POST", "/api/me", accountId, { ...newUser, website: "example.com" });
+
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: websiteMessage });
+			expect(await (await get("/api/me", accountId)).json()).toBeNull();
+		});
+	});
+
 	test("ログイン中のアカウントにユーザーを作って 201 で返す。その後 GET /api/me で取れる", async () => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);
@@ -133,10 +166,10 @@ describe("PATCH /api/me", () => {
 			const { get, send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { name: "新しい名前", bio: "" });
+			const res = await send("PATCH", "/api/me", me.id, { name: "新しい名前" });
 
 			expect(res.status).toBe(200);
-			const expected = { id: me.id, name: "新しい名前", bio: "", username: "me" };
+			const expected = { id: me.id, name: "新しい名前", username: "me" };
 			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
 			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
 				expected,
@@ -145,10 +178,51 @@ describe("PATCH /api/me", () => {
 	});
 
 	test.each([
+		["空文字", ""],
+		["空白だけ", "  "],
+		["null", null],
+	])("任意の項目に%sを送ると、その項目は消えて null で返る", async (_, empty) => {
+		await withRollback(async (db) => {
+			const { get, send } = await setupApp(db);
+			const me = await createUser(db, "me");
+			const { bio, location, website, profile_image_url } = newUser;
+			await send("PATCH", "/api/me", me.id, { bio, location, website, profile_image_url });
+
+			const res = await send("PATCH", "/api/me", me.id, {
+				bio: empty,
+				location: empty,
+				website: empty,
+				profile_image_url: empty,
+			});
+
+			expect(res.status).toBe(200);
+			const expected = { bio: null, location: null, website: null, profile_image_url: null };
+			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
+			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
+				expected,
+			);
+		});
+	});
+
+	test("任意の項目の前後の空白は落として保存する", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const me = await createUser(db, "me");
+
+			const res = await send("PATCH", "/api/me", me.id, { location: " 東京 " });
+
+			expect((await res.json()) as LoginUserResponse).toMatchObject({ location: "東京" });
+		});
+	});
+
+	test.each([
 		["name", { name: " " }, "名前を入力してください。"],
 		["username", { username: "" }, "ユーザーネームを入力してください。"],
 		["email", { email: "" }, "メールアドレスを入力してください。"],
 		["bio", { bio: "あ".repeat(161) }, "自己紹介は160文字以内で入力してください。"],
+		["website", { website: "example.com" }, websiteMessage],
+		["website", { website: "javascript:alert(1)" }, websiteMessage],
+		["website", { website: "ftp://example.com" }, websiteMessage],
 	])("%s がルールに合わなければ 422。ほかの項目も変えない", async (_, values, message) => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);

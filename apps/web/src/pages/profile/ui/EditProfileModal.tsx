@@ -35,13 +35,13 @@ export const EditProfileModal = ({ currentUser, opened, onClose }: EditProfileMo
 				<UserValuesForm
 					key={openCount}
 					initialValues={{
-						bio: currentUser.bio ?? "",
+						bio: currentUser.bio,
 						email: currentUser.email,
-						location: currentUser.location ?? "",
+						location: currentUser.location,
 						name: currentUser.name,
-						profile_image_url: currentUser.profile_image_url ?? "",
+						profile_image_url: currentUser.profile_image_url,
 						username: currentUser.username,
-						website: currentUser.website ?? "",
+						website: currentUser.website,
 					}}
 					withEmail={false}
 					submitLabel="保存"
