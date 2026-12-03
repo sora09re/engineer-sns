@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { LoginUser } from "@/shared/api";
 
-import { EditProfileModal } from "./EditProfileModal";
+import { EditProfileButton } from "./EditProfileButton";
 
 vi.mock("@/shared/api", () => {
 	return {};
@@ -31,24 +31,22 @@ const alice: LoginUser = {
 	website: null,
 };
 
-const ui = (opened: boolean) => {
-	return (
-		<MantineProvider>
-			<EditProfileModal currentUser={alice} opened={opened} onClose={() => {}} />
-		</MantineProvider>
-	);
-};
-
-describe("EditProfileModal", () => {
+describe("EditProfileButton", () => {
 	it("保存せずに閉じると、閉じ終わる前に開き直しても入力を捨ててログイン中のユーザーの値から始める", async () => {
 		const user = userEvent.setup();
-		const { rerender } = render(ui(true));
+		render(
+			<MantineProvider>
+				<EditProfileButton currentUser={alice} />
+			</MantineProvider>,
+		);
+		const edit = screen.getByRole("button", { name: "プロフィールを編集" });
+		await user.click(edit);
 		const name = await screen.findByLabelText(/名前/);
 		await user.clear(name);
 		await user.type(name, "下書き");
 
-		rerender(ui(false));
-		rerender(ui(true));
+		await user.keyboard("{Escape}");
+		await user.click(edit);
 
 		expect(await screen.findByLabelText(/名前/)).toHaveValue("Alice");
 	});
