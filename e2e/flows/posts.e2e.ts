@@ -96,6 +96,7 @@ test("自分の投稿はメニューから削除できる", async ({ screen }) =
 
 	await postCard(screen, content).getByRole("button", "投稿メニュー").click();
 	await screen.getByRole("menuitem", "削除").click();
+	await screen.getByRole("dialog").getByRole("button", "削除する").click();
 
 	await expect(notification(screen, "削除しました。")).toBeVisible();
 	await expect(postCard(screen, content)).toHaveCount(0);
@@ -110,6 +111,7 @@ test("投稿の詳細で投稿を削除すると、前のページに戻る", as
 
 	await postCard(screen, content).getByRole("button", "投稿メニュー").click();
 	await screen.getByRole("menuitem", "削除").click();
+	await screen.getByRole("dialog").getByRole("button", "削除する").click();
 
 	await expect(notification(screen, "削除しました。")).toBeVisible();
 	await expect(browser).toHaveTitle("ホーム | Engineer-SNS");
@@ -130,6 +132,7 @@ test("前のページがないとき、投稿の詳細で投稿を削除する�
 
 	await postCard(screen, content).getByRole("button", "投稿メニュー").click();
 	await screen.getByRole("menuitem", "削除").click();
+	await screen.getByRole("dialog").getByRole("button", "削除する").click();
 
 	await expect(browser).toHaveURL(/\/$/);
 	await expect(browser).toHaveTitle("ホーム | Engineer-SNS");
@@ -182,6 +185,7 @@ test("投稿の詳細でコメントを削除しても、詳細のページに�
 
 	await postCard(screen, comment).getByRole("button", "投稿メニュー").click();
 	await screen.getByRole("menuitem", "削除").click();
+	await screen.getByRole("dialog").getByRole("button", "削除する").click();
 
 	await expect(notification(screen, "削除しました。")).toBeVisible();
 	await expect(postCard(screen, comment)).toHaveCount(0);

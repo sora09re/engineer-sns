@@ -30,6 +30,13 @@ test("フォローするとフォロワー数とタイムラインに反映さ�
 	await expect(browser).toHaveTitle("フォロー | Engineer-SNS");
 	await expect(screen.getByRole("tabpanel").getByText(`@${me.username}`)).toBeVisible();
 
+	await app.open(`/profile/${me.id}`);
+	await screen.getByRole("link", /フォロー中/).click();
+	await expect(browser).toHaveTitle("フォロー | Engineer-SNS");
+	await expect(screen.getByRole("tabpanel").getByText(`@${other.username}`)).toBeVisible();
+	await app.open(await browser.url());
+	await expect(screen.getByRole("tabpanel").getByText(`@${other.username}`)).toBeVisible();
+
 	await app.open("/");
 	await expect(postCard(screen, otherPost)).toBeVisible();
 

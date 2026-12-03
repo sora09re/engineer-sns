@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { followeesQuery, followersQuery, userProfileDetail } from "@/entities/user";
-import { FollowsPage } from "@/pages/follows";
+import { FollowsPage, type FollowsTab } from "@/pages/follows";
 import { pageTitle } from "@/shared/lib";
 
 export const Route = createFileRoute("/_authed/profile/$userId/follows")({
+	validateSearch: (search: Record<string, unknown>): { tab: FollowsTab } => {
+		return { tab: search.tab === "following" ? "following" : "followers" };
+	},
 	head: () => pageTitle("フォロー"),
 	loader: async ({ context, params }) => {
 		await Promise.all([
@@ -18,5 +21,15 @@ export const Route = createFileRoute("/_authed/profile/$userId/follows")({
 
 function RouteComponent() {
 	const { userId } = Route.useParams();
-	return <FollowsPage userId={userId} />;
+	const { tab } = Route.useSearch();
+	const navigate = Route.useNavigate();
+	return (
+		<FollowsPage
+			userId={userId}
+			tab={tab}
+			onTabChange={(next) => {
+				void navigate({ search: { tab: next }, replace: true });
+			}}
+		/>
+	);
 }

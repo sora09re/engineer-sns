@@ -32,5 +32,5 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 		);
 	}
 
-	return <Text>{value}</Text>;
+	return <Text style={{ whiteSpace: "pre-wrap" }}>{value}</Text>;
 };

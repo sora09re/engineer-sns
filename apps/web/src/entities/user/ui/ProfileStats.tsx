@@ -9,9 +9,9 @@ interface ProfileStatsProps {
 
 export const ProfileStats = ({ user }: ProfileStatsProps) => {
 	const stats = [
-		{ label: "フォロー中", value: user.followee_count },
-		{ label: "フォロワー", value: user.follower_count },
-	];
+		{ label: "フォロー中", value: user.followee_count, tab: "following" },
+		{ label: "フォロワー", value: user.follower_count, tab: "followers" },
+	] as const;
 
 	return (
 		<Group my="md" justify="center" gap={30}>
@@ -21,6 +21,7 @@ export const ProfileStats = ({ user }: ProfileStatsProps) => {
 						key={stat.label}
 						to="/profile/$userId/follows"
 						params={{ userId: user.id }}
+						search={{ tab: stat.tab }}
 						style={{ color: "inherit", textDecoration: "none" }}
 					>
 						<Text ta="center" fz="lg" fw={500}>

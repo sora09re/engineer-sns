@@ -34,23 +34,21 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 
 	return (
 		<Group align="center" gap={40}>
-			<UnstyledButton>
-				<Link
-					to="/posts/$postId"
-					params={{ postId: post.id }}
-					aria-label="コメント"
-					style={{ textDecoration: "none" }}
-					onClick={(event) => {
-						event.stopPropagation();
-					}}
-				>
-					<Tooltip label="コメント" position="bottom" withArrow>
-						<Group ref={refComments} align="center" gap="sm" c={commentsColor}>
-							<IconMessageCircle2 size="1.2rem" />
-							<Text c={commentsColor}>{post.comment_count}</Text>
-						</Group>
-					</Tooltip>
-				</Link>
+			<UnstyledButton
+				renderRoot={(props) => {
+					return <Link {...props} to="/posts/$postId" params={{ postId: post.id }} />;
+				}}
+				aria-label="コメント"
+				onClick={(event) => {
+					event.stopPropagation();
+				}}
+			>
+				<Tooltip label="コメント" position="bottom" withArrow>
+					<Group ref={refComments} align="center" gap="sm" c={commentsColor}>
+						<IconMessageCircle2 size="1.2rem" />
+						<Text c={commentsColor}>{post.comment_count}</Text>
+					</Group>
+				</Tooltip>
 			</UnstyledButton>
 			<UnstyledButton
 				aria-label={!isLikedByCurrentUser ? "いいね" : "いいねを取り消す"}
