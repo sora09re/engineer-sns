@@ -19,8 +19,6 @@ import type {
 import { registerUser } from "./register-user";
 import { searchPosts } from "./search-posts";
 import { searchUsers } from "./search-users";
-import { unfollowUser } from "./unfollow-user";
-import { unlikePost } from "./unlike-post";
 import { updateCurrentUser } from "./update-current-user";
 
 export type Ports = {
@@ -47,9 +45,13 @@ export const createUseCases = (ports: Ports) => {
 		likePost: (input: { accountId: UserId; postId: PostId }): Promise<void> => {
 			return ports.likes.add({ postId: input.postId, userId: input.accountId });
 		},
-		unlikePost: unlikePost(ports),
+		unlikePost: (input: { accountId: UserId; postId: PostId }): Promise<void> => {
+			return ports.likes.remove({ postId: input.postId, userId: input.accountId });
+		},
 		followUser: followUser(ports),
-		unfollowUser: unfollowUser(ports),
+		unfollowUser: (input: { accountId: UserId; userId: UserId }): Promise<void> => {
+			return ports.follows.remove({ followerId: input.accountId, followeeId: input.userId });
+		},
 		getFollowers: getFollowers(ports),
 		getFollowees: getFollowees(ports),
 		getCurrentUser: (accountId: UserId): Promise<User | null> => {

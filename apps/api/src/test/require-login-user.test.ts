@@ -110,9 +110,9 @@ describe("ログイン中のユーザーとして行う操作", () => {
 					},
 					{ method: "DELETE", path: `/api/posts/${id}`, status: 403 },
 					{ method: "PUT", path: `/api/posts/${id}/like`, status: 404 },
-					{ method: "DELETE", path: `/api/posts/${id}/like`, status: 404 },
+					{ method: "DELETE", path: `/api/posts/${id}/like`, status: 204 },
 					{ method: "PUT", path: `/api/users/${id}/follow`, status: 403 },
-					{ method: "DELETE", path: `/api/users/${id}/follow`, status: 404 },
+					{ method: "DELETE", path: `/api/users/${id}/follow`, status: 204 },
 				];
 
 				for (const { method, path, body, status } of requests) {
