@@ -6,7 +6,6 @@ import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { toUser } from "./to-user";
 import { write } from "./write";
 
 const userIdOfAccount = (accountId: AccountId) => {
@@ -20,11 +19,11 @@ const followOrder = [asc(follows.createdAt), asc(users.username)];
 export const createUserRepository = (db: Db): UserRepository => {
 	return {
 		findByAccountId: async (accountId) => {
-			const [row] = await db
+			const [user] = await db
 				.select()
 				.from(users)
 				.where(eq(users.id, userIdOfAccount(accountId)));
-			return row ? toUser(row) : null;
+			return user ?? null;
 		},
 		findProfile: async (userId) => {
 			const [row] = await db
@@ -45,7 +44,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 				return null;
 			}
 			return {
-				user: toUser(row.user),
+				user: row.user,
 				followerCount: row.followerCount,
 				followeeCount: row.followeeCount,
 			};
@@ -57,7 +56,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.innerJoin(users, eq(users.id, follows.followerId))
 				.where(eq(follows.followeeId, userId))
 				.orderBy(...followOrder);
-			return rows.map((row) => toUser(row.user));
+			return rows.map((row) => row.user);
 		},
 		findFolloweesOf: async (userId) => {
 			const rows = await db
@@ -66,7 +65,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.innerJoin(users, eq(users.id, follows.followeeId))
 				.where(eq(follows.followerId, userId))
 				.orderBy(...followOrder);
-			return rows.map((row) => toUser(row.user));
+			return rows.map((row) => row.user);
 		},
 		search: async (keyword) => {
 			const pattern = `%${escapeLike(keyword)}%`;
@@ -77,16 +76,16 @@ export const createUserRepository = (db: Db): UserRepository => {
 					or(ilike(users.name, pattern), ilike(users.username, pattern), ilike(users.bio, pattern)),
 				)
 				.orderBy(asc(users.username));
-			return rows.map(toUser);
+			return rows;
 		},
 		create: async (accountId, values) => {
-			const [row] = await write(db, (tx) => {
+			const [user] = await write(db, (tx) => {
 				return tx
 					.insert(users)
 					.values({ ...values, id: userIdOfAccount(accountId) })
 					.returning();
 			});
-			return toUser(row!);
+			return user!;
 		},
 		update: async (userId, values) => {
 			const changes = Object.fromEntries(
@@ -101,7 +100,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 			if (!row) {
 				throw new Error(`ユーザー（${userId}）が見つかりません。`);
 			}
-			return toUser(row);
+			return row;
 		},
 	};
 };
