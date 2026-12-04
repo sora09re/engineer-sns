@@ -94,6 +94,14 @@ export const run = async (
 		(url) => !["localhost", "127.0.0.1"].includes(url.hostname),
 		(route) => route.abort(),
 	);
+	const refuseMock = () => {
+		throw new Error(
+			"検証では応答を差し替えない。外部への通信の遮断だけを run が入れる。前提のデータは insertRows で作る",
+		);
+	};
+	for (const target of [page, context]) {
+		Object.assign(target, { route: refuseMock, routeFromHAR: refuseMock });
+	}
 	const log: string[] = [
 		`feature: ${feature}`,
 		`commit: ${state.VERIFY_GIT_HEAD}`,
