@@ -75,12 +75,12 @@ test.describe("ログイン済み（Alice）", () => {
 		await capture("search-posts");
 	});
 
-	test("検索（アカウント）", async ({ app, screen, capture }) => {
+	test("検索（ユーザー）", async ({ app, screen, capture }) => {
 		await app.open("/search");
 		await screen.getByPlaceholder("キーワード検索").fill("VRT 用の");
-		await screen.getByRole("tab", "アカウント").click();
+		await screen.getByRole("tab", "ユーザー").click();
 		await expect(screen.getByRole("tabpanel").getByText(`@${BOB.username}`)).toBeVisible();
-		await capture("search-accounts");
+		await capture("search-users");
 	});
 
 	test("投稿のモーダル", async ({ app, screen, capture }) => {

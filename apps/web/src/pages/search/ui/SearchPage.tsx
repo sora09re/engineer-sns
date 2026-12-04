@@ -42,7 +42,7 @@ export const SearchPage = () => {
 			<Tabs defaultValue="post" mt="md">
 				<Tabs.List grow justify="center">
 					<Tabs.Tab value="post">投稿</Tabs.Tab>
-					<Tabs.Tab value="account">アカウント</Tabs.Tab>
+					<Tabs.Tab value="user">ユーザー</Tabs.Tab>
 				</Tabs.List>
 				<Tabs.Panel value="post">
 					{searching && (
@@ -53,7 +53,7 @@ export const SearchPage = () => {
 						</Results>
 					)}
 				</Tabs.Panel>
-				<Tabs.Panel value="account">
+				<Tabs.Panel value="user">
 					{searching && (
 						<Results isLoading={users.isLoading}>
 							{users.data?.map((user) => {
