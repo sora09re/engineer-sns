@@ -18,7 +18,7 @@ export const Sidebar = () => {
 			p="xl"
 			style={{
 				backgroundColor: "var(--mantine-color-body)",
-				borderRight: "1px solid var(--app-color-border)",
+				borderRight: "var(--app-border)",
 				display: "flex",
 				flexDirection: "column",
 				bottom: 0,

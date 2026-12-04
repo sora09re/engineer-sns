@@ -23,7 +23,7 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 			p="md"
 			w="100%"
 			style={{
-				borderBottom: "1px solid var(--app-color-border)",
+				borderBottom: "var(--app-border)",
 				cursor: "pointer",
 				position: "relative",
 			}}

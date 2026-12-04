@@ -43,7 +43,7 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 	};
 
 	return (
-		<Box p="md" style={{ borderBottom: "1px solid var(--app-color-border)" }}>
+		<Box p="md" style={{ borderBottom: "var(--app-border)" }}>
 			<Textarea
 				placeholder={wording.placeholder}
 				label={wording.label}
