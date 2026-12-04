@@ -1,4 +1,4 @@
-import { api, defineDetailQuery, infiniteJsonQuery, jsonQuery, queryKeys } from "@/shared/api";
+import { api, defineDetailQuery, infiniteJsonQuery, queryKeys } from "@/shared/api";
 
 export const timelinePostsQuery = () => {
 	return infiniteJsonQuery(queryKeys.posts.timeline(), (cursor) => {
@@ -24,7 +24,7 @@ export const userPostsQuery = (userId: string) => {
 };
 
 export const searchPostsQuery = (keyword: string) => {
-	return jsonQuery(queryKeys.posts.search(keyword), () => {
-		return api.api.posts.search.$get({ query: { q: keyword } });
+	return infiniteJsonQuery(queryKeys.posts.search(keyword), (cursor) => {
+		return api.api.posts.search.$get({ query: { q: keyword, cursor } });
 	});
 };
