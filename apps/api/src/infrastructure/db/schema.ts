@@ -23,7 +23,6 @@ export const posts = pgTable("posts", {
 	parentPostId: uuid("parent_post_id"),
 	content: text().notNull(),
 	...timestamps,
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).defaultNow().notNull(),
 });
 
 export const likes = pgTable("likes", {
