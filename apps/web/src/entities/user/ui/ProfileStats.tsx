@@ -1,10 +1,10 @@
 import { Group, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 
-import type { ProfileType } from "@/shared/api";
+import type { UserProfile } from "@/shared/api";
 
 interface ProfileStatsProps {
-	user: ProfileType;
+	user: UserProfile;
 }
 
 export const ProfileStats = ({ user }: ProfileStatsProps) => {

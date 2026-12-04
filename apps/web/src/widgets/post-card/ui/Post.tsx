@@ -6,10 +6,10 @@ import { isCardClick } from "@/shared/lib";
 import { DateFormat } from "@/shared/ui";
 import { PostActionMenu } from "./PostActionMenu";
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
-import type { PostType } from "@/shared/api";
+import type { PostView } from "@/shared/api";
 
 interface PostProps {
-	post: PostType;
+	post: PostView;
 	onDeleted?: () => void;
 }
 

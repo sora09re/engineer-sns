@@ -1,10 +1,10 @@
 import { Avatar, Center, Flex, Space, Text } from "@mantine/core";
 import { IconLink, IconMapPinPin } from "@tabler/icons-react";
 
-import type { ProfileType } from "@/shared/api";
+import type { UserProfile } from "@/shared/api";
 
 interface ProfileHeaderProps {
-	user: ProfileType;
+	user: UserProfile;
 }
 
 export const ProfileHeader = ({ user }: ProfileHeaderProps) => {

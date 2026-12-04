@@ -14,10 +14,10 @@ export const api = hc<AppType>(window.location.origin, {
 
 export type UserValues = InferRequestType<typeof api.api.me.$post>["json"];
 
-export type PostType = InferResponseType<(typeof api.api.posts)[":postId"]["$get"]>;
+export type PostView = InferResponseType<(typeof api.api.posts)[":postId"]["$get"]>;
 
 export type UserView = InferResponseType<typeof api.api.users.search.$get>[number];
 
-export type ProfileType = InferResponseType<(typeof api.api.users)[":userId"]["$get"]>;
+export type UserProfile = InferResponseType<(typeof api.api.users)[":userId"]["$get"]>;
 
 export type LoginUser = NonNullable<InferResponseType<typeof api.api.me.$get>>;
