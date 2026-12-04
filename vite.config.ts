@@ -47,12 +47,20 @@ const shared = "@engineer-sns/shared";
 export default defineConfig({
 	lint: {
 		ignorePatterns,
-		jsPlugins: ["./lint/no-comments.ts", "./lint/no-manual-mutation-notice.ts"],
+		jsPlugins: [
+			"./lint/no-comments.ts",
+			"./lint/no-manual-mutation-notice.ts",
+			"./lint/no-internal-mock.ts",
+		],
 		rules: {
 			"local/no-comments": "error",
 			"mutation-notice/no-manual": "error",
 		},
 		overrides: [
+			{
+				files: ["apps/web/**/*.test.tsx"],
+				rules: { "test-mock/no-internal": "error" },
+			},
 			restrictImports(
 				"domain",
 				["application", "infrastructure", "presentation", "app"],

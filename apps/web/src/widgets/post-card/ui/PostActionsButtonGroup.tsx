@@ -17,9 +17,9 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 	const { hovered: hoveredLikes, ref: refLikes } = useHover();
 	const toggleLike = useToggleLike();
 
-	const isLikedByCurrentUser = toggleLike.isPending ? toggleLike.variables.like : post.is_liked;
+	const isLikedByCurrentUser = toggleLike.isPending ? toggleLike.variables.like : post.isLiked;
 	const likeCount =
-		post.like_count + (isLikedByCurrentUser === post.is_liked ? 0 : isLikedByCurrentUser ? 1 : -1);
+		post.likeCount + (isLikedByCurrentUser === post.isLiked ? 0 : isLikedByCurrentUser ? 1 : -1);
 
 	const commentsColor = hoveredComments ? "#228be6" : "bright";
 	const likesColor = hoveredLikes ? "#37B24D" : isLikedByCurrentUser ? "#37B24D" : "bright";
@@ -46,7 +46,7 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 				<Tooltip label="コメント" position="bottom" withArrow>
 					<Group ref={refComments} align="center" gap="sm" c={commentsColor}>
 						<IconMessageCircle2 size="1.2rem" />
-						<Text c={commentsColor}>{post.comment_count}</Text>
+						<Text c={commentsColor}>{post.commentCount}</Text>
 					</Group>
 				</Tooltip>
 			</UnstyledButton>

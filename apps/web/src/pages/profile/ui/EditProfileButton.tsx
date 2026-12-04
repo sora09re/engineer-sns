@@ -41,7 +41,7 @@ export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 							email: currentUser.email,
 							location: currentUser.location,
 							name: currentUser.name,
-							profile_image_url: currentUser.profile_image_url,
+							profileImageUrl: currentUser.profileImageUrl,
 							username: currentUser.username,
 							website: currentUser.website,
 						}}

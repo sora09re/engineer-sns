@@ -1,4 +1,4 @@
-import type { UserViewResponse } from "../presentation/responses";
+import type { UserViewResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -7,7 +7,7 @@ import { createUser, follow } from "./fixtures";
 
 type Viewer = "ほかのユーザー" | "本人" | "ユーザーのないアカウント";
 
-describe("ユーザーの読み取りの can_follow は、フォローの API が通るかどうかと一致する", () => {
+describe("ユーザーの読み取りの canFollow は、フォローの API が通るかどうかと一致する", () => {
 	test.each<Viewer>(["ほかのユーザー", "本人", "ユーザーのないアカウント"])(
 		"見る人が%s",
 		async (viewer) => {
@@ -36,7 +36,7 @@ describe("ユーザーの読み取りの can_follow は、フォローの API �
 				for (const [name, read] of Object.entries(readers)) {
 					const body = (await read()) as UserViewResponse | UserViewResponse[];
 					const user = Array.isArray(body) ? body.find((u) => u.id === target.id) : body;
-					canFollow[name] = user!.can_follow;
+					canFollow[name] = user!.canFollow;
 				}
 				const res = await send("PUT", `/api/users/${target.id}/follow`, accountId);
 				const followable = res.status === 204;

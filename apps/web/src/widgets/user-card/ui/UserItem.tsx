@@ -22,7 +22,7 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 		>
 			<Flex>
 				<Link to="/profile/$userId" params={{ userId: propsUser.id }}>
-					<Avatar src={propsUser.profile_image_url} alt="プロフィール画像" />
+					<Avatar src={propsUser.profileImageUrl} alt="プロフィール画像" />
 				</Link>
 				<Space w="1rem" />
 				<Box w="100%">

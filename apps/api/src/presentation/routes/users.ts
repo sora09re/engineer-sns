@@ -3,11 +3,9 @@ import { Hono } from "hono";
 import type { HttpAppDeps } from "../http-app";
 import { requireAccount } from "../middleware/require-account";
 import { userIdParam } from "../middleware/id-param";
-import { requireLoginUser } from "../middleware/require-login-user";
-import { toPostResponse, toProfileResponse, toUserViewResponse } from "../responses";
+import { toPostResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
-	const loginUser = requireLoginUser(useCases.getCurrentUser);
 	return new Hono()
 		.use(requireAccount(verifyAccessToken))
 		.get("/search", async (c) => {
@@ -22,7 +20,7 @@ export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 				accountId: c.var.accountId,
 				userId: c.req.valid("param").userId,
 			});
-			return c.json(toProfileResponse(profile));
+			return c.json(toUserViewResponse(profile));
 		})
 		.get("/:userId/posts", userIdParam, async (c) => {
 			const posts = await useCases.getUserPosts({
@@ -31,7 +29,7 @@ export const usersRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(posts.map(toPostResponse));
 		})
-		.put("/:userId/follow", userIdParam, loginUser, async (c) => {
+		.put("/:userId/follow", userIdParam, async (c) => {
 			await useCases.followUser({
 				accountId: c.var.accountId,
 				userId: c.req.valid("param").userId,

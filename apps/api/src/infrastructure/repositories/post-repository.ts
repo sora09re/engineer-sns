@@ -7,6 +7,7 @@ import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { toUser } from "./to-user";
+import { write } from "./write";
 
 const toPost = (row: typeof posts.$inferSelect): Post => {
 	return {
@@ -90,10 +91,9 @@ export const createPostRepository = (db: Db): PostRepository => {
 			);
 		},
 		create: async ({ authorId, content, parentPostId }) => {
-			const [row] = await db
-				.insert(posts)
-				.values({ userId: authorId, content, parentPostId })
-				.returning();
+			const [row] = await write(db, (tx) => {
+				return tx.insert(posts).values({ userId: authorId, content, parentPostId }).returning();
+			});
 			const summary = await findSummaryById(db, row!.id, authorId);
 			if (!summary) {
 				throw new Error(`作成した投稿（${row!.id}）が見つかりません。`);

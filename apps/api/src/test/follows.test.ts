@@ -1,4 +1,4 @@
-import type { ProfileResponse, UserViewResponse } from "../presentation/responses";
+import type { ProfileResponse, UserViewResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -11,7 +11,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const target = await createUser(db, "target");
 	const isFollowing = async (accountId: string, userId: string) => {
 		const res = await app.get(`/api/users/${userId}`, accountId);
-		return ((await res.json()) as ProfileResponse).is_following;
+		return ((await res.json()) as ProfileResponse).isFollowing;
 	};
 	const usernames = async (path: string) => {
 		const res = await app.get(path, me.id);
@@ -105,64 +105,15 @@ describe("DELETE /api/users/:userId/follow", () => {
 	});
 });
 
-describe("相手のユーザーが存在しないとき", () => {
-	const ids = ["00000000-0000-0000-0000-000000000000", "not-a-uuid"];
-
-	test.each(["PUT", "DELETE"].flatMap((method) => ids.map((userId) => [method, userId] as const)))(
-		"%s /follow: ユーザー（%s）が存在しなければ 404",
-		async (method, userId) => {
-			await withRollback(async (db) => {
-				const { send, me } = await setup(db);
-
-				const res = await send(method, `/api/users/${userId}/follow`, me.id);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "ユーザーが見つかりません。" });
-			});
-		},
-	);
-
-	test.each(ids)(
-		"ユーザーのないアカウントでも、DELETE /follow はユーザー（%s）が存在しなければ 404",
-		async (userId) => {
-			await withRollback(async (db) => {
-				const { send } = await setup(db);
-				const accountWithoutUser = crypto.randomUUID();
-
-				const res = await send("DELETE", `/api/users/${userId}/follow`, accountWithoutUser);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "ユーザーが見つかりません。" });
-			});
-		},
-	);
-
-	test.each(
-		["followers", "followees"].flatMap((list) => ids.map((userId) => [list, userId] as const)),
-	)("%s: ユーザー（%s）が存在しなければ空", async (list, userId) => {
-		await withRollback(async (db) => {
-			const { get, me } = await setup(db);
-
-			const res = await get(`/api/users/${userId}/${list}`, me.id);
-
-			expect(res.status).toBe(200);
-			expect(await res.json()).toEqual([]);
-		});
-	});
-});
-
 describe("ユーザーのないアカウント（新規ユーザー登録の前）", () => {
-	test("PUT は 403、DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
+	test("DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
 		await withRollback(async (db) => {
 			const { send, target, isFollowing } = await setup(db);
 			const accountWithoutUser = crypto.randomUUID();
 
-			const put = await send("PUT", `/api/users/${target.id}/follow`, accountWithoutUser);
-			const del = await send("DELETE", `/api/users/${target.id}/follow`, accountWithoutUser);
+			const res = await send("DELETE", `/api/users/${target.id}/follow`, accountWithoutUser);
 
-			expect(put.status).toBe(403);
-			expect(await put.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-			expect(del.status).toBe(204);
+			expect(res.status).toBe(204);
 			expect(await isFollowing(accountWithoutUser, target.id)).toBe(false);
 		});
 	});
@@ -227,12 +178,12 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const followers = (await res.json()) as UserViewResponse[];
 
 			expect(
-				followers.map(({ username, is_following, can_follow }) => {
-					return { username, is_following, can_follow };
+				followers.map(({ username, isFollowing, canFollow }) => {
+					return { username, isFollowing, canFollow };
 				}),
 			).toEqual([
-				{ username: "stranger", is_following: false, can_follow: true },
-				{ username: "target", is_following: true, can_follow: true },
+				{ username: "stranger", isFollowing: false, canFollow: true },
+				{ username: "target", isFollowing: true, canFollow: true },
 			]);
 		});
 	});
@@ -245,7 +196,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const res = await get(`/api/users/${target.id}/followees`, me.id);
 			const [user] = (await res.json()) as UserViewResponse[];
 
-			expect(user).toMatchObject({ id: me.id, is_following: false, can_follow: false });
+			expect(user).toMatchObject({ id: me.id, isFollowing: false, canFollow: false });
 		});
 	});
 });

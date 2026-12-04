@@ -31,36 +31,36 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 				return navigate({ to: "/posts/$postId", params: { postId: post.id } });
 			}}
 		>
-			{post.can_delete ? <PostActionMenu postId={post.id} onDeleted={onDeleted} /> : <></>}
+			{post.canDelete ? <PostActionMenu postId={post.id} onDeleted={onDeleted} /> : <></>}
 			<Group align="start">
 				<Box>
 					<Link
 						to="/profile/$userId"
-						params={{ userId: post.user_id }}
+						params={{ userId: post.author.id }}
 						onClick={(event) => {
 							event.stopPropagation();
 						}}
 					>
-						<Avatar src={post.users.profile_image_url} alt="投稿したユーザーのプロフィール画像" />
+						<Avatar src={post.author.profileImageUrl} alt="投稿したユーザーのプロフィール画像" />
 					</Link>
 				</Box>
 				<Box>
 					<Group gap="xs">
 						<Link
 							to="/profile/$userId"
-							params={{ userId: post.user_id }}
+							params={{ userId: post.author.id }}
 							style={{ textDecoration: "none" }}
 							onClick={(event) => {
 								event.stopPropagation();
 							}}
 						>
 							<Text fw={700} c="bright">
-								{post.users.name}
+								{post.author.name}
 							</Text>
 						</Link>
-						<Text c="dimmed">@{post.users.username}</Text>
+						<Text c="dimmed">@{post.author.username}</Text>
 						<Text c="dimmed">
-							<DateFormat props={post.created_at} />
+							<DateFormat props={post.createdAt} />
 						</Text>
 					</Group>
 					{parsedContent.map((part) => {

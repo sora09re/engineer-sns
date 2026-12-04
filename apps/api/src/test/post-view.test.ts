@@ -1,4 +1,4 @@
-import type { PostResponse } from "../presentation/responses";
+import type { PostResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -24,8 +24,8 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 		if (!found) {
 			throw new Error(`${path} に投稿 ${postId} がない`);
 		}
-		const { is_liked, like_count, can_delete } = found;
-		return { is_liked, like_count, can_delete };
+		const { isLiked, likeCount, canDelete } = found;
+		return { isLiked, likeCount, canDelete };
 	};
 	return { me, author, word, post, comment, viewOf };
 };
@@ -45,14 +45,14 @@ describe("投稿を返す API は、ログイン中のユーザーから見た�
 			const path = pathOf(word, post.id, author.id);
 
 			expect(await viewOf(path, me.id, post.id)).toEqual({
-				is_liked: true,
-				like_count: 1,
-				can_delete: false,
+				isLiked: true,
+				likeCount: 1,
+				canDelete: false,
 			});
 			expect(await viewOf(path, author.id, post.id)).toEqual({
-				is_liked: false,
-				like_count: 1,
-				can_delete: true,
+				isLiked: false,
+				likeCount: 1,
+				canDelete: true,
 			});
 		});
 	});
@@ -63,14 +63,14 @@ describe("投稿を返す API は、ログイン中のユーザーから見た�
 			const path = `/api/posts/${post.id}/comments`;
 
 			expect(await viewOf(path, me.id, comment.id)).toEqual({
-				is_liked: false,
-				like_count: 0,
-				can_delete: true,
+				isLiked: false,
+				likeCount: 0,
+				canDelete: true,
 			});
 			expect(await viewOf(path, author.id, comment.id)).toEqual({
-				is_liked: false,
-				like_count: 0,
-				can_delete: false,
+				isLiked: false,
+				likeCount: 0,
+				canDelete: false,
 			});
 		});
 	});
@@ -80,9 +80,9 @@ describe("投稿を返す API は、ログイン中のユーザーから見た�
 			const { post, viewOf } = await setup(db);
 
 			expect(await viewOf(`/api/posts/${post.id}`, crypto.randomUUID(), post.id)).toEqual({
-				is_liked: false,
-				like_count: 1,
-				can_delete: false,
+				isLiked: false,
+				likeCount: 1,
+				canDelete: false,
 			});
 		});
 	});

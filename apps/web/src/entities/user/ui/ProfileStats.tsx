@@ -9,8 +9,8 @@ interface ProfileStatsProps {
 
 export const ProfileStats = ({ user }: ProfileStatsProps) => {
 	const stats = [
-		{ label: "フォロー中", value: user.followee_count, tab: "following" },
-		{ label: "フォロワー", value: user.follower_count, tab: "followers" },
+		{ label: "フォロー中", value: user.followeeCount, tab: "following" },
+		{ label: "フォロワー", value: user.followerCount, tab: "followers" },
 	] as const;
 
 	return (

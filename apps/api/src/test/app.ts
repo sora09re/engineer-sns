@@ -1,9 +1,21 @@
-import type { PostResponse } from "../presentation/responses";
+import type { JSONParsed } from "hono/utils/types";
 
+import type { UserProfile } from "../application/user-profile";
+import type { UserView } from "../application/user-view";
+import type { User } from "../domain/user";
+import type { toPostResponse, toUserViewResponse } from "../presentation/responses";
 import { createApp } from "../app";
 import type { Db } from "../infrastructure/db/client";
 import { createTestKeys } from "./auth";
 import { storageConfig } from "./storage";
+
+export type PostResponse = JSONParsed<ReturnType<typeof toPostResponse>>;
+
+export type UserViewResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserView>>>;
+
+export type ProfileResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserProfile>>>;
+
+export type LoginUserResponse = JSONParsed<User>;
 
 export const setupApp = async (db: Db) => {
 	const keys = await createTestKeys();
@@ -33,4 +45,24 @@ export const contentsOf = async (res: Response) => {
 
 export const uniqueWord = () => {
 	return `kw${crypto.randomUUID().replaceAll("-", "").replace(/[0-9]/g, "")}`;
+};
+
+export const routesOf = (app: { routes: { method: string; path: string }[] }) => {
+	const keys = new Set(
+		app.routes
+			.filter((route) => {
+				return route.method !== "ALL";
+			})
+			.map((route) => {
+				return `${route.method} ${route.path}`;
+			}),
+	);
+	return [...keys].map((key) => {
+		const [method = "", path = ""] = key.split(" ");
+		return { method, path };
+	});
+};
+
+export const fillParams = (path: string, id: string) => {
+	return path.replace(/:\w+/g, id);
 };

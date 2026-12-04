@@ -1,34 +1,15 @@
-import { asc, DrizzleQueryError, eq, ilike, or, sql } from "drizzle-orm";
-import { PostgresError } from "postgres";
+import { asc, eq, ilike, or, sql } from "drizzle-orm";
 
-import {
-	alreadyRegisteredMessage,
-	ConflictError,
-	usernameTakenMessage,
-} from "../../application/errors";
 import type { UserRepository } from "../../application/ports";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { toUser } from "./to-user";
+import { write } from "./write";
 
 const outerUserId = sql`${users}.${sql.identifier("id")}`;
 
 const followOrder = [asc(follows.createdAt), asc(users.username)];
-
-const conflictMessages: Record<string, string> = {
-	users_pkey: alreadyRegisteredMessage,
-	users_username_key: usernameTakenMessage,
-};
-
-const toConflict = (error: unknown) => {
-	const cause = error instanceof DrizzleQueryError ? error.cause : error;
-	const message =
-		cause instanceof PostgresError && cause.code === "23505"
-			? conflictMessages[cause.constraint_name ?? ""]
-			: undefined;
-	return message ? new ConflictError(message) : error;
-};
 
 export const createUserRepository = (db: Db): UserRepository => {
 	return {
@@ -94,11 +75,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 			return rows.map(toUser);
 		},
 		create: async (values) => {
-			const [row] = await db
-				.transaction((tx) => tx.insert(users).values(values).returning())
-				.catch((error: unknown) => {
-					throw toConflict(error);
-				});
+			const [row] = await write(db, (tx) => tx.insert(users).values(values).returning());
 			return toUser(row!);
 		},
 		update: async (userId, values) => {
@@ -107,13 +84,9 @@ export const createUserRepository = (db: Db): UserRepository => {
 			);
 			const [row] =
 				Object.keys(changes).length > 0
-					? await db
-							.transaction((tx) => {
-								return tx.update(users).set(changes).where(eq(users.id, userId)).returning();
-							})
-							.catch((error: unknown) => {
-								throw toConflict(error);
-							})
+					? await write(db, (tx) => {
+							return tx.update(users).set(changes).where(eq(users.id, userId)).returning();
+						})
 					: await db.select().from(users).where(eq(users.id, userId));
 			if (!row) {
 				throw new Error(`ユーザー（${userId}）が見つかりません。`);

@@ -1,4 +1,4 @@
-import type { UserViewResponse } from "../presentation/responses";
+import type { UserViewResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -104,13 +104,13 @@ describe("検索結果のユーザー", () => {
 			const users = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
 
 			expect(
-				users.map(({ username, is_following, can_follow }) => {
-					return { username, is_following, can_follow };
+				users.map(({ username, isFollowing, canFollow }) => {
+					return { username, isFollowing, canFollow };
 				}),
 			).toEqual([
-				{ username: `${word}_followee`, is_following: true, can_follow: true },
-				{ username: `${word}_me`, is_following: false, can_follow: false },
-				{ username: `${word}_stranger`, is_following: false, can_follow: true },
+				{ username: `${word}_followee`, isFollowing: true, canFollow: true },
+				{ username: `${word}_me`, isFollowing: false, canFollow: false },
+				{ username: `${word}_stranger`, isFollowing: false, canFollow: true },
 			]);
 		});
 	});
