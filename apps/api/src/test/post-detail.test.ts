@@ -32,9 +32,7 @@ describe("GET /api/posts/:postId", () => {
 				parentPostId: null,
 				author: {
 					id: author.id,
-					createdAt: expect.any(String),
 					name: "author",
-					updatedAt: expect.any(String),
 					username: "author",
 					bio: null,
 					location: null,

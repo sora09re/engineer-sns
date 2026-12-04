@@ -11,8 +11,6 @@ const toUserResponse = (user: User) => {
 		location: user.location,
 		website: user.website,
 		profileImageUrl: user.profileImageUrl,
-		createdAt: user.createdAt,
-		updatedAt: user.updatedAt,
 	};
 };
 

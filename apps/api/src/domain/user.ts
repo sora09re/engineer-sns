@@ -10,7 +10,6 @@ export type User = {
 	website: string | null;
 	profileImageUrl: string | null;
 	createdAt: Date;
-	updatedAt: Date;
 };
 
 export type UserValues = Pick<
