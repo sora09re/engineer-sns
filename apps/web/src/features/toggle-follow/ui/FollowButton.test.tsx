@@ -9,8 +9,12 @@ vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const userId = "00000000-0000-0000-0000-000000000001";
 
+const button = (user: { isFollowing: boolean; canFollow: boolean }) => {
+	return <FollowButton user={{ id: userId, ...user }} />;
+};
+
 const setup = (user: { isFollowing: boolean; canFollow: boolean }) => {
-	return renderWithApp(<FollowButton user={{ id: userId, ...user }} />);
+	return renderWithApp(button(user));
 };
 
 describe("FollowButton", () => {
@@ -36,6 +40,30 @@ describe("FollowButton", () => {
 		await waitFor(() => {
 			expect(server.requests).toEqual([{ method: "DELETE", path: `/api/users/${userId}/follow` }]);
 		});
+	});
+
+	it("フォロー中のボタンは、ホバーしているあいだだけ「フォロー解除」を出す", async () => {
+		const { user } = setup({ isFollowing: true, canFollow: true });
+		const following = screen.getByRole("button");
+
+		await user.hover(following);
+		expect(following).toHaveTextContent("フォロー解除");
+
+		await user.unhover(following);
+		expect(following).toHaveTextContent("フォロー中");
+	});
+
+	it("ホバーして解除し、ホバーせずにフォローし直すと「フォロー中」を出す", async () => {
+		const { user, rerender } = setup({ isFollowing: true, canFollow: true });
+		const following = screen.getByRole("button");
+
+		await user.hover(following);
+		await user.click(following);
+		rerender(button({ isFollowing: false, canFollow: true }));
+		await user.unhover(screen.getByRole("button", { name: "フォロー" }));
+		rerender(button({ isFollowing: true, canFollow: true }));
+
+		expect(screen.getByRole("button")).toHaveTextContent("フォロー中");
 	});
 
 	it("送っているあいだは、もう一度は押せない", async () => {
