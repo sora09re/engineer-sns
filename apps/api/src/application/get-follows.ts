@@ -1,8 +1,9 @@
+import type { UserId } from "../domain/user";
 import type { FollowRepository, UserRepository } from "./ports";
 import { type UserView, viewUsers } from "./user-view";
 
 type Deps = { users: UserRepository; follows: FollowRepository };
-type Input = { accountId: string; userId: string };
+type Input = { accountId: UserId; userId: UserId };
 
 export const getFollowers = (deps: Deps) => {
 	return async (input: Input): Promise<UserView[]> => {

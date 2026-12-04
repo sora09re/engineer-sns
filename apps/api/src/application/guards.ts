@@ -1,8 +1,9 @@
-import type { Post } from "../domain/post";
+import type { UserId } from "../domain/user";
+import type { PostId, Post } from "../domain/post";
 import { NotFoundError, postNotFoundMessage, userNotFoundMessage } from "./errors";
 import type { PostRepository, UserRepository } from "./ports";
 
-export const requirePost = async (posts: PostRepository, postId: string): Promise<Post> => {
+export const requirePost = async (posts: PostRepository, postId: PostId): Promise<Post> => {
 	const post = await posts.findById(postId);
 	if (!post) {
 		throw new NotFoundError(postNotFoundMessage);
@@ -10,7 +11,7 @@ export const requirePost = async (posts: PostRepository, postId: string): Promis
 	return post;
 };
 
-export const requireUser = async (users: UserRepository, userId: string) => {
+export const requireUser = async (users: UserRepository, userId: UserId) => {
 	if (!(await users.exists(userId))) {
 		throw new NotFoundError(userNotFoundMessage);
 	}

@@ -1,5 +1,5 @@
-import type { Post } from "../domain/post";
-import type { User, UserValues } from "../domain/user";
+import type { UserId, User, UserValues } from "../domain/user";
+import type { PostId, Post } from "../domain/post";
 
 export type PostSummary = {
 	post: Post;
@@ -17,40 +17,40 @@ export type UserProfileRecord = {
 };
 
 export type FollowRepository = {
-	findFolloweeIds: (followerId: string) => Promise<string[]>;
-	add: (values: { followerId: string; followeeId: string }) => Promise<void>;
-	remove: (values: { followerId: string; followeeId: string }) => Promise<void>;
+	findFolloweeIds: (followerId: UserId) => Promise<UserId[]>;
+	add: (values: { followerId: UserId; followeeId: UserId }) => Promise<void>;
+	remove: (values: { followerId: UserId; followeeId: UserId }) => Promise<void>;
 };
 
 export type UserRepository = {
-	exists: (userId: string) => Promise<boolean>;
-	findById: (userId: string) => Promise<User | null>;
-	findProfile: (userId: string) => Promise<UserProfileRecord | null>;
-	findFollowersOf: (userId: string) => Promise<User[]>;
-	findFolloweesOf: (userId: string) => Promise<User[]>;
+	exists: (userId: UserId) => Promise<boolean>;
+	findById: (userId: UserId) => Promise<User | null>;
+	findProfile: (userId: UserId) => Promise<UserProfileRecord | null>;
+	findFollowersOf: (userId: UserId) => Promise<User[]>;
+	findFolloweesOf: (userId: UserId) => Promise<User[]>;
 	search: (keyword: string) => Promise<User[]>;
-	create: (values: UserValues & { id: string }) => Promise<User>;
-	update: (userId: string, values: Partial<UserValues>) => Promise<User>;
+	create: (values: UserValues & { id: UserId }) => Promise<User>;
+	update: (userId: UserId, values: Partial<UserValues>) => Promise<User>;
 };
 
 export type PostRepository = {
-	findById: (postId: string) => Promise<Post | null>;
-	findSummaryById: (postId: string, viewerId: string) => Promise<PostSummary | null>;
-	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostSummary[]>;
-	findCommentsOf: (postId: string, viewerId: string) => Promise<PostSummary[]>;
-	findByAuthor: (authorId: string, viewerId: string) => Promise<PostSummary[]>;
-	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostSummary[]>;
+	findById: (postId: PostId) => Promise<Post | null>;
+	findSummaryById: (postId: PostId, viewerId: UserId) => Promise<PostSummary | null>;
+	findTopLevelByAuthors: (authorIds: UserId[], viewerId: UserId) => Promise<PostSummary[]>;
+	findCommentsOf: (postId: PostId, viewerId: UserId) => Promise<PostSummary[]>;
+	findByAuthor: (authorId: UserId, viewerId: UserId) => Promise<PostSummary[]>;
+	searchTopLevel: (keyword: string, viewerId: UserId) => Promise<PostSummary[]>;
 	create: (values: {
-		authorId: string;
+		authorId: UserId;
 		content: string;
-		parentPostId?: string;
+		parentPostId?: PostId;
 	}) => Promise<PostSummary>;
-	delete: (postId: string) => Promise<void>;
+	delete: (postId: PostId) => Promise<void>;
 };
 
 export type LikeRepository = {
-	add: (values: { postId: string; userId: string }) => Promise<void>;
-	remove: (values: { postId: string; userId: string }) => Promise<void>;
+	add: (values: { postId: PostId; userId: UserId }) => Promise<void>;
+	remove: (values: { postId: PostId; userId: UserId }) => Promise<void>;
 };
 
 export type ProfileImageStorage = {
@@ -58,4 +58,4 @@ export type ProfileImageStorage = {
 	isPublicUrl: (url: string) => boolean;
 };
 
-export type AccessTokenVerifier = (token: string) => Promise<{ accountId: string } | null>;
+export type AccessTokenVerifier = (token: string) => Promise<{ accountId: UserId } | null>;

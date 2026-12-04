@@ -1,3 +1,5 @@
+import type { UserId, User } from "../domain/user";
+import type { PostId } from "../domain/post";
 import { createPost } from "./create-post";
 import { deletePost } from "./delete-post";
 import { followUser } from "./follow-user";
@@ -6,7 +8,6 @@ import { getPost } from "./get-post";
 import { getTimeline } from "./get-timeline";
 import { getUserProfile } from "./get-user-profile";
 import { issueProfileImageUpload } from "./issue-profile-image-upload";
-import type { User } from "../domain/user";
 import type {
 	FollowRepository,
 	LikeRepository,
@@ -34,16 +35,16 @@ export const createUseCases = (ports: Ports) => {
 	return {
 		getTimeline: getTimeline(ports),
 		getPost: getPost(ports),
-		getComments: (input: { accountId: string; postId: string }): Promise<PostSummary[]> => {
+		getComments: (input: { accountId: UserId; postId: PostId }): Promise<PostSummary[]> => {
 			return ports.posts.findCommentsOf(input.postId, input.accountId);
 		},
-		getUserPosts: (input: { accountId: string; userId: string }): Promise<PostSummary[]> => {
+		getUserPosts: (input: { accountId: UserId; userId: UserId }): Promise<PostSummary[]> => {
 			return ports.posts.findByAuthor(input.userId, input.accountId);
 		},
 		searchPosts: searchPosts(ports),
 		createPost: createPost(ports),
 		deletePost: deletePost(ports),
-		likePost: (input: { accountId: string; postId: string }): Promise<void> => {
+		likePost: (input: { accountId: UserId; postId: PostId }): Promise<void> => {
 			return ports.likes.add({ postId: input.postId, userId: input.accountId });
 		},
 		unlikePost: unlikePost(ports),
@@ -51,7 +52,7 @@ export const createUseCases = (ports: Ports) => {
 		unfollowUser: unfollowUser(ports),
 		getFollowers: getFollowers(ports),
 		getFollowees: getFollowees(ports),
-		getCurrentUser: (accountId: string): Promise<User | null> => {
+		getCurrentUser: (accountId: UserId): Promise<User | null> => {
 			return ports.users.findById(accountId);
 		},
 		getUserProfile: getUserProfile(ports),

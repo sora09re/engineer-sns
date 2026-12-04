@@ -1,9 +1,9 @@
-import type { PostResponse } from "./app";
+import { type PostResponse, setupApp } from "./app";
 import { and, eq, sql } from "drizzle-orm";
 
+import type { UserId } from "../domain/user";
 import type { Db } from "../infrastructure/db/client";
 import { follows, posts, users } from "../infrastructure/db/schema";
-import { setupApp } from "./app";
 
 const apps = new WeakMap<Db, ReturnType<typeof setupApp>>();
 
@@ -21,7 +21,7 @@ const request = async (db: Db, method: string, path: string, accountId: string, 
 };
 
 export const createAccount = async (db: Db, email: string) => {
-	const id = crypto.randomUUID();
+	const id = crypto.randomUUID() as UserId;
 	await db.execute(sql`
 		insert into auth.users (
 			instance_id, id, aud, role, email, email_confirmed_at,
@@ -59,8 +59,8 @@ export const createPost = async (
 
 export const follow = async (
 	db: Db,
-	followerId: string,
-	followeeId: string,
+	followerId: UserId,
+	followeeId: UserId,
 	createdAt?: string,
 ) => {
 	await request(db, "PUT", `/api/users/${followeeId}/follow`, followerId);
