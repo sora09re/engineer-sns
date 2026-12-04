@@ -37,14 +37,14 @@ const profileImageBody = jsonBody(
 );
 
 export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
-	const auth = requireAccount(verifyAccessToken);
 	const loginUser = requireLoginUser(useCases.getCurrentUser);
 	return new Hono()
-		.get("/", auth, async (c) => {
+		.use(requireAccount(verifyAccessToken))
+		.get("/", async (c) => {
 			const user = await useCases.getCurrentUser(c.var.accountId);
 			return c.json(user && toLoginUserResponse(user));
 		})
-		.post("/", auth, registerBody, async (c) => {
+		.post("/", registerBody, async (c) => {
 			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.registerUser({
 				accountId: c.var.accountId,
@@ -52,7 +52,7 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(toLoginUserResponse(user), 201);
 		})
-		.patch("/", auth, updateBody, loginUser, async (c) => {
+		.patch("/", updateBody, loginUser, async (c) => {
 			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.updateCurrentUser({
 				accountId: c.var.accountId,
@@ -60,7 +60,7 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(toLoginUserResponse(user));
 		})
-		.post("/profile-image", auth, profileImageBody, async (c) => {
+		.post("/profile-image", profileImageBody, async (c) => {
 			const { content_type, size } = c.req.valid("json");
 			const target = await useCases.issueProfileImageUpload({
 				accountId: c.var.accountId,
