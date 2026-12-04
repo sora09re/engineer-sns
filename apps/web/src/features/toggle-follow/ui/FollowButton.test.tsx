@@ -1,13 +1,14 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import type { UserView } from "@/shared/api";
 import { renderWithApp, server } from "@/shared/testing";
 
 import { FollowButton } from "./FollowButton";
 
 vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
-const userId = "00000000-0000-0000-0000-000000000001";
+const userId = "00000000-0000-0000-0000-000000000001" as UserView["id"];
 
 const button = (user: { isFollowing: boolean; canFollow: boolean }) => {
 	return <FollowButton user={{ id: userId, ...user }} />;

@@ -1,20 +1,14 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { getSignedInAccount } from "@/entities/account";
-import { currentUserQuery } from "@/entities/user";
 import { NewUserForm } from "@/pages/new-user";
 import { pageTitle } from "@/shared/lib";
+
+import { requireSession } from "../../session";
 
 export const Route = createFileRoute("/auth/new-user")({
 	head: () => pageTitle("ユーザー新規登録"),
 	beforeLoad: async ({ context }) => {
-		const account = await getSignedInAccount();
-		if (!account) {
-			throw redirect({ to: "/auth/signin" });
-		}
-		if (await context.queryClient.ensureQueryData(currentUserQuery())) {
-			throw redirect({ to: "/" });
-		}
+		const { account } = await requireSession(context.queryClient, "unregistered");
 		return { account };
 	},
 	component: RouteComponent,

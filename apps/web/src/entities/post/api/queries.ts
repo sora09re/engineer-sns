@@ -1,11 +1,7 @@
-import { queryOptions } from "@tanstack/react-query";
-import { api, defineDetailQuery, parse, queryKeys } from "@/shared/api";
+import { api, defineDetailQuery, jsonQuery, queryKeys } from "@/shared/api";
 
 export const timelinePostsQuery = () => {
-	return queryOptions({
-		queryKey: queryKeys.posts.timeline(),
-		queryFn: async () => parse(await api.api.posts.timeline.$get()),
-	});
+	return jsonQuery(queryKeys.posts.timeline(), () => api.api.posts.timeline.$get());
 };
 
 export const postDetail = defineDetailQuery({
@@ -14,28 +10,19 @@ export const postDetail = defineDetailQuery({
 });
 
 export const commentsQuery = (postId: string) => {
-	return queryOptions({
-		queryKey: queryKeys.posts.comments(postId),
-		queryFn: async () => {
-			return parse(await api.api.posts[":postId"].comments.$get({ param: { postId } }));
-		},
+	return jsonQuery(queryKeys.posts.comments(postId), () => {
+		return api.api.posts[":postId"].comments.$get({ param: { postId } });
 	});
 };
 
 export const userPostsQuery = (userId: string) => {
-	return queryOptions({
-		queryKey: queryKeys.posts.user(userId),
-		queryFn: async () => {
-			return parse(await api.api.users[":userId"].posts.$get({ param: { userId } }));
-		},
+	return jsonQuery(queryKeys.posts.user(userId), () => {
+		return api.api.users[":userId"].posts.$get({ param: { userId } });
 	});
 };
 
 export const searchPostsQuery = (keyword: string) => {
-	return queryOptions({
-		queryKey: queryKeys.posts.search(keyword),
-		queryFn: async () => {
-			return parse(await api.api.posts.search.$get({ query: { q: keyword } }));
-		},
+	return jsonQuery(queryKeys.posts.search(keyword), () => {
+		return api.api.posts.search.$get({ query: { q: keyword } });
 	});
 };

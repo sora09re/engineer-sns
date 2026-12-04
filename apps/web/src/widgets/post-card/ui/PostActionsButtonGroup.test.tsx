@@ -15,7 +15,7 @@ import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
 vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const post: PostType = {
-	id: "00000000-0000-0000-0000-000000000001",
+	id: "00000000-0000-0000-0000-000000000001" as PostType["id"],
 	commentCount: 3,
 	likeCount: 0,
 	isLiked: false,
@@ -24,7 +24,7 @@ const post: PostType = {
 	createdAt: "2026-01-01T00:00:00Z",
 	parentPostId: null,
 	author: {
-		id: "00000000-0000-0000-0000-000000000002",
+		id: "00000000-0000-0000-0000-000000000002" as PostType["author"]["id"],
 		bio: null,
 		createdAt: "2026-01-01T00:00:00Z",
 		location: null,

@@ -1,8 +1,8 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
-import type { PostRepository } from "../../application/ports";
-import type { PostSummary } from "../../application/post-summary";
-import { type Post, canDeletePost } from "../../domain/post";
+import type { PostRepository, PostSummary } from "../../application/ports";
+import { type Post, type PostId, canDeletePost } from "../../domain/post";
+import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
@@ -22,7 +22,7 @@ const toPost = (row: typeof posts.$inferSelect): Post => {
 const findSummaries = async (
 	db: Db,
 	where: SQL | undefined,
-	viewerId: string,
+	viewerId: UserId,
 ): Promise<PostSummary[]> => {
 	const rows = await db
 		.select({
@@ -56,7 +56,7 @@ const findSummaries = async (
 	});
 };
 
-const findSummaryById = async (db: Db, postId: string, viewerId: string) => {
+const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId) => {
 	const [summary] = await findSummaries(db, eq(posts.id, postId), viewerId);
 	return summary ?? null;
 };

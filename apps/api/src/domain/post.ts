@@ -1,13 +1,17 @@
+import type { UserId } from "./user";
+
+export type PostId = string & { readonly __brand: "PostId" };
+
 export type Post = {
-	id: string;
-	authorId: string;
-	parentPostId: string | null;
+	id: PostId;
+	authorId: UserId;
+	parentPostId: PostId | null;
 	content: string;
 	createdAt: Date;
 };
 
 export { isValidPostContent } from "@engineer-sns/shared/rules";
 
-export const canDeletePost = (post: Post, accountId: string) => {
+export const canDeletePost = (post: Post, accountId: UserId) => {
 	return post.authorId === accountId;
 };

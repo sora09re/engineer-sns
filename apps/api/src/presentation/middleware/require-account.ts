@@ -1,9 +1,10 @@
+import type { UserId } from "../../domain/user";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 
 import type { AccessTokenVerifier } from "../../application/ports";
 
-export type AuthEnv = { Variables: { accountId: string } };
+export type AuthEnv = { Variables: { accountId: UserId } };
 
 const unauthorized = () => {
 	return new HTTPException(401, { message: "ログインしていません。" });

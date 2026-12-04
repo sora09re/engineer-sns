@@ -1,5 +1,5 @@
+import type { UserId, User } from "../domain/user";
 import { isSelfFollow } from "../domain/follow";
-import type { User } from "../domain/user";
 import type { FollowRepository, UserRepository } from "./ports";
 
 export type UserView = {
@@ -12,7 +12,7 @@ type Deps = { users: UserRepository; follows: FollowRepository };
 
 export const viewUsers = async (
 	deps: Deps,
-	input: { accountId: string; users: User[] },
+	input: { accountId: UserId; users: User[] },
 ): Promise<UserView[]> => {
 	if (input.users.length === 0) {
 		return [];

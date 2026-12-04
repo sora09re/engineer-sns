@@ -6,7 +6,7 @@ import { pageTitle } from "@/shared/lib";
 
 export const Route = createFileRoute("/_authed/profile/$userId/follows")({
 	validateSearch: (search: Record<string, unknown>): { tab: FollowsTab } => {
-		return { tab: search.tab === "following" ? "following" : "followers" };
+		return { tab: search.tab === "followees" ? "followees" : "followers" };
 	},
 	head: () => pageTitle("フォロー"),
 	loader: async ({ context, params }) => {

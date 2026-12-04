@@ -1,4 +1,4 @@
-import type { PostSummary } from "../application/post-summary";
+import type { PostSummary } from "../application/ports";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
 

@@ -49,7 +49,7 @@ test("フォローするとフォロワー数とタイムラインに反映さ�
 	await expect(followerCount).toHaveText("0 フォロワー");
 });
 
-test("キーワードで投稿とアカウントを検索できる", async ({
+test("キーワードで投稿とユーザーを検索できる", async ({
 	app,
 	screen,
 	browser,
@@ -71,12 +71,17 @@ test("キーワードで投稿とアカウントを検索できる", async ({
 
 	await expect(postCard(screen, `検索される投稿 ${keyword}`)).toBeVisible();
 
-	await screen.getByRole("tab", "アカウント").click();
+	await screen.getByRole("tab", "ユーザー").click();
 	await expect(screen.getByRole("tabpanel").getByText(`@${author.username}`)).toBeVisible();
 	await expect(screen.getByRole("tabpanel").getByText(`@${me.username}`)).toHaveCount(0);
+
+	await screen.getByPlaceholder("キーワード検索").fill("");
+	await expect(screen.getByRole("tabpanel").getByText(`@${author.username}`)).toHaveCount(0);
+	await screen.getByRole("tab", "投稿").click();
+	await expect(postCard(screen, `検索される投稿 ${keyword}`)).toHaveCount(0);
 });
 
-test("アカウントのカードでフォローを押してもプロフィールには行かず、カードを押すと行く", async ({
+test("ユーザーのカードでフォローを押してもプロフィールには行かず、カードを押すと行く", async ({
 	app,
 	screen,
 	browser,
@@ -89,7 +94,7 @@ test("アカウントのカードでフォローを押してもプロフィー�
 	await signIn(me);
 	await app.open("/search");
 	await screen.getByPlaceholder("キーワード検索").fill(keyword);
-	await screen.getByRole("tab", "アカウント").click();
+	await screen.getByRole("tab", "ユーザー").click();
 	const panel = screen.getByRole("tabpanel");
 
 	await panel.getByRole("button", "フォロー").click();

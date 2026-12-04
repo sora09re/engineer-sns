@@ -6,10 +6,10 @@ import type { UserView } from "@/shared/api";
 import { isCardClick } from "@/shared/lib";
 
 type UserItemProps = {
-	propsUser: UserView;
+	user: UserView;
 };
 
-export const UserItem = ({ propsUser }: UserItemProps) => {
+export const UserItem = ({ user }: UserItemProps) => {
 	const navigate = useNavigate();
 
 	return (
@@ -19,13 +19,13 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 			style={{ borderBottom: "1px solid var(--app-color-border)", cursor: "pointer" }}
 			onClick={(event) => {
 				if (isCardClick(event)) {
-					void navigate({ to: "/profile/$userId", params: { userId: propsUser.id } });
+					void navigate({ to: "/profile/$userId", params: { userId: user.id } });
 				}
 			}}
 		>
 			<Flex>
-				<Link to="/profile/$userId" params={{ userId: propsUser.id }}>
-					<Avatar src={propsUser.profileImageUrl} alt="プロフィール画像" />
+				<Link to="/profile/$userId" params={{ userId: user.id }}>
+					<Avatar src={user.profileImageUrl} alt="プロフィール画像" />
 				</Link>
 				<Space w="1rem" />
 				<Box w="100%">
@@ -33,18 +33,18 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 						<Box>
 							<Link
 								to="/profile/$userId"
-								params={{ userId: propsUser.id }}
+								params={{ userId: user.id }}
 								style={{ textDecoration: "none" }}
 							>
 								<Text fw={700} c="bright">
-									{propsUser.name}
+									{user.name}
 								</Text>
 							</Link>
-							<Text c="dimmed">@{propsUser.username}</Text>
+							<Text c="dimmed">@{user.username}</Text>
 						</Box>
-						<FollowButton user={propsUser} />
+						<FollowButton user={user} />
 					</Flex>
-					<Text variant="h5">{propsUser.bio}</Text>
+					<Text variant="h5">{user.bio}</Text>
 				</Box>
 			</Flex>
 		</Box>

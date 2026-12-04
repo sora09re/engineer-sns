@@ -54,7 +54,7 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 						</Link>
 						<Text c="dimmed">@{post.author.username}</Text>
 						<Text c="dimmed">
-							<DateFormat props={post.createdAt} />
+							<DateFormat date={post.createdAt} />
 						</Text>
 					</Group>
 					{parsedContent.map((part) => {
