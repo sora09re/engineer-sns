@@ -31,19 +31,4 @@ describe("GET /api/posts/:postId/comments", () => {
 			expect(await contentsOf(res)).toEqual(["新しいコメント", "古いコメント"]);
 		});
 	});
-
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"存在しない投稿（%s）なら空",
-		async (postId) => {
-			await withRollback(async (db) => {
-				const { get } = await setupApp(db);
-				const me = await createUser(db, "me");
-
-				const res = await get(`/api/posts/${postId}/comments`, me.id);
-
-				expect(res.status).toBe(200);
-				expect(await res.json()).toEqual([]);
-			});
-		},
-	);
 });

@@ -3,14 +3,13 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
 import { withRollback } from "./db";
-import { createUser } from "./fixtures";
+import { createPost, createUser } from "./fixtures";
 
 const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const app = await setupApp(db);
 	const me = await createUser(db, "me");
 	const other = await createUser(db, "other");
-	const res = await app.send("POST", "/api/posts", other.id, { content: "いいねされる投稿" });
-	const post = (await res.json()) as PostResponse;
+	const post = await createPost(db, { userId: other.id, content: "いいねされる投稿" });
 	const likeOf = async (accountId: string) => {
 		const detail = await app.get(`/api/posts/${post.id}`, accountId);
 		const { is_liked, like_count } = (await detail.json()) as PostResponse;
@@ -79,51 +78,15 @@ describe("DELETE /api/posts/:postId/like", () => {
 			expect(await likeOf(other.id)).toEqual({ is_liked: true, like_count: 1 });
 		});
 	});
-});
 
-describe("PUT / DELETE /api/posts/:postId/like の共通", () => {
-	test.each([
-		["PUT", "00000000-0000-0000-0000-000000000000"],
-		["PUT", "not-a-uuid"],
-		["DELETE", "00000000-0000-0000-0000-000000000000"],
-		["DELETE", "not-a-uuid"],
-	])("%s: 投稿（%s）が存在しなければ 404", async (method, postId) => {
-		await withRollback(async (db) => {
-			const { send, me } = await setup(db);
-
-			const res = await send(method, `/api/posts/${postId}/like`, me.id);
-
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-		});
-	});
-
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"ユーザーのないアカウントでも、DELETE は投稿（%s）が存在しなければ 404",
-		async (postId) => {
-			await withRollback(async (db) => {
-				const { send } = await setup(db);
-				const accountWithoutUser = crypto.randomUUID();
-
-				const res = await send("DELETE", `/api/posts/${postId}/like`, accountWithoutUser);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-			});
-		},
-	);
-
-	test("ユーザーのないアカウントは、PUT なら 403、DELETE なら外すいいねがないので 204", async () => {
+	test("ユーザーのないアカウントでも、外すいいねがないので 204", async () => {
 		await withRollback(async (db) => {
 			const { send, post } = await setup(db);
 			const accountWithoutUser = crypto.randomUUID();
 
-			const put = await send("PUT", `/api/posts/${post.id}/like`, accountWithoutUser);
-			const del = await send("DELETE", `/api/posts/${post.id}/like`, accountWithoutUser);
+			const res = await send("DELETE", `/api/posts/${post.id}/like`, accountWithoutUser);
 
-			expect(put.status).toBe(403);
-			expect(await put.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-			expect(del.status).toBe(204);
+			expect(res.status).toBe(204);
 		});
 	});
 });

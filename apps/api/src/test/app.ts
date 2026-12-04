@@ -34,3 +34,23 @@ export const contentsOf = async (res: Response) => {
 export const uniqueWord = () => {
 	return `kw${crypto.randomUUID().replaceAll("-", "").replace(/[0-9]/g, "")}`;
 };
+
+export const routesOf = (app: { routes: { method: string; path: string }[] }) => {
+	const keys = new Set(
+		app.routes
+			.filter((route) => {
+				return route.method !== "ALL";
+			})
+			.map((route) => {
+				return `${route.method} ${route.path}`;
+			}),
+	);
+	return [...keys].map((key) => {
+		const [method = "", path = ""] = key.split(" ");
+		return { method, path };
+	});
+};
+
+export const fillParams = (path: string, id: string) => {
+	return path.replace(/:\w+/g, id);
+};

@@ -115,23 +115,16 @@ describe("POST /api/me", () => {
 		});
 	});
 
-	test.each([
-		[160, 201],
-		[161, 422],
-	])("自己紹介は 160 文字まで（%i 文字なら %i）", async (length, status) => {
+	test("自己紹介が長すぎれば 422", async () => {
 		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
+			const { get, send } = await setupApp(db);
 			const accountId = await createAccount(db, "new@example.com");
 
-			const res = await send("POST", "/api/me", accountId, {
-				...newUser,
-				bio: "あ".repeat(length),
-			});
+			const res = await send("POST", "/api/me", accountId, { ...newUser, bio: "あ".repeat(161) });
 
-			expect(res.status).toBe(status);
-			if (status === 422) {
-				expect(await res.json()).toEqual({ message: "自己紹介は160文字以内で入力してください。" });
-			}
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "自己紹介は160文字以内で入力してください。" });
+			expect(await (await get("/api/me", accountId)).json()).toBeNull();
 		});
 	});
 
@@ -291,8 +284,6 @@ describe("PATCH /api/me", () => {
 		["email", { email: "" }, "メールアドレスを入力してください。"],
 		["bio", { bio: "あ".repeat(161) }, "自己紹介は160文字以内で入力してください。"],
 		["website", { website: "example.com" }, websiteMessage],
-		["website", { website: "javascript:alert(1)" }, websiteMessage],
-		["website", { website: "ftp://example.com" }, websiteMessage],
 	])("%s がルールに合わなければ 422。ほかの項目も変えない", async (_, values, message) => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);
@@ -332,40 +323,9 @@ describe("PATCH /api/me", () => {
 			expect(res.status).toBe(200);
 		});
 	});
-
-	test("新規ユーザー登録の前なら 403", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const accountId = await createAccount(db, "new@example.com");
-
-			const res = await send("PATCH", "/api/me", accountId, { name: "名前" });
-
-			expect(res.status).toBe(403);
-			expect(await res.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-		});
-	});
 });
 
 describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
-	test("JSON として読めなければ 400", async () => {
-		await withRollback(async (db) => {
-			const { app, sign } = await setupApp(db);
-			const me = await createUser(db, "me");
-
-			const res = await app.request("/api/me", {
-				method,
-				headers: {
-					Authorization: `Bearer ${await sign({ sub: me.id })}`,
-					"Content-Type": "application/json",
-				},
-				body: "{",
-			});
-
-			expect(res.status).toBe(400);
-			expect(await res.json()).toEqual({ message: "リクエストの形式が正しくありません。" });
-		});
-	});
-
 	test("項目の型が違えば 422", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);

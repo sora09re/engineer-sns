@@ -1,47 +1,14 @@
-import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
-import { createApp } from "../app";
-import type { Db } from "../infrastructure/db/client";
+import { contentsOf, setupApp } from "./app";
 import { createTestKeys } from "./auth";
 import { withRollback } from "./db";
 import { createPost, createUser, follow, like } from "./fixtures";
-import { storageConfig } from "./storage";
-
-const contentsOf = async (res: Response) => {
-	const posts = (await res.json()) as PostResponse[];
-	return posts.map((post) => post.content);
-};
-
-const setup = async (db: Db) => {
-	const keys = await createTestKeys();
-	const app = createApp({ db, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
-
-	const getTimeline = async (accountId: string) => {
-		const token = await keys.sign({ sub: accountId });
-		return app.request("/api/posts/timeline", {
-			headers: { Authorization: `Bearer ${token}` },
-		});
-	};
-
-	return { app, getTimeline, ...keys };
-};
 
 describe("GET /api/posts/timeline", () => {
-	test("トークンがなければ 401", async () => {
-		await withRollback(async (db) => {
-			const { app } = await setup(db);
-
-			const res = await app.request("/api/posts/timeline");
-
-			expect(res.status).toBe(401);
-			expect(await res.json()).toEqual({ message: "ログインしていません。" });
-		});
-	});
-
 	test("ほかの鍵で署名されたトークンなら 401", async () => {
 		await withRollback(async (db) => {
-			const { app } = await setup(db);
+			const { app } = await setupApp(db);
 			const other = await createTestKeys();
 			const token = await other.sign({ sub: crypto.randomUUID() });
 
@@ -55,7 +22,7 @@ describe("GET /api/posts/timeline", () => {
 
 	test("有効期限が切れたトークンなら 401", async () => {
 		await withRollback(async (db) => {
-			const { app, sign } = await setup(db);
+			const { app, sign } = await setupApp(db);
 			const token = await sign({ sub: crypto.randomUUID(), expiresIn: "-1m" });
 
 			const res = await app.request("/api/posts/timeline", {
@@ -71,7 +38,7 @@ describe("GET /api/posts/timeline", () => {
 		["対象（aud）が authenticated でないトークン", { aud: "anon" }],
 	])("%sなら 401", async (_, claims) => {
 		await withRollback(async (db) => {
-			const { app, sign } = await setup(db);
+			const { app, sign } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const token = await sign({ sub: me.id, ...claims });
 
@@ -87,7 +54,7 @@ describe("GET /api/posts/timeline", () => {
 		"アカウント（sub）が UUID の形をしていないトークンなら %s は 401",
 		async (path) => {
 			await withRollback(async (db) => {
-				const { app, sign } = await setup(db);
+				const { app, sign } = await setupApp(db);
 				const token = await sign({ sub: "not-a-uuid" });
 
 				const res = await app.request(path, { headers: { Authorization: `Bearer ${token}` } });
@@ -100,11 +67,11 @@ describe("GET /api/posts/timeline", () => {
 
 	test("自分の投稿が返る", async () => {
 		await withRollback(async (db) => {
-			const { getTimeline } = await setup(db);
+			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			await createPost(db, { userId: me.id, content: "はじめての投稿" });
 
-			const res = await getTimeline(me.id);
+			const res = await get("/api/posts/timeline", me.id);
 
 			expect(res.status).toBe(200);
 			expect(await contentsOf(res)).toEqual(["はじめての投稿"]);
@@ -113,7 +80,7 @@ describe("GET /api/posts/timeline", () => {
 
 	test("フォローしているユーザーの投稿も返り、フォローしていないユーザーの投稿は返らない", async () => {
 		await withRollback(async (db) => {
-			const { getTimeline } = await setup(db);
+			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const followee = await createUser(db, "followee");
 			const stranger = await createUser(db, "stranger");
@@ -122,7 +89,7 @@ describe("GET /api/posts/timeline", () => {
 			await createPost(db, { userId: followee.id, content: "フォローしている人の投稿" });
 			await createPost(db, { userId: stranger.id, content: "知らない人の投稿" });
 
-			const res = await getTimeline(me.id);
+			const res = await get("/api/posts/timeline", me.id);
 
 			expect(await contentsOf(res)).toEqual(["フォローしている人の投稿"]);
 		});
@@ -130,12 +97,12 @@ describe("GET /api/posts/timeline", () => {
 
 	test("コメントは含まれない", async () => {
 		await withRollback(async (db) => {
-			const { getTimeline } = await setup(db);
+			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const post = await createPost(db, { userId: me.id, content: "親の投稿" });
 			await createPost(db, { userId: me.id, content: "コメント", parentPostId: post.id });
 
-			const res = await getTimeline(me.id);
+			const res = await get("/api/posts/timeline", me.id);
 
 			expect(await contentsOf(res)).toEqual(["親の投稿"]);
 		});
@@ -143,7 +110,7 @@ describe("GET /api/posts/timeline", () => {
 
 	test("新しい順に並ぶ", async () => {
 		await withRollback(async (db) => {
-			const { getTimeline } = await setup(db);
+			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const followee = await createUser(db, "followee");
 			await follow(db, me.id, followee.id);
@@ -159,7 +126,7 @@ describe("GET /api/posts/timeline", () => {
 				createdAt: "2026-01-01T00:00:00Z",
 			});
 
-			const res = await getTimeline(me.id);
+			const res = await get("/api/posts/timeline", me.id);
 
 			expect(await contentsOf(res)).toEqual(["最新", "2番目", "最古"]);
 		});
@@ -167,7 +134,7 @@ describe("GET /api/posts/timeline", () => {
 
 	test("投稿者のユーザー、いいね、コメント数を含む", async () => {
 		await withRollback(async (db) => {
-			const { getTimeline } = await setup(db);
+			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const fan = await createUser(db, "fan");
 			const post = await createPost(db, {
@@ -179,7 +146,7 @@ describe("GET /api/posts/timeline", () => {
 			await createPost(db, { userId: fan.id, content: "コメント2", parentPostId: post.id });
 			await like(db, fan.id, post.id);
 
-			const res = await getTimeline(me.id);
+			const res = await get("/api/posts/timeline", me.id);
 
 			expect(await res.json()).toEqual([
 				{

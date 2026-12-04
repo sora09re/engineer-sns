@@ -67,28 +67,4 @@ describe("GET /api/posts/:postId", () => {
 			});
 		});
 	});
-
-	test("存在しない ID なら 404", async () => {
-		await withRollback(async (db) => {
-			const { get } = await setupApp(db);
-			const me = await createUser(db, "me");
-
-			const res = await get("/api/posts/00000000-0000-0000-0000-000000000000", me.id);
-
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-		});
-	});
-
-	test("UUID の形をしていない ID も 404", async () => {
-		await withRollback(async (db) => {
-			const { get } = await setupApp(db);
-			const me = await createUser(db, "me");
-
-			const res = await get("/api/posts/not-a-uuid", me.id);
-
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-		});
-	});
 });
