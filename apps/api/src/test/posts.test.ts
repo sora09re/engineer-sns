@@ -28,17 +28,6 @@ const setup = async (db: Db) => {
 };
 
 describe("GET /api/posts/timeline", () => {
-	test("トークンがなければ 401", async () => {
-		await withRollback(async (db) => {
-			const { app } = await setup(db);
-
-			const res = await app.request("/api/posts/timeline");
-
-			expect(res.status).toBe(401);
-			expect(await res.json()).toEqual({ message: "ログインしていません。" });
-		});
-	});
-
 	test("ほかの鍵で署名されたトークンなら 401", async () => {
 		await withRollback(async (db) => {
 			const { app } = await setup(db);

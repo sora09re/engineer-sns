@@ -152,17 +152,14 @@ describe("相手のユーザーが存在しないとき", () => {
 });
 
 describe("ユーザーのないアカウント（新規ユーザー登録の前）", () => {
-	test("PUT は 403、DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
+	test("DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
 		await withRollback(async (db) => {
 			const { send, target, isFollowing } = await setup(db);
 			const accountWithoutUser = crypto.randomUUID();
 
-			const put = await send("PUT", `/api/users/${target.id}/follow`, accountWithoutUser);
-			const del = await send("DELETE", `/api/users/${target.id}/follow`, accountWithoutUser);
+			const res = await send("DELETE", `/api/users/${target.id}/follow`, accountWithoutUser);
 
-			expect(put.status).toBe(403);
-			expect(await put.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-			expect(del.status).toBe(204);
+			expect(res.status).toBe(204);
 			expect(await isFollowing(accountWithoutUser, target.id)).toBe(false);
 		});
 	});

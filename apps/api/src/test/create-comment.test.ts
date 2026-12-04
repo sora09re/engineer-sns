@@ -63,19 +63,6 @@ describe("POST /api/posts/:postId/comments", () => {
 		});
 	});
 
-	test("ユーザーのないアカウントなら 403", async () => {
-		await withRollback(async (db) => {
-			const { send, parent } = await setup(db);
-
-			const res = await send("POST", `/api/posts/${parent.id}/comments`, crypto.randomUUID(), {
-				content: "コメント",
-			});
-
-			expect(res.status).toBe(403);
-			expect(await res.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-		});
-	});
-
 	test.each([
 		["content がない", {}],
 		["content が文字列でない", { content: 42 }],

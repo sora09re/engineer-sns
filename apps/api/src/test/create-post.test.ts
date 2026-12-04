@@ -42,18 +42,6 @@ describe("POST /api/posts", () => {
 		});
 	});
 
-	test("ユーザーのないアカウント（新規ユーザー登録の前）なら 403", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const accountWithoutUser = crypto.randomUUID();
-
-			const res = await send("POST", "/api/posts", accountWithoutUser, { content: "投稿" });
-
-			expect(res.status).toBe(403);
-			expect(await res.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-		});
-	});
-
 	test.each([
 		["content がない", {}],
 		["content が文字列でない", { content: 42 }],

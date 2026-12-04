@@ -332,18 +332,6 @@ describe("PATCH /api/me", () => {
 			expect(res.status).toBe(200);
 		});
 	});
-
-	test("新規ユーザー登録の前なら 403", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const accountId = await createAccount(db, "new@example.com");
-
-			const res = await send("PATCH", "/api/me", accountId, { name: "名前" });
-
-			expect(res.status).toBe(403);
-			expect(await res.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-		});
-	});
 });
 
 describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {

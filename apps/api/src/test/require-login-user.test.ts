@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
 import { withRollback } from "./db";
-import { createUser } from "./fixtures";
+import { createAccount, createPost, createUser } from "./fixtures";
 
 describe("ログイン中のユーザーとして行う操作", () => {
 	const missingId = crypto.randomUUID();
@@ -53,6 +53,32 @@ describe("ログイン中のユーザーとして行う操作", () => {
 			},
 		];
 	};
+
+	test("ユーザーのないアカウントは、対象があり入力が正しくても 403", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const author = await createUser(db, "author");
+			const post = await createPost(db, { userId: author.id, content: "投稿" });
+			const accountWithoutUser = await createAccount(db, "new@example.com");
+			const requests = [
+				{ method: "POST", path: "/api/posts", body: { content: "投稿" } },
+				{ method: "POST", path: `/api/posts/${post.id}/comments`, body: { content: "コメント" } },
+				{ method: "DELETE", path: `/api/posts/${post.id}` },
+				{ method: "PUT", path: `/api/posts/${post.id}/like` },
+				{ method: "PUT", path: `/api/users/${author.id}/follow` },
+				{ method: "PATCH", path: "/api/me", body: { name: "名前" } },
+			];
+
+			for (const { method, path, body } of requests) {
+				const res = await send(method, path, accountWithoutUser, body);
+				expect({ method, path, status: res.status, body: await res.json() }).toEqual({
+					method,
+					path,
+					...notRegistered,
+				});
+			}
+		});
+	});
 
 	test("ユーザーのないアカウントで、対象がなく入力が不正なときのエラー", async () => {
 		await withRollback(async (db) => {

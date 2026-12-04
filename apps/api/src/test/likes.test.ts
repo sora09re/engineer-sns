@@ -113,17 +113,14 @@ describe("PUT / DELETE /api/posts/:postId/like の共通", () => {
 		},
 	);
 
-	test("ユーザーのないアカウントは、PUT なら 403、DELETE なら外すいいねがないので 204", async () => {
+	test("ユーザーのないアカウントは、DELETE なら外すいいねがないので 204", async () => {
 		await withRollback(async (db) => {
 			const { send, post } = await setup(db);
 			const accountWithoutUser = crypto.randomUUID();
 
-			const put = await send("PUT", `/api/posts/${post.id}/like`, accountWithoutUser);
-			const del = await send("DELETE", `/api/posts/${post.id}/like`, accountWithoutUser);
+			const res = await send("DELETE", `/api/posts/${post.id}/like`, accountWithoutUser);
 
-			expect(put.status).toBe(403);
-			expect(await put.json()).toEqual({ message: "新規ユーザー登録が済んでいません。" });
-			expect(del.status).toBe(204);
+			expect(res.status).toBe(204);
 		});
 	});
 });
