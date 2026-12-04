@@ -18,6 +18,15 @@ interface UserValuesFormProps {
 
 type TextField = Exclude<keyof UserValues, "profileImageUrl">;
 
+const textFields: readonly TextField[] = [
+	"name",
+	"username",
+	"email",
+	"bio",
+	"location",
+	"website",
+];
+
 const usePreviewUrl = (imageFile: File | null) => {
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 	useEffect(() => {
@@ -42,10 +51,20 @@ export const UserValuesForm = ({
 	onSubmit,
 }: UserValuesFormProps) => {
 	const [values, setValues] = useState<UserValues>(initialValues);
+	const [touched, setTouched] = useState<ReadonlySet<TextField>>(new Set());
 	const [imageFile, setImageFile] = useState<File | null>(null);
 	const [imageError, setImageError] = useState<string | null>(null);
 	const previewUrl = usePreviewUrl(imageFile);
 	const valuesError = findUserValuesError(values);
+	const touchedError = findUserValuesError(
+		Object.fromEntries([...touched].map((field) => [field, values[field]])),
+	);
+
+	const touch = (field: TextField) => {
+		setTouched((prev) => {
+			return prev.has(field) ? prev : new Set([...prev, field]);
+		});
+	};
 
 	const selectImage = (file: File) => {
 		const image = parseProfileImage({ contentType: file.type, size: file.size });
@@ -60,8 +79,12 @@ export const UserValuesForm = ({
 	const bind = (field: TextField) => {
 		return {
 			value: values[field] ?? "",
+			onBlur: () => {
+				touch(field);
+			},
 			onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 				const value = event.currentTarget.value;
+				touch(field);
 				setValues((prev) => {
 					return { ...prev, [field]: value };
 				});
@@ -75,6 +98,11 @@ export const UserValuesForm = ({
 				event.preventDefault();
 				if (valuesError === null) {
 					onSubmit({ imageFile, values });
+				}
+			}}
+			onKeyDown={(event) => {
+				if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+					setTouched(new Set(textFields));
 				}
 			}}
 		>
@@ -123,9 +151,9 @@ export const UserValuesForm = ({
 					<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
 				</Grid.Col>
 			</Grid>
-			{valuesError && (
+			{touchedError && (
 				<Text c="red" size="sm" role="alert" style={{ marginTop: 15 }}>
-					{valuesError}
+					{touchedError}
 				</Text>
 			)}
 			<Group justify="flex-end" style={{ marginTop: 15 }}>

@@ -45,10 +45,14 @@ const setup = (
 };
 
 describe("UserValuesForm", () => {
-	it("ルールを満たさない間は理由を表示して送信できず、満たすと送信できる", async () => {
+	it("ルールを満たさない間は送信できず、理由は欄に触れてから表示し、満たすと送信できる", async () => {
 		const { onSubmit, submit, user } = setup();
-		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 		expect(submit).toBeDisabled();
+
+		await user.click(screen.getByLabelText(/ユーザーネーム/));
+		await user.tab();
+		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
 
 		await user.type(screen.getByLabelText(/ユーザーネーム/), "taro");
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -61,10 +65,17 @@ describe("UserValuesForm", () => {
 		});
 	});
 
-	it("Enter で送るときも、ルールを満たさなければ送信しない", async () => {
+	it("触れていない欄の理由は、ほかの欄を直しているあいだは出さない", async () => {
+		const { user } = setup();
+		await user.type(screen.getByLabelText(/^名前/), "次郎");
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	});
+
+	it("Enter で送ろうとしたら、ルールを満たさない理由を出して送信しない", async () => {
 		const { onSubmit, user } = setup();
-		await user.type(screen.getByLabelText(/名前/), "{Enter}");
+		await user.type(screen.getByLabelText(/^名前/), "{Enter}");
 		expect(onSubmit).not.toHaveBeenCalled();
+		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
 	});
 
 	it("メールアドレスの欄を出さないときは、初期値のメールアドレスをそのまま送る", async () => {
@@ -122,6 +133,7 @@ describe("UserValuesForm", () => {
 			values: { ...blank, username: "taro" },
 		});
 	});
+
 	it("大きすぎる画像を選ぶと理由を出し、送信に含めない", async () => {
 		const { onSubmit, user } = setup({ initialValues: { ...blank, username: "taro" } });
 		const file = new File([new Uint8Array(3 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
