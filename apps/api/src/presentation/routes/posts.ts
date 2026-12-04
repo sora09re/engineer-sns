@@ -40,12 +40,12 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(comments.map(toPostResponse));
 		})
-		.post("/", postBody, loginUser, async (c) => {
+		.post("/", postBody, async (c) => {
 			const { content } = c.req.valid("json");
 			const post = await useCases.createPost({ accountId: c.var.accountId, content });
 			return c.json(toPostResponse(post), 201);
 		})
-		.post("/:postId/comments", postIdParam, postBody, loginUser, async (c) => {
+		.post("/:postId/comments", postIdParam, postBody, async (c) => {
 			const { content } = c.req.valid("json");
 			const comment = await useCases.createPost({
 				accountId: c.var.accountId,

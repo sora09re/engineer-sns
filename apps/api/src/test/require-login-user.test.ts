@@ -8,6 +8,7 @@ describe("ログイン中のユーザーとして行う操作", () => {
 	const missingId = crypto.randomUUID();
 	const notRegistered = { status: 403, body: { message: "新規ユーザー登録が済んでいません。" } };
 	const postNotFound = { status: 404, body: { message: "投稿が見つかりません。" } };
+	const emptyContent = { status: 422, body: { message: "本文を入力してください。" } };
 
 	const operations = (accountId: string) => {
 		return [
@@ -16,14 +17,14 @@ describe("ログイン中のユーザーとして行う操作", () => {
 				method: "POST",
 				path: "/api/posts",
 				body: { content: " " },
-				expected: notRegistered,
+				expected: emptyContent,
 			},
 			{
 				name: "コメント",
 				method: "POST",
 				path: `/api/posts/${missingId}/comments`,
 				body: { content: " " },
-				expected: notRegistered,
+				expected: emptyContent,
 			},
 			{
 				name: "投稿の削除",
@@ -91,7 +92,7 @@ describe("ログイン中のユーザーとして行う操作", () => {
 		});
 	});
 
-	test("ユーザーがあれば、本文が不正でも対象の投稿がないことを先に 404 で返す", async () => {
+	test("ユーザーがあれば、対象の投稿がなくても本文が不正なことを先に 422 で返す", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const me = await createUser(db, "me");
@@ -100,8 +101,8 @@ describe("ログイン中のユーザーとして行う操作", () => {
 				content: " ",
 			});
 
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "本文を入力してください。" });
 		});
 	});
 });
