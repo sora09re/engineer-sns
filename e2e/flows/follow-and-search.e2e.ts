@@ -74,6 +74,11 @@ test("キーワードで投稿とアカウントを検索できる", async ({
 	await screen.getByRole("tab", "アカウント").click();
 	await expect(screen.getByRole("tabpanel").getByText(`@${author.username}`)).toBeVisible();
 	await expect(screen.getByRole("tabpanel").getByText(`@${me.username}`)).toHaveCount(0);
+
+	await screen.getByPlaceholder("キーワード検索").fill("");
+	await expect(screen.getByRole("tabpanel").getByText(`@${author.username}`)).toHaveCount(0);
+	await screen.getByRole("tab", "投稿").click();
+	await expect(postCard(screen, `検索される投稿 ${keyword}`)).toHaveCount(0);
 });
 
 test("アカウントのカードでフォローを押してもプロフィールには行かず、カードを押すと行く", async ({
