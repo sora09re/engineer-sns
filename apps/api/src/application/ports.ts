@@ -1,11 +1,10 @@
 import type { Post } from "../domain/post";
 import type { User, UserValues } from "../domain/user";
-import type { PostRecord } from "./post-summary";
+import type { PostSummary } from "./post-summary";
 import type { UserProfileRecord } from "./user-profile";
 
 export type FollowRepository = {
 	findFolloweeIds: (followerId: string) => Promise<string[]>;
-	exists: (values: { followerId: string; followeeId: string }) => Promise<boolean>;
 	add: (values: { followerId: string; followeeId: string }) => Promise<void>;
 	remove: (values: { followerId: string; followeeId: string }) => Promise<void>;
 };
@@ -17,23 +16,22 @@ export type UserRepository = {
 	findFollowersOf: (userId: string) => Promise<User[]>;
 	findFolloweesOf: (userId: string) => Promise<User[]>;
 	search: (keyword: string) => Promise<User[]>;
-	findIdByUsername: (username: string) => Promise<string | null>;
 	create: (values: UserValues & { id: string }) => Promise<User>;
 	update: (userId: string, values: Partial<UserValues>) => Promise<User>;
 };
 
 export type PostRepository = {
 	findById: (postId: string) => Promise<Post | null>;
-	findSummaryById: (postId: string, viewerId: string) => Promise<PostRecord | null>;
-	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostRecord[]>;
-	findCommentsOf: (postId: string, viewerId: string) => Promise<PostRecord[]>;
-	findByAuthor: (authorId: string, viewerId: string) => Promise<PostRecord[]>;
-	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostRecord[]>;
+	findSummaryById: (postId: string, viewerId: string) => Promise<PostSummary | null>;
+	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostSummary[]>;
+	findCommentsOf: (postId: string, viewerId: string) => Promise<PostSummary[]>;
+	findByAuthor: (authorId: string, viewerId: string) => Promise<PostSummary[]>;
+	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostSummary[]>;
 	create: (values: {
 		authorId: string;
 		content: string;
 		parentPostId?: string;
-	}) => Promise<PostRecord>;
+	}) => Promise<PostSummary>;
 	delete: (postId: string) => Promise<void>;
 };
 

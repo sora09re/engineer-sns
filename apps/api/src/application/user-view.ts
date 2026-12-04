@@ -10,17 +10,6 @@ export type UserView = {
 
 type Deps = { users: UserRepository; follows: FollowRepository };
 
-type Viewer = { accountId: string; hasUser: boolean };
-
-const toUserView = (user: User, viewer: Viewer, isFollowing: boolean): UserView => {
-	return {
-		user,
-		isFollowing,
-		canFollow:
-			viewer.hasUser && !isSelfFollow({ followerId: viewer.accountId, followeeId: user.id }),
-	};
-};
-
 export const viewUsers = async (
 	deps: Deps,
 	input: { accountId: string; users: User[] },
@@ -32,18 +21,12 @@ export const viewUsers = async (
 		deps.users.exists(input.accountId),
 		deps.follows.findFolloweeIds(input.accountId),
 	]);
-	const viewer = { accountId: input.accountId, hasUser };
 	const followees = new Set(followeeIds);
-	return input.users.map((user) => toUserView(user, viewer, followees.has(user.id)));
-};
-
-export const viewUser = async (
-	deps: Deps,
-	input: { accountId: string; user: User },
-): Promise<UserView> => {
-	const [hasUser, isFollowing] = await Promise.all([
-		deps.users.exists(input.accountId),
-		deps.follows.exists({ followerId: input.accountId, followeeId: input.user.id }),
-	]);
-	return toUserView(input.user, { accountId: input.accountId, hasUser }, isFollowing);
+	return input.users.map((user) => {
+		return {
+			user,
+			isFollowing: followees.has(user.id),
+			canFollow: hasUser && !isSelfFollow({ followerId: input.accountId, followeeId: user.id }),
+		};
+	});
 };

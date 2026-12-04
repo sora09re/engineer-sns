@@ -1,17 +1,25 @@
 import { isValidPostContent } from "../domain/post";
-import { ValidationError } from "./errors";
+import { emptyPostContentMessage, ValidationError } from "./errors";
+import { requirePost } from "./guards";
 import type { PostRepository } from "./ports";
-import { type PostSummary, toPostSummary } from "./post-summary";
+import type { PostSummary } from "./post-summary";
 
 export const createPost = (deps: { posts: PostRepository }) => {
-	return async (input: { accountId: string; content: string }): Promise<PostSummary> => {
-		if (!isValidPostContent(input.content)) {
-			throw new ValidationError("本文を入力してください。");
+	return async (input: {
+		accountId: string;
+		content: string;
+		parentPostId?: string;
+	}): Promise<PostSummary> => {
+		if (input.parentPostId !== undefined) {
+			await requirePost(deps.posts, input.parentPostId);
 		}
-		const post = await deps.posts.create({
+		if (!isValidPostContent(input.content)) {
+			throw new ValidationError(emptyPostContentMessage);
+		}
+		return deps.posts.create({
 			authorId: input.accountId,
 			content: input.content,
+			parentPostId: input.parentPostId,
 		});
-		return toPostSummary(post, input.accountId);
 	};
 };

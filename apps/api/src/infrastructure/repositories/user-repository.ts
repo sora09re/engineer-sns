@@ -93,18 +93,9 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.orderBy(asc(users.username));
 			return rows.map(toUser);
 		},
-		findIdByUsername: async (username) => {
-			const [row] = await db
-				.select({ id: users.id })
-				.from(users)
-				.where(eq(users.username, username));
-			return row?.id ?? null;
-		},
 		create: async (values) => {
 			const [row] = await db
-				.insert(users)
-				.values(values)
-				.returning()
+				.transaction((tx) => tx.insert(users).values(values).returning())
 				.catch((error: unknown) => {
 					throw toConflict(error);
 				});
@@ -117,10 +108,9 @@ export const createUserRepository = (db: Db): UserRepository => {
 			const [row] =
 				Object.keys(changes).length > 0
 					? await db
-							.update(users)
-							.set(changes)
-							.where(eq(users.id, userId))
-							.returning()
+							.transaction((tx) => {
+								return tx.update(users).set(changes).where(eq(users.id, userId)).returning();
+							})
 							.catch((error: unknown) => {
 								throw toConflict(error);
 							})

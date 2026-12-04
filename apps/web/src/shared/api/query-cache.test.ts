@@ -2,11 +2,10 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import {
-	afterFollowChanged,
-	afterLoginUserChanged,
 	afterPostDeleted,
 	afterPostsChanged,
 	afterUserRegistered,
+	afterUsersChanged,
 	queryKeys,
 } from "./query-cache";
 
@@ -85,17 +84,14 @@ describe("afterPostDeleted", () => {
 	});
 });
 
-describe.each([
-	["afterFollowChanged", afterFollowChanged],
-	["afterLoginUserChanged", afterLoginUserChanged],
-])("%s", (_name, after) => {
+describe("afterUsersChanged", () => {
 	it("フォロー・ユーザー・投稿のクエリを古くし、表示中のものを取り直す", async () => {
 		const { queryClient, cached } = setup();
 		const followers = await cached(queryKeys.follows.followers("u1"), { active: true });
 		const profile = await cached(queryKeys.users.profile("u1"), { active: true });
 		const timeline = await cached(queryKeys.posts.timeline(), { active: true });
 
-		await after(queryClient);
+		await afterUsersChanged(queryClient);
 
 		expect(followers.refetched()).toBe(true);
 		expect(profile.refetched()).toBe(true);

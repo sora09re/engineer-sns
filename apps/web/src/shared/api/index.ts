@@ -9,11 +9,10 @@ export {
 } from "./http";
 export { ensureOk, parse } from "./response";
 export {
-	afterFollowChanged,
-	afterLoginUserChanged,
 	afterPostDeleted,
 	afterPostsChanged,
 	afterUserRegistered,
+	afterUsersChanged,
 	queryKeys,
 } from "./query-cache";
 export { supabase } from "./supabase";

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { afterFollowChanged, api, ensureOk } from "@/shared/api";
+import { afterUsersChanged, api, ensureOk } from "@/shared/api";
 
 export const useToggleFollow = () => {
 	const queryClient = useQueryClient();
@@ -10,6 +10,6 @@ export const useToggleFollow = () => {
 			const args = { param: { userId } };
 			await ensureOk(await (follow ? endpoint.$put(args) : endpoint.$delete(args)));
 		},
-		onSettled: () => afterFollowChanged(queryClient),
+		onSettled: () => afterUsersChanged(queryClient),
 	});
 };
