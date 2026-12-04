@@ -1,11 +1,12 @@
-import { Button, Center, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+import { FullScreenCenter } from "./FullScreenCenter";
 
 export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
 	const router = useRouter();
 
 	return (
-		<Center style={{ height: "100vh" }}>
+		<FullScreenCenter>
 			<Stack align="center">
 				<Text>エラーが発生しました。</Text>
 				<Text size="sm" c="dimmed">
@@ -21,6 +22,6 @@ export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
 					再読み込み
 				</Button>
 			</Stack>
-		</Center>
+		</FullScreenCenter>
 	);
 };

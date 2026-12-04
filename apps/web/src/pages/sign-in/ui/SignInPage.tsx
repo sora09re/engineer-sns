@@ -1,6 +1,7 @@
 import { Box, Button, Paper, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { errorNotification } from "@/shared/lib";
+import { FullScreenCenter } from "@/shared/ui";
 
 import { signInWithGitHub } from "../api/signInWithGitHub";
 
@@ -17,14 +18,7 @@ export const SignInPage = () => {
 	};
 
 	return (
-		<Box
-			style={{
-				alignItems: "center",
-				display: "flex",
-				height: "100vh",
-				justifyContent: "center",
-			}}
-		>
+		<FullScreenCenter>
 			<Paper p="xl" style={{ maxWidth: 600 }}>
 				<Title order={2} ta="center" style={{ marginBottom: 40 }}>
 					ログインページ
@@ -45,6 +39,6 @@ export const SignInPage = () => {
 					Githubでログイン
 				</Button>
 			</Paper>
-		</Box>
+		</FullScreenCenter>
 	);
 };

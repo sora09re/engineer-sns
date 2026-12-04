@@ -45,7 +45,9 @@ export const theme = createTheme({
 });
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
-	variables: {},
+	variables: {
+		"--app-border": "1px solid var(--app-color-border)",
+	},
 	light: {
 		"--mantine-color-gray-light-color": "var(--mantine-color-gray-6)",
 		"--mantine-color-gray-light": "var(--mantine-color-gray-0)",

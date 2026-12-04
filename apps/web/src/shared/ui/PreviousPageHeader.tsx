@@ -11,7 +11,7 @@ export const PreviousPageHeader = () => {
 			display="block"
 			w="100%"
 			p="md"
-			style={{ borderBottom: "1px solid var(--app-color-border)" }}
+			style={{ borderBottom: "var(--app-border)" }}
 			onClick={goBack}
 		>
 			<Group gap="sm">

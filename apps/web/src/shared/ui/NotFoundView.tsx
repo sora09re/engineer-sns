@@ -1,15 +1,16 @@
-import { Button, Center, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
+import { FullScreenCenter } from "./FullScreenCenter";
 
 export const NotFoundView = () => {
 	return (
-		<Center style={{ height: "100vh" }}>
+		<FullScreenCenter>
 			<Stack align="center">
 				<Text>ページが見つかりません。</Text>
 				<Button component={Link} to="/" variant="outline">
 					ホームへ戻る
 				</Button>
 			</Stack>
-		</Center>
+		</FullScreenCenter>
 	);
 };

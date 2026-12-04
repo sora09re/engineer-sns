@@ -1,5 +1,6 @@
-import { Button, Center, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
+import { FullScreenCenter } from "@/shared/ui";
 
 interface CallbackErrorPageProps {
 	errorDescription?: string;
@@ -7,7 +8,7 @@ interface CallbackErrorPageProps {
 
 export const CallbackErrorPage = ({ errorDescription }: CallbackErrorPageProps) => {
 	return (
-		<Center style={{ height: "100vh" }}>
+		<FullScreenCenter>
 			<Stack align="center">
 				<Text>ログインに失敗しました。</Text>
 				{errorDescription && (
@@ -19,6 +20,6 @@ export const CallbackErrorPage = ({ errorDescription }: CallbackErrorPageProps) 
 					ログインページへ戻る
 				</Button>
 			</Stack>
-		</Center>
+		</FullScreenCenter>
 	);
 };

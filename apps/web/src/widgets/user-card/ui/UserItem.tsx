@@ -16,7 +16,7 @@ export const UserItem = ({ user }: UserItemProps) => {
 		<Box
 			p="md"
 			w="100%"
-			style={{ borderBottom: "1px solid var(--app-color-border)", cursor: "pointer" }}
+			style={{ borderBottom: "var(--app-border)", cursor: "pointer" }}
 			onClick={(event) => {
 				if (isCardClick(event)) {
 					void navigate({ to: "/profile/$userId", params: { userId: user.id } });

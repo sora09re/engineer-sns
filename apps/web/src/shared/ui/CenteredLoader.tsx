@@ -1,9 +1,10 @@
-import { Center, Loader } from "@mantine/core";
+import { Loader } from "@mantine/core";
+import { FullScreenCenter } from "./FullScreenCenter";
 
 export const CenteredLoader = () => {
 	return (
-		<Center style={{ height: "100vh" }}>
+		<FullScreenCenter>
 			<Loader />
-		</Center>
+		</FullScreenCenter>
 	);
 };
