@@ -86,6 +86,7 @@ cmd_up() {
 		workdir="$ROOT"
 		started_supabase=1
 	else
+		[[ -d "$workdir" ]] || workdir="$ROOT"
 		log "動いている Supabase を共有する (workdir: $workdir)"
 	fi
 

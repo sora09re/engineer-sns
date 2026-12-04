@@ -1,4 +1,6 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+
+import type { PostView } from "./http";
 
 const posts = ["posts"] as const;
 const users = ["users"] as const;
@@ -32,6 +34,27 @@ const sameKey = (a: readonly unknown[], b: readonly unknown[]) => {
 
 export const afterPostsChanged = (queryClient: QueryClient) => {
 	return queryClient.invalidateQueries({ queryKey: queryKeys.posts.all });
+};
+
+export const afterPostCreated = (queryClient: QueryClient, created: PostView) => {
+	if (created.parentPostId !== null) {
+		return afterPostsChanged(queryClient);
+	}
+	const timeline = queryKeys.posts.timeline();
+	queryClient.setQueryData<InfiniteData<{ items: PostView[]; nextCursor: string | null }>>(
+		timeline,
+		(old) => {
+			const [first, ...rest] = old?.pages ?? [];
+			if (!old || !first) {
+				return old;
+			}
+			return { ...old, pages: [{ ...first, items: [created, ...first.items] }, ...rest] };
+		},
+	);
+	void queryClient.invalidateQueries({
+		queryKey: queryKeys.posts.all,
+		predicate: (query) => !sameKey(query.queryKey, timeline),
+	});
 };
 
 export const afterPostDeleted = async (queryClient: QueryClient, postId: string) => {
