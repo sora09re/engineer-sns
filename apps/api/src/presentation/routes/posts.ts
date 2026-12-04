@@ -61,7 +61,7 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.body(null, 204);
 		})
-		.put("/:postId/like", postIdParam, loginUser, async (c) => {
+		.put("/:postId/like", postIdParam, async (c) => {
 			await useCases.likePost({ accountId: c.var.accountId, postId: c.req.valid("param").postId });
 			return c.body(null, 204);
 		})
