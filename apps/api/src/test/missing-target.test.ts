@@ -7,17 +7,18 @@ import { createUser } from "./fixtures";
 const postNotFound = { status: 404, body: { message: "投稿が見つかりません。" } };
 const userNotFound = { status: 404, body: { message: "ユーザーが見つかりません。" } };
 const empty = { status: 200, body: [] };
+const emptyPage = { status: 200, body: { items: [], nextCursor: null } };
 const noContent = { status: 204, body: "" };
 
 const expected: Record<string, { status: number; body: unknown }> = {
 	"GET /api/posts/:postId": postNotFound,
-	"GET /api/posts/:postId/comments": empty,
+	"GET /api/posts/:postId/comments": emptyPage,
 	"POST /api/posts/:postId/comments": postNotFound,
 	"DELETE /api/posts/:postId": postNotFound,
 	"PUT /api/posts/:postId/like": postNotFound,
 	"DELETE /api/posts/:postId/like": noContent,
 	"GET /api/users/:userId": userNotFound,
-	"GET /api/users/:userId/posts": empty,
+	"GET /api/users/:userId/posts": emptyPage,
 	"PUT /api/users/:userId/follow": userNotFound,
 	"DELETE /api/users/:userId/follow": noContent,
 	"GET /api/users/:userId/followers": empty,

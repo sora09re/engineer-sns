@@ -11,11 +11,13 @@ import { issueProfileImageUpload } from "./issue-profile-image-upload";
 import type {
 	FollowRepository,
 	LikeRepository,
+	Page,
+	PostCursor,
 	PostRepository,
 	ProfileImageStorage,
 	UserRepository,
 } from "./ports";
-import { type PostView, viewPost } from "./post-view";
+import { pagingAfter, type PostView, viewPostPage } from "./post-view";
 import { registerUser } from "./register-user";
 import { searchPosts } from "./search-posts";
 import { searchUsers } from "./search-users";
@@ -32,17 +34,27 @@ export type Ports = {
 
 type Viewing<T> = T & { viewerId: UserId | null };
 
+type Paged<T> = Viewing<T> & { cursor: PostCursor | null };
+
 export const createUseCases = (ports: Ports) => {
 	return {
 		getTimeline: getTimeline(ports),
 		getPost: getPost(ports),
-		getComments: async (input: Viewing<{ postId: PostId }>): Promise<PostView[]> => {
-			const posts = await ports.posts.findCommentsOf(input.postId, input.viewerId);
-			return posts.map(viewPost(input.viewerId));
+		getComments: async (input: Paged<{ postId: PostId }>): Promise<Page<PostView>> => {
+			const page = await ports.posts.findCommentsOf(
+				input.postId,
+				input.viewerId,
+				pagingAfter(input.cursor),
+			);
+			return viewPostPage(input.viewerId)(page);
 		},
-		getUserPosts: async (input: Viewing<{ userId: UserId }>): Promise<PostView[]> => {
-			const posts = await ports.posts.findByAuthor(input.userId, input.viewerId);
-			return posts.map(viewPost(input.viewerId));
+		getUserPosts: async (input: Paged<{ userId: UserId }>): Promise<Page<PostView>> => {
+			const page = await ports.posts.findByAuthor(
+				input.userId,
+				input.viewerId,
+				pagingAfter(input.cursor),
+			);
+			return viewPostPage(input.viewerId)(page);
 		},
 		searchPosts: searchPosts(ports),
 		createPost: createPost(ports),

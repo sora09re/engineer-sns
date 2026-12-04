@@ -5,24 +5,30 @@ import { emptyPostContentMessage } from "../../application/errors";
 import type { UseCases } from "../../application/use-cases";
 import { postIdParam } from "../middleware/id-param";
 import { jsonBody } from "../middleware/json-body";
+import { pageQuery, searchPageQuery } from "../middleware/page-query";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
-import { toPostResponse } from "../responses";
+import { toPostPageResponse, toPostResponse } from "../responses";
 
 const postBody = jsonBody(z.object({ content: z.string() }), emptyPostContentMessage);
 
 export const postsRoutes = (useCases: UseCases) => {
 	return new Hono<AccountEnv>()
-		.get("/timeline", async (c) => {
-			const timeline = await useCases.getTimeline(c.var.viewerId);
-			return c.json(timeline.map(toPostResponse));
+		.get("/timeline", pageQuery, async (c) => {
+			const timeline = await useCases.getTimeline({
+				viewerId: c.var.viewerId,
+				cursor: c.req.valid("query").cursor ?? null,
+			});
+			return c.json(toPostPageResponse(timeline));
 		})
-		.get("/search", async (c) => {
+		.get("/search", searchPageQuery, async (c) => {
+			const { q, cursor } = c.req.valid("query");
 			const results = await useCases.searchPosts({
 				viewerId: c.var.viewerId,
-				keyword: c.req.query("q") ?? "",
+				keyword: q ?? "",
+				cursor: cursor ?? null,
 			});
-			return c.json(results.map(toPostResponse));
+			return c.json(toPostPageResponse(results));
 		})
 		.get("/:postId", postIdParam, async (c) => {
 			const post = await useCases.getPost({
@@ -31,12 +37,13 @@ export const postsRoutes = (useCases: UseCases) => {
 			});
 			return c.json(toPostResponse(post));
 		})
-		.get("/:postId/comments", postIdParam, async (c) => {
+		.get("/:postId/comments", postIdParam, pageQuery, async (c) => {
 			const comments = await useCases.getComments({
 				viewerId: c.var.viewerId,
 				postId: c.req.valid("param").postId,
+				cursor: c.req.valid("query").cursor ?? null,
 			});
-			return c.json(comments.map(toPostResponse));
+			return c.json(toPostPageResponse(comments));
 		})
 		.post("/", requireLoginUser, postBody, async (c) => {
 			const { content } = c.req.valid("json");

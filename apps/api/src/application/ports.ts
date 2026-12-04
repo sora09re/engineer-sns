@@ -10,6 +10,12 @@ export type PostSummary = {
 	commentCount: number;
 };
 
+export type PostCursor = { createdAt: string; id: PostId };
+
+export type Paging = { cursor: PostCursor | null; limit: number };
+
+export type Page<T> = { items: T[]; nextCursor: PostCursor | null };
+
 export type UserProfileRecord = {
 	user: User;
 	followerCount: number;
@@ -35,10 +41,26 @@ export type UserRepository = {
 export type PostRepository = {
 	findById: (postId: PostId) => Promise<Post | null>;
 	findSummaryById: (postId: PostId, viewerId: UserId | null) => Promise<PostSummary | null>;
-	findTopLevelByAuthors: (authorIds: UserId[], viewerId: UserId) => Promise<PostSummary[]>;
-	findCommentsOf: (postId: PostId, viewerId: UserId | null) => Promise<PostSummary[]>;
-	findByAuthor: (authorId: UserId, viewerId: UserId | null) => Promise<PostSummary[]>;
-	searchTopLevel: (keyword: string, viewerId: UserId | null) => Promise<PostSummary[]>;
+	findTopLevelByAuthors: (
+		authorIds: UserId[],
+		viewerId: UserId,
+		paging: Paging,
+	) => Promise<Page<PostSummary>>;
+	findCommentsOf: (
+		postId: PostId,
+		viewerId: UserId | null,
+		paging: Paging,
+	) => Promise<Page<PostSummary>>;
+	findByAuthor: (
+		authorId: UserId,
+		viewerId: UserId | null,
+		paging: Paging,
+	) => Promise<Page<PostSummary>>;
+	searchTopLevel: (
+		keyword: string,
+		viewerId: UserId | null,
+		paging: Paging,
+	) => Promise<Page<PostSummary>>;
 	create: (values: {
 		authorId: UserId;
 		content: string;

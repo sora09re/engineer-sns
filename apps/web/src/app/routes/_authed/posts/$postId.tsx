@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authed/posts/$postId")({
 	loader: async ({ context, params }) => {
 		await Promise.all([
 			postDetail.load(context.queryClient, params.postId),
-			context.queryClient.ensureQueryData(commentsQuery(params.postId)),
+			context.queryClient.ensureInfiniteQueryData(commentsQuery(params.postId)),
 		]);
 	},
 	component: RouteComponent,

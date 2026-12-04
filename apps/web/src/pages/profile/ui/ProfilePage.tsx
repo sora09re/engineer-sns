@@ -1,9 +1,10 @@
 import { Box, Center } from "@mantine/core";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { FollowButton } from "@/features/toggle-follow";
 import { userPostsQuery } from "@/entities/post";
 import { ProfileHeader, ProfileStats, userProfileDetail, useCurrentUser } from "@/entities/user";
+import { NextPageSentinel } from "@/shared/ui";
 import { Post } from "@/widgets/post-card";
 
 import { EditProfileButton } from "./EditProfileButton";
@@ -15,7 +16,7 @@ interface ProfilePageProps {
 export const ProfilePage = ({ userId }: ProfilePageProps) => {
 	const currentUser = useCurrentUser();
 	const profile = userProfileDetail.useData(userId);
-	const { data: posts } = useSuspenseQuery(userPostsQuery(userId));
+	const posts = useSuspenseInfiniteQuery(userPostsQuery(userId));
 	const isCurrentUser = currentUser.id === userId;
 
 	return (
@@ -37,9 +38,10 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 					)}
 				</Center>
 			</Box>
-			{posts.map((post) => {
+			{posts.data.map((post) => {
 				return <Post key={post.id} post={post} />;
 			})}
+			<NextPageSentinel query={posts} />
 		</>
 	);
 };

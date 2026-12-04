@@ -1,6 +1,8 @@
+import type { Page } from "../application/ports";
 import type { PostView } from "../application/post-view";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
+import { encodeCursor } from "./middleware/page-query";
 
 const toUserResponse = (user: User) => {
 	return {
@@ -26,6 +28,13 @@ export const toPostResponse = ({ post, author, ...view }: PostView) => {
 		parentPostId: post.parentPostId,
 		author: toUserResponse(author),
 		...view,
+	};
+};
+
+export const toPostPageResponse = (page: Page<PostView>) => {
+	return {
+		items: page.items.map(toPostResponse),
+		nextCursor: page.nextCursor && encodeCursor(page.nextCursor),
 	};
 };
 

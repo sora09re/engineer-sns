@@ -2,9 +2,10 @@ import { Hono } from "hono";
 
 import type { UseCases } from "../../application/use-cases";
 import { userIdParam } from "../middleware/id-param";
+import { pageQuery } from "../middleware/page-query";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
-import { toPostResponse, toUserViewResponse } from "../responses";
+import { toPostPageResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = (useCases: UseCases) => {
 	return new Hono<AccountEnv>()
@@ -22,12 +23,13 @@ export const usersRoutes = (useCases: UseCases) => {
 			});
 			return c.json(toUserViewResponse(profile));
 		})
-		.get("/:userId/posts", userIdParam, async (c) => {
+		.get("/:userId/posts", userIdParam, pageQuery, async (c) => {
 			const posts = await useCases.getUserPosts({
 				viewerId: c.var.viewerId,
 				userId: c.req.valid("param").userId,
+				cursor: c.req.valid("query").cursor ?? null,
 			});
-			return c.json(posts.map(toPostResponse));
+			return c.json(toPostPageResponse(posts));
 		})
 		.put("/:userId/follow", requireLoginUser, userIdParam, async (c) => {
 			await useCases.followUser({

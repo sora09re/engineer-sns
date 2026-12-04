@@ -1,11 +1,12 @@
 import { Box, Center, Loader, Tabs, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
 import { searchPostsQuery } from "@/entities/post";
 import { searchUsersQuery } from "@/entities/user";
+import { NextPageSentinel } from "@/shared/ui";
 import { Post } from "@/widgets/post-card";
 import { UserItem } from "@/widgets/user-card";
 
@@ -27,7 +28,7 @@ export const SearchPage = () => {
 	const searching = debouncedKeyword !== "";
 	const options = { enabled: searching, placeholderData: keepPreviousData };
 	const users = useQuery({ ...searchUsersQuery(debouncedKeyword), ...options });
-	const posts = useQuery({ ...searchPostsQuery(debouncedKeyword), ...options });
+	const posts = useInfiniteQuery({ ...searchPostsQuery(debouncedKeyword), ...options });
 
 	return (
 		<Box p="md">
@@ -50,6 +51,7 @@ export const SearchPage = () => {
 							{posts.data?.map((post) => {
 								return <Post key={post.id} post={post} />;
 							})}
+							<NextPageSentinel query={posts} />
 						</Results>
 					)}
 				</Tabs.Panel>

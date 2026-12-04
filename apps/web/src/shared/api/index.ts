@@ -1,4 +1,5 @@
 export { defineDetailQuery } from "./detail-query";
+export { infiniteJsonQuery } from "./infinite-json-query";
 export { jsonQuery } from "./json-query";
 export {
 	api,
