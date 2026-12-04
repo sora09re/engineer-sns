@@ -1,16 +1,14 @@
-import type { PostResponse } from "../presentation/responses";
 import { describe, expect, test } from "vite-plus/test";
 
 import { contentsOf, setupApp } from "./app";
 import { withRollback } from "./db";
-import { createUser } from "./fixtures";
+import { createPost, createUser } from "./fixtures";
 
 const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const app = await setupApp(db);
 	const author = await createUser(db, "author");
 	const me = await createUser(db, "me");
-	const res = await app.send("POST", "/api/posts", author.id, { content: "親の投稿" });
-	const parent = (await res.json()) as PostResponse;
+	const parent = await createPost(db, { userId: author.id, content: "親の投稿" });
 	return { ...app, author, me, parent };
 };
 

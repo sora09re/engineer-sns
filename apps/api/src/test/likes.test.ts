@@ -3,14 +3,13 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
 import { withRollback } from "./db";
-import { createUser } from "./fixtures";
+import { createPost, createUser } from "./fixtures";
 
 const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const app = await setupApp(db);
 	const me = await createUser(db, "me");
 	const other = await createUser(db, "other");
-	const res = await app.send("POST", "/api/posts", other.id, { content: "いいねされる投稿" });
-	const post = (await res.json()) as PostResponse;
+	const post = await createPost(db, { userId: other.id, content: "いいねされる投稿" });
 	const likeOf = async (accountId: string) => {
 		const detail = await app.get(`/api/posts/${post.id}`, accountId);
 		const { is_liked, like_count } = (await detail.json()) as PostResponse;
