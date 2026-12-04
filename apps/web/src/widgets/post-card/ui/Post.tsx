@@ -2,6 +2,7 @@ import { Avatar, Box, Group, Space, Text } from "@mantine/core";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { ContentPart, parseContent } from "@/entities/post";
+import { isCardClick } from "@/shared/lib";
 import { DateFormat } from "@/shared/ui";
 import { PostActionMenu } from "./PostActionMenu";
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
@@ -27,20 +28,16 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 				cursor: "pointer",
 				position: "relative",
 			}}
-			onClick={() => {
-				return navigate({ to: "/posts/$postId", params: { postId: post.id } });
+			onClick={(event) => {
+				if (isCardClick(event)) {
+					void navigate({ to: "/posts/$postId", params: { postId: post.id } });
+				}
 			}}
 		>
 			{post.canDelete ? <PostActionMenu postId={post.id} onDeleted={onDeleted} /> : <></>}
 			<Group align="start">
 				<Box>
-					<Link
-						to="/profile/$userId"
-						params={{ userId: post.author.id }}
-						onClick={(event) => {
-							event.stopPropagation();
-						}}
-					>
+					<Link to="/profile/$userId" params={{ userId: post.author.id }}>
 						<Avatar src={post.author.profileImageUrl} alt="投稿したユーザーのプロフィール画像" />
 					</Link>
 				</Box>
@@ -50,9 +47,6 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 							to="/profile/$userId"
 							params={{ userId: post.author.id }}
 							style={{ textDecoration: "none" }}
-							onClick={(event) => {
-								event.stopPropagation();
-							}}
 						>
 							<Text fw={700} c="bright">
 								{post.author.name}

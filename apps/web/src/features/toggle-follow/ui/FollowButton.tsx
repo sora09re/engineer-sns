@@ -39,8 +39,7 @@ export const FollowButton = ({ user }: FollowButtonProps) => {
 				color="dark"
 				loading={toggleFollow.isPending}
 				className={classes.unfollow}
-				onClick={(event) => {
-					event.stopPropagation();
+				onClick={() => {
 					handleToggle(false);
 				}}
 			>
@@ -52,8 +51,7 @@ export const FollowButton = ({ user }: FollowButtonProps) => {
 	return (
 		<Button
 			loading={toggleFollow.isPending}
-			onClick={(event) => {
-				event.stopPropagation();
+			onClick={() => {
 				handleToggle(true);
 			}}
 		>
