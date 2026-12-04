@@ -41,6 +41,9 @@ export const afterPostCreated = (queryClient: QueryClient, created: PostView) =>
 		return afterPostsChanged(queryClient);
 	}
 	const timeline = queryKeys.posts.timeline();
+	if (queryClient.isFetching({ queryKey: timeline }) > 0) {
+		void queryClient.refetchQueries({ queryKey: timeline });
+	}
 	queryClient.setQueryData<InfiniteData<{ items: PostView[]; nextCursor: string | null }>>(
 		timeline,
 		(old) => {
