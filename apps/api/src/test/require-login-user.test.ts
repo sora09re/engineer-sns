@@ -6,58 +6,93 @@ import { createUser } from "./fixtures";
 
 describe("ログイン中のユーザーとして行う操作", () => {
 	const missingId = crypto.randomUUID();
+	const notRegistered = { status: 403, body: { message: "新規ユーザー登録が済んでいません。" } };
+	const postNotFound = { status: 404, body: { message: "投稿が見つかりません。" } };
+	const emptyContent = { status: 422, body: { message: "本文を入力してください。" } };
 
 	const operations = (accountId: string) => {
 		return [
-			{ name: "投稿", method: "POST", path: "/api/posts", body: { content: " " } },
+			{
+				name: "投稿",
+				method: "POST",
+				path: "/api/posts",
+				body: { content: " " },
+				expected: emptyContent,
+			},
 			{
 				name: "コメント",
 				method: "POST",
 				path: `/api/posts/${missingId}/comments`,
 				body: { content: " " },
+				expected: emptyContent,
 			},
-			{ name: "投稿の削除", method: "DELETE", path: `/api/posts/${missingId}` },
-			{ name: "いいね", method: "PUT", path: `/api/posts/${missingId}/like` },
-			{ name: "フォロー", method: "PUT", path: `/api/users/${accountId}/follow` },
-			{ name: "ユーザーの編集", method: "PATCH", path: "/api/me", body: { name: " " } },
+			{
+				name: "投稿の削除",
+				method: "DELETE",
+				path: `/api/posts/${missingId}`,
+				expected: notRegistered,
+			},
+			{
+				name: "いいね",
+				method: "PUT",
+				path: `/api/posts/${missingId}/like`,
+				expected: postNotFound,
+			},
+			{
+				name: "フォロー",
+				method: "PUT",
+				path: `/api/users/${accountId}/follow`,
+				expected: { status: 422, body: { message: "自分はフォローできません。" } },
+			},
+			{
+				name: "ユーザーの編集",
+				method: "PATCH",
+				path: "/api/me",
+				body: { name: " " },
+				expected: notRegistered,
+			},
 		];
 	};
 
-	test("ユーザーのないアカウントなら、対象がなく入力が不正でも 403", async () => {
+	test("ユーザーのないアカウントで、対象がなく入力が不正なときのエラー", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const accountWithoutUser = crypto.randomUUID();
 
-			for (const { name, method, path, body } of operations(accountWithoutUser)) {
+			for (const { name, method, path, body, expected } of operations(accountWithoutUser)) {
 				const res = await send(method, path, accountWithoutUser, body);
 				expect({ name, status: res.status, body: await res.json() }).toEqual({
 					name,
-					status: 403,
-					body: { message: "新規ユーザー登録が済んでいません。" },
+					...expected,
 				});
 			}
 		});
 	});
 
-	test("ユーザーのないアカウントなら、対象の ID が UUID の形をしていなくても 403", async () => {
+	test("ユーザーのないアカウントで、対象の ID が UUID の形をしていないときのステータス", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const accountWithoutUser = crypto.randomUUID();
 			const requests = [
-				{ method: "POST", path: "/api/posts/not-a-uuid/comments", body: { content: "こんにちは" } },
-				{ method: "DELETE", path: "/api/posts/not-a-uuid" },
-				{ method: "PUT", path: "/api/posts/not-a-uuid/like" },
-				{ method: "PUT", path: "/api/users/not-a-uuid/follow" },
+				{
+					method: "POST",
+					path: "/api/posts/not-a-uuid/comments",
+					body: { content: "こんにちは" },
+					status: 403,
+				},
+				{ method: "DELETE", path: "/api/posts/not-a-uuid", status: 403 },
+				{ method: "PUT", path: "/api/posts/not-a-uuid/like", status: 404 },
+				{ method: "PUT", path: "/api/users/not-a-uuid/follow", status: 403 },
 			];
 
-			for (const { method, path, body } of requests) {
+			for (const { method, path, body, status } of requests) {
 				const res = await send(method, path, accountWithoutUser, body);
-				expect({ path, method, status: res.status }).toEqual({ path, method, status: 403 });
+				expect({ path, method, status: res.status }).toEqual({ path, method, status });
 			}
 		});
 	});
 
-	test("ユーザーがあれば、本文が不正でも対象の投稿がないことを先に 404 で返す", async () => {
+	test("ユーザーがあれば、対象の投稿がなくても本文が不正なことを先に 422 で返す", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const me = await createUser(db, "me");
@@ -66,8 +101,8 @@ describe("ログイン中のユーザーとして行う操作", () => {
 				content: " ",
 			});
 
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "本文を入力してください。" });
 		});
 	});
 });

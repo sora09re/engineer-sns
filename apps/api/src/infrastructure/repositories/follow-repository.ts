@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { FollowRepository } from "../../application/ports";
 import type { Db } from "../db/client";
 import { follows } from "../db/schema";
+import { write } from "./write";
 
 export const createFollowRepository = (db: Db): FollowRepository => {
 	return {
@@ -14,7 +15,9 @@ export const createFollowRepository = (db: Db): FollowRepository => {
 			return rows.map((row) => row.followeeId);
 		},
 		add: async ({ followerId, followeeId }) => {
-			await db.insert(follows).values({ followerId, followeeId }).onConflictDoNothing();
+			await write(db, (tx) => {
+				return tx.insert(follows).values({ followerId, followeeId }).onConflictDoNothing();
+			});
 		},
 		remove: async ({ followerId, followeeId }) => {
 			await db
