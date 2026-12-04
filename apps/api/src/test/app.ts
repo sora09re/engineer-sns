@@ -1,6 +1,6 @@
 import type { JSONParsed } from "hono/utils/types";
 
-import type { UserProfile } from "../application/user-profile";
+import type { UserProfile } from "../application/get-user-profile";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
 import type { toPostResponse, toUserViewResponse } from "../presentation/responses";

@@ -1,19 +1,17 @@
 import { createPost } from "./create-post";
 import { deletePost } from "./delete-post";
 import { followUser } from "./follow-user";
-import { getComments } from "./get-comments";
-import { getCurrentUser } from "./get-current-user";
 import { getFollowees, getFollowers } from "./get-follows";
 import { getPost } from "./get-post";
 import { getTimeline } from "./get-timeline";
-import { getUserPosts } from "./get-user-posts";
 import { getUserProfile } from "./get-user-profile";
 import { issueProfileImageUpload } from "./issue-profile-image-upload";
-import { likePost } from "./like-post";
+import type { User } from "../domain/user";
 import type {
 	FollowRepository,
 	LikeRepository,
 	PostRepository,
+	PostSummary,
 	ProfileImageStorage,
 	UserRepository,
 } from "./ports";
@@ -36,18 +34,26 @@ export const createUseCases = (ports: Ports) => {
 	return {
 		getTimeline: getTimeline(ports),
 		getPost: getPost(ports),
-		getComments: getComments(ports),
-		getUserPosts: getUserPosts(ports),
+		getComments: (input: { accountId: string; postId: string }): Promise<PostSummary[]> => {
+			return ports.posts.findCommentsOf(input.postId, input.accountId);
+		},
+		getUserPosts: (input: { accountId: string; userId: string }): Promise<PostSummary[]> => {
+			return ports.posts.findByAuthor(input.userId, input.accountId);
+		},
 		searchPosts: searchPosts(ports),
 		createPost: createPost(ports),
 		deletePost: deletePost(ports),
-		likePost: likePost(ports),
+		likePost: (input: { accountId: string; postId: string }): Promise<void> => {
+			return ports.likes.add({ postId: input.postId, userId: input.accountId });
+		},
 		unlikePost: unlikePost(ports),
 		followUser: followUser(ports),
 		unfollowUser: unfollowUser(ports),
 		getFollowers: getFollowers(ports),
 		getFollowees: getFollowees(ports),
-		getCurrentUser: getCurrentUser(ports),
+		getCurrentUser: (accountId: string): Promise<User | null> => {
+			return ports.users.findById(accountId);
+		},
 		getUserProfile: getUserProfile(ports),
 		searchUsers: searchUsers(ports),
 		registerUser: registerUser(ports),

@@ -1,7 +1,20 @@
 import type { Post } from "../domain/post";
 import type { User, UserValues } from "../domain/user";
-import type { PostSummary } from "./post-summary";
-import type { UserProfileRecord } from "./user-profile";
+
+export type PostSummary = {
+	post: Post;
+	author: User;
+	likeCount: number;
+	isLiked: boolean;
+	commentCount: number;
+	canDelete: boolean;
+};
+
+export type UserProfileRecord = {
+	user: User;
+	followerCount: number;
+	followeeCount: number;
+};
 
 export type FollowRepository = {
 	findFolloweeIds: (followerId: string) => Promise<string[]>;

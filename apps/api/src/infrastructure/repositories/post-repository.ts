@@ -1,7 +1,6 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
-import type { PostRepository } from "../../application/ports";
-import type { PostSummary } from "../../application/post-summary";
+import type { PostRepository, PostSummary } from "../../application/ports";
 import { type Post, canDeletePost } from "../../domain/post";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";

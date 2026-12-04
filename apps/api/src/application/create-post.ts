@@ -1,7 +1,6 @@
 import { isValidPostContent } from "../domain/post";
 import { emptyPostContentMessage, ValidationError } from "./errors";
-import type { PostRepository } from "./ports";
-import type { PostSummary } from "./post-summary";
+import type { PostRepository, PostSummary } from "./ports";
 
 export const createPost = (deps: { posts: PostRepository }) => {
 	return async (input: {

@@ -1,5 +1,4 @@
-import type { FollowRepository, PostRepository } from "./ports";
-import type { PostSummary } from "./post-summary";
+import type { FollowRepository, PostRepository, PostSummary } from "./ports";
 
 export const getTimeline = (deps: { follows: FollowRepository; posts: PostRepository }) => {
 	return async (accountId: string): Promise<PostSummary[]> => {
