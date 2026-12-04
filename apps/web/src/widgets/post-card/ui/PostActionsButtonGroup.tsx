@@ -39,9 +39,6 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 					return <Link {...props} to="/posts/$postId" params={{ postId: post.id }} />;
 				}}
 				aria-label="コメント"
-				onClick={(event) => {
-					event.stopPropagation();
-				}}
 			>
 				<Tooltip label="コメント" position="bottom" withArrow>
 					<Group ref={refComments} align="center" gap="sm" c={commentsColor}>
@@ -53,8 +50,7 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 			<UnstyledButton
 				aria-label={!isLikedByCurrentUser ? "いいね" : "いいねを取り消す"}
 				aria-pressed={isLikedByCurrentUser}
-				onClick={(event) => {
-					event.stopPropagation();
+				onClick={() => {
 					handleLikeClick();
 				}}
 			>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import { FollowButton } from "@/features/toggle-follow";
 import type { UserView } from "@/shared/api";
+import { isCardClick } from "@/shared/lib";
 
 type UserItemProps = {
 	propsUser: UserView;
@@ -16,8 +17,10 @@ export const UserItem = ({ propsUser }: UserItemProps) => {
 			p="md"
 			w="100%"
 			style={{ borderBottom: "1px solid var(--app-color-border)", cursor: "pointer" }}
-			onClick={() => {
-				return navigate({ to: "/profile/$userId", params: { userId: propsUser.id } });
+			onClick={(event) => {
+				if (isCardClick(event)) {
+					void navigate({ to: "/profile/$userId", params: { userId: propsUser.id } });
+				}
 			}}
 		>
 			<Flex>

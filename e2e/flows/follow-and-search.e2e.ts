@@ -76,6 +76,31 @@ test("キーワードで投稿とアカウントを検索できる", async ({
 	await expect(screen.getByRole("tabpanel").getByText(`@${me.username}`)).toHaveCount(0);
 });
 
+test("アカウントのカードでフォローを押してもプロフィールには行かず、カードを押すと行く", async ({
+	app,
+	screen,
+	browser,
+	createUser,
+	signIn,
+}) => {
+	const keyword = `kw${crypto.randomUUID().slice(0, 8)}`;
+	const me = await createUser();
+	const other = await createUser({ name: `フォローされる人 ${keyword}` });
+	await signIn(me);
+	await app.open("/search");
+	await screen.getByPlaceholder("キーワード検索").fill(keyword);
+	await screen.getByRole("tab", "アカウント").click();
+	const panel = screen.getByRole("tabpanel");
+
+	await panel.getByRole("button", "フォロー").click();
+	await expect(panel.getByRole("button", /フォロー中|フォロー解除/)).toBeVisible();
+	await expect(browser).toHaveTitle("検索 | Engineer-SNS");
+
+	await panel.getByText(`@${other.username}`).click();
+	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
+	await expect(browser).toHaveURL(new RegExp(`/profile/${other.id}$`));
+});
+
 test("存在しないユーザーのフォロー一覧は、空のタブではなく見つからないと表示する", async ({
 	app,
 	screen,

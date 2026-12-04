@@ -32,9 +32,6 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 						role="button"
 						aria-label="投稿メニュー"
 						style={{ position: "absolute", right: 20, top: 10 }}
-						onClick={(event) => {
-							event.stopPropagation();
-						}}
 					>
 						<IconDots />
 					</Box>
@@ -45,8 +42,7 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 						color="red"
 						leftSection={<IconTrash size={14} />}
 						fw="bold"
-						onClick={(event) => {
-							event.stopPropagation();
+						onClick={() => {
 							confirm.open();
 						}}
 					>
@@ -55,15 +51,7 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 				</Menu.Dropdown>
 			</Menu>
 
-			<Modal
-				opened={confirming}
-				onClose={confirm.close}
-				title="投稿を削除しますか？"
-				centered
-				onClick={(event) => {
-					event.stopPropagation();
-				}}
-			>
+			<Modal opened={confirming} onClose={confirm.close} title="投稿を削除しますか？" centered>
 				<Text size="sm">削除した投稿は元に戻せません。</Text>
 				<Group justify="flex-end" mt="md">
 					<Button variant="default" onClick={confirm.close}>
