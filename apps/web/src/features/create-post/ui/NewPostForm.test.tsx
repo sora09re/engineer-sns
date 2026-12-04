@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { renderWithApp, server } from "@/shared/testing";
+import { findNotification, renderWithApp, server } from "@/shared/testing";
 
 import { NewPostForm } from "./NewPostForm";
 
@@ -98,5 +98,33 @@ describe("NewPostForm", () => {
 		await waitFor(() => expect(screen.getByRole("button", { name: "投稿する" })).toBeEnabled());
 		expect(onPosted).not.toHaveBeenCalled();
 		expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("残る本文");
+	});
+
+	it("送っているあいだに外れたら、送れても onPosted を呼ばず、開き直したフォームの本文も消さない", async () => {
+		let respond: (response: Response) => void = () => {};
+		server.respond = () => {
+			return new Promise((resolve) => {
+				respond = resolve;
+			});
+		};
+		const first = vi.fn();
+		const second = vi.fn();
+		const { user, rerender } = setup({ onPosted: first });
+		await user.type(screen.getByPlaceholderText("今どうしてる？"), "前の本文");
+		await user.click(screen.getByRole("button", { name: "投稿する" }));
+		await waitFor(() => expect(server.requests).toHaveLength(1));
+
+		await findNotification("投稿中...");
+		rerender(null);
+		rerender(<NewPostForm onPosted={second} />);
+		await user.type(screen.getByPlaceholderText("今どうしてる？"), "新しい本文");
+		respond(Response.json({}, { status: 201 }));
+
+		await waitFor(() => {
+			expect(screen.queryByText("投稿中...")).not.toBeInTheDocument();
+		});
+		expect(first).not.toHaveBeenCalled();
+		expect(second).not.toHaveBeenCalled();
+		expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("新しい本文");
 	});
 });

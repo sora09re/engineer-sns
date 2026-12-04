@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { Notifications, notifications } from "@mantine/notifications";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { findNotification } from "@/shared/testing";
 
@@ -38,12 +38,6 @@ const setup = () => {
 		</MantineProvider>,
 	);
 };
-
-afterEach(() => {
-	act(() => {
-		notifications.clean();
-	});
-});
 
 describe("notifyMutation", () => {
 	it("mutateAsync に値を渡し、送信中から成功に変えて true を返す", async () => {
