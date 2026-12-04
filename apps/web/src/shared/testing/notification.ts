@@ -1,4 +1,12 @@
-import { screen, waitFor } from "@testing-library/react";
+import { notifications as store } from "@mantine/notifications";
+import { act, screen, waitFor } from "@testing-library/react";
+import { afterEach } from "vite-plus/test";
+
+afterEach(() => {
+	act(() => {
+		store.clean();
+	});
+});
 
 const notifications = (text: string) => {
 	return screen.queryAllByRole("alert").filter((alert) => alert.textContent?.includes(text));
