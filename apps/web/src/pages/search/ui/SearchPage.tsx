@@ -57,7 +57,7 @@ export const SearchPage = () => {
 					{searching && (
 						<Results isLoading={users.isLoading}>
 							{users.data?.map((user) => {
-								return <UserItem key={user.id} propsUser={user} />;
+								return <UserItem key={user.id} user={user} />;
 							})}
 						</Results>
 					)}

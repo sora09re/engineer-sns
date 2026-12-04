@@ -2,11 +2,11 @@ import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 
 interface DateFormatProps {
-	props: Date | string;
+	date: Date | string;
 }
 
-export const DateFormat = ({ props }: DateFormatProps) => {
-	const date = new Date(props);
+export const DateFormat = ({ date: value }: DateFormatProps) => {
+	const date = new Date(value);
 
 	return (
 		<time dateTime={date.toISOString()}>

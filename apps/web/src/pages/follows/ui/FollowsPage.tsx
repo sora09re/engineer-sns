@@ -32,12 +32,12 @@ export const FollowsPage = ({ userId, tab, onTabChange }: FollowsPageProps) => {
 				</Tabs.List>
 				<Tabs.Panel value="followers">
 					{followers.map((user) => {
-						return <UserItem key={user.id} propsUser={user} />;
+						return <UserItem key={user.id} user={user} />;
 					})}
 				</Tabs.Panel>
 				<Tabs.Panel value="followees">
 					{followees.map((user) => {
-						return <UserItem key={user.id} propsUser={user} />;
+						return <UserItem key={user.id} user={user} />;
 					})}
 				</Tabs.Panel>
 			</Tabs>
