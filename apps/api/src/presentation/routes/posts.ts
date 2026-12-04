@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { emptyPostContentMessage } from "../../application/errors";
 import type { HttpAppDeps } from "../http-app";
 import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
@@ -8,7 +9,7 @@ import { postIdParam } from "../middleware/id-param";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse } from "../responses";
 
-const postBody = jsonBody(z.object({ content: z.string() }), "本文を入力してください。");
+const postBody = jsonBody(z.object({ content: z.string() }), emptyPostContentMessage);
 
 export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 	const loginUser = requireLoginUser(useCases.getCurrentUser);

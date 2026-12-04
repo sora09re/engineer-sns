@@ -1,5 +1,5 @@
 import { isValidPostContent } from "../domain/post";
-import { ValidationError } from "./errors";
+import { emptyPostContentMessage, ValidationError } from "./errors";
 import { requirePost } from "./guards";
 import type { PostRepository } from "./ports";
 import type { PostSummary } from "./post-summary";
@@ -14,7 +14,7 @@ export const createPost = (deps: { posts: PostRepository }) => {
 			await requirePost(deps.posts, input.parentPostId);
 		}
 		if (!isValidPostContent(input.content)) {
-			throw new ValidationError("本文を入力してください。");
+			throw new ValidationError(emptyPostContentMessage);
 		}
 		return deps.posts.create({
 			authorId: input.accountId,
