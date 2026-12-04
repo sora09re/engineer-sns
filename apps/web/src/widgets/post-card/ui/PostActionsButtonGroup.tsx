@@ -20,6 +20,8 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 	const likeCount =
 		post.likeCount + (isLikedByCurrentUser === post.isLiked ? 0 : isLikedByCurrentUser ? 1 : -1);
 
+	const likeLabel = isLikedByCurrentUser ? "いいねを取り消す" : "いいね";
+
 	const handleLikeClick = () => {
 		if (toggleLike.isPending) {
 			return;
@@ -44,17 +46,11 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 				</Tooltip>
 			</UnstyledButton>
 			<UnstyledButton
-				aria-label={!isLikedByCurrentUser ? "いいね" : "いいねを取り消す"}
+				aria-label={likeLabel}
 				aria-pressed={isLikedByCurrentUser}
-				onClick={() => {
-					handleLikeClick();
-				}}
+				onClick={handleLikeClick}
 			>
-				<Tooltip
-					label={!isLikedByCurrentUser ? "いいね" : "いいねを取り消す"}
-					position="bottom"
-					withArrow
-				>
+				<Tooltip label={likeLabel} position="bottom" withArrow>
 					<Group
 						align="center"
 						gap="sm"
