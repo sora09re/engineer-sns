@@ -22,7 +22,9 @@ const blank: UserValues = {
 	website: null,
 };
 
-const setup = (props: { initialValues?: UserValues; withEmail?: boolean } = {}) => {
+const setup = (
+	props: { initialValues?: UserValues; withEmail?: boolean; applyAccept?: boolean } = {},
+) => {
 	const onSubmit = vi.fn();
 	render(
 		<MantineProvider>
@@ -38,7 +40,7 @@ const setup = (props: { initialValues?: UserValues; withEmail?: boolean } = {}) 
 	return {
 		onSubmit,
 		submit: screen.getByRole("button", { name: "送信" }),
-		user: userEvent.setup(),
+		user: userEvent.setup({ applyAccept: props.applyAccept ?? true }),
 	};
 };
 
@@ -119,5 +121,26 @@ describe("UserValuesForm", () => {
 			imageFile: file,
 			values: { ...blank, username: "taro" },
 		});
+	});
+	it("大きすぎる画像を選ぶと理由を出し、送信に含めない", async () => {
+		const { onSubmit, user } = setup({ initialValues: { ...blank, username: "taro" } });
+		const file = new File([new Uint8Array(3 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
+
+		await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, file);
+		expect(await screen.findByRole("alert")).toHaveTextContent("画像は3MBまでです。");
+
+		await user.click(screen.getByRole("button", { name: "送信" }));
+		expect(onSubmit).toHaveBeenCalledWith({
+			imageFile: null,
+			values: { ...blank, username: "taro" },
+		});
+	});
+
+	it("画像でないファイルを選ぶと理由を出す", async () => {
+		const { user } = setup({ initialValues: { ...blank, username: "taro" }, applyAccept: false });
+		const file = new File(["text"], "note.txt", { type: "text/plain" });
+
+		await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, file);
+		expect(await screen.findByRole("alert")).toHaveTextContent("対応していない画像形式です。");
 	});
 });
