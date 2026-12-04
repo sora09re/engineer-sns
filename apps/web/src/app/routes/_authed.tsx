@@ -1,21 +1,12 @@
 import { Box, Flex } from "@mantine/core";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { getSignedInAccount } from "@/entities/account";
-import { currentUserQuery } from "@/entities/user";
+import { requireSession } from "../session";
 import { Sidebar, sideBarWidthBase } from "@/widgets/sidebar";
 
 export const Route = createFileRoute("/_authed")({
 	beforeLoad: async ({ context }) => {
-		const account = await getSignedInAccount();
-		if (!account) {
-			throw redirect({ to: "/auth/signin" });
-		}
-
-		const currentUser = await context.queryClient.ensureQueryData(currentUserQuery());
-		if (!currentUser) {
-			throw redirect({ to: "/auth/new-user" });
-		}
+		await requireSession(context.queryClient, "registered");
 	},
 	component: AuthedLayout,
 });

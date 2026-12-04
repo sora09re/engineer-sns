@@ -1,7 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { getSignedInAccount } from "@/entities/account";
 import { CallbackErrorPage } from "@/pages/auth-callback";
+
+import { requireSession } from "../../session";
 
 export const Route = createFileRoute("/auth/callback")({
 	validateSearch: (search: Record<string, unknown>) => {
@@ -10,10 +11,8 @@ export const Route = createFileRoute("/auth/callback")({
 				typeof search.error_description === "string" ? search.error_description : undefined,
 		};
 	},
-	beforeLoad: async () => {
-		if (await getSignedInAccount()) {
-			throw redirect({ to: "/", replace: true });
-		}
+	beforeLoad: async ({ context }) => {
+		await requireSession(context.queryClient, "signedOut", { replace: true });
 	},
 	component: RouteComponent,
 });
