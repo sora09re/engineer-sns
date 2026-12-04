@@ -1,47 +1,14 @@
-import { MantineProvider } from "@mantine/core";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import type { AppType } from "@engineer-sns/api";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { renderWithApp, server } from "@/shared/testing";
 
 import { NewPostForm } from "./NewPostForm";
 
-const server = vi.hoisted(() => {
-	return { requests: [] as { path: string; body: unknown }[], status: 201 };
-});
-
-vi.mock("@/shared/api/http", async () => {
-	const { hc } = await import("hono/client");
-	return {
-		api: hc<AppType>("http://localhost", {
-			fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
-				const request = new Request(input, init);
-				server.requests.push({
-					path: new URL(request.url).pathname,
-					body: await request.json(),
-				});
-				return Response.json({}, { status: server.status });
-			},
-		}),
-	};
-});
-
-beforeEach(() => {
-	server.requests.length = 0;
-	server.status = 201;
-});
+vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const setup = (props: Parameters<typeof NewPostForm>[0]) => {
-	const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-	render(
-		<MantineProvider>
-			<QueryClientProvider client={queryClient}>
-				<NewPostForm {...props} />
-			</QueryClientProvider>
-		</MantineProvider>,
-	);
-	return { user: userEvent.setup() };
+	return renderWithApp(<NewPostForm {...props} />);
 };
 
 describe("NewPostForm", () => {
@@ -53,7 +20,9 @@ describe("NewPostForm", () => {
 		await user.click(screen.getByRole("button", { name: "投稿する" }));
 
 		await waitFor(() => expect(onPosted).toHaveBeenCalledOnce());
-		expect(server.requests).toEqual([{ path: "/api/posts", body: { content: "こんにちは" } }]);
+		expect(server.requests).toEqual([
+			{ method: "POST", path: "/api/posts", body: { content: "こんにちは" } },
+		]);
 		expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("");
 	});
 
@@ -66,7 +35,7 @@ describe("NewPostForm", () => {
 
 		await waitFor(() => expect(onPosted).toHaveBeenCalledOnce());
 		expect(server.requests).toEqual([
-			{ path: "/api/posts/parent-id/comments", body: { content: "いいですね" } },
+			{ method: "POST", path: "/api/posts/parent-id/comments", body: { content: "いいですね" } },
 		]);
 		expect(screen.getByPlaceholderText("コメント")).toHaveValue("");
 	});
@@ -92,7 +61,9 @@ describe("NewPostForm", () => {
 			await user.keyboard(`{${modifier}>}{Enter}{/${modifier}}`);
 
 			await waitFor(() => expect(onPosted).toHaveBeenCalledOnce());
-			expect(server.requests).toEqual([{ path: "/api/posts", body: { content: "こんにちは" } }]);
+			expect(server.requests).toEqual([
+				{ method: "POST", path: "/api/posts", body: { content: "こんにちは" } },
+			]);
 			expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("");
 		},
 	);
@@ -116,7 +87,7 @@ describe("NewPostForm", () => {
 	});
 
 	it("送れなかったら本文を残す", async () => {
-		server.status = 500;
+		server.respond = () => Response.json({}, { status: 500 });
 		const onPosted = vi.fn();
 		const { user } = setup({ onPosted });
 
