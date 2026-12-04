@@ -5,7 +5,6 @@ import type { UserProfileRecord } from "./user-profile";
 
 export type FollowRepository = {
 	findFolloweeIds: (followerId: string) => Promise<string[]>;
-	exists: (values: { followerId: string; followeeId: string }) => Promise<boolean>;
 	add: (values: { followerId: string; followeeId: string }) => Promise<void>;
 	remove: (values: { followerId: string; followeeId: string }) => Promise<void>;
 };
