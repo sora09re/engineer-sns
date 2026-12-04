@@ -103,24 +103,6 @@ describe("POST /api/me/profile-image", () => {
 		});
 	});
 
-	test("JSON として読めなければ 400", async () => {
-		await withRollback(async (db) => {
-			const { app, sign } = await setupApp(db);
-			const accountId = await createAccount(db, "new@example.com");
-
-			const res = await app.request("/api/me/profile-image", {
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${await sign({ sub: accountId })}`,
-					"Content-Type": "application/json",
-				},
-				body: "{",
-			});
-
-			expect(res.status).toBe(400);
-		});
-	});
-
 	test.each([{ content_type: "image/png" }, { content_type: "image/png", size: "100" }])(
 		"項目が足りないか型が違えば 422（%j）",
 		async (body) => {

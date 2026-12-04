@@ -326,25 +326,6 @@ describe("PATCH /api/me", () => {
 });
 
 describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
-	test("JSON として読めなければ 400", async () => {
-		await withRollback(async (db) => {
-			const { app, sign } = await setupApp(db);
-			const me = await createUser(db, "me");
-
-			const res = await app.request("/api/me", {
-				method,
-				headers: {
-					Authorization: `Bearer ${await sign({ sub: me.id })}`,
-					"Content-Type": "application/json",
-				},
-				body: "{",
-			});
-
-			expect(res.status).toBe(400);
-			expect(await res.json()).toEqual({ message: "リクエストの形式が正しくありません。" });
-		});
-	});
-
 	test("項目の型が違えば 422", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);

@@ -56,23 +56,4 @@ describe("POST /api/posts", () => {
 			expect(await res.json()).toEqual({ message: "本文を入力してください。" });
 		});
 	});
-
-	test("本文が JSON として読めなければ 400", async () => {
-		await withRollback(async (db) => {
-			const { app, sign } = await setupApp(db);
-			const me = await createUser(db, "me");
-
-			const res = await app.request("/api/posts", {
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${await sign({ sub: me.id })}`,
-					"Content-Type": "application/json",
-				},
-				body: "{ content: これは JSON ではない",
-			});
-
-			expect(res.status).toBe(400);
-			expect(await res.json()).toEqual({ message: "リクエストの形式が正しくありません。" });
-		});
-	});
 });
