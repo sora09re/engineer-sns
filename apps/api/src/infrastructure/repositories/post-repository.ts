@@ -1,23 +1,12 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import type { PostRepository, PostSummary } from "../../application/ports";
-import { type Post, type PostId, canDeletePost } from "../../domain/post";
+import { type PostId, canDeletePost } from "../../domain/post";
 import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { toUser } from "./to-user";
 import { write } from "./write";
-
-const toPost = (row: typeof posts.$inferSelect): Post => {
-	return {
-		id: row.id,
-		authorId: row.userId,
-		parentPostId: row.parentPostId,
-		content: row.content,
-		createdAt: row.createdAt,
-	};
-};
 
 const findSummaries = async (
 	db: Db,
@@ -27,7 +16,7 @@ const findSummaries = async (
 	const rows = await db
 		.select({
 			post: posts,
-			user: users,
+			author: users,
 			commentCount:
 				sql<number>`(select count(*) from ${posts} as c where c.parent_post_id = ${posts.id})`.mapWith(
 					Number,
@@ -39,20 +28,12 @@ const findSummaries = async (
 			isLiked: sql<boolean>`exists (select 1 from ${likes} as l where l.post_id = ${posts.id} and l.user_id = ${viewerId})`,
 		})
 		.from(posts)
-		.innerJoin(users, eq(users.id, posts.userId))
+		.innerJoin(users, eq(users.id, posts.authorId))
 		.where(where)
 		.orderBy(desc(posts.createdAt));
 
-	return rows.map(({ post: row, user, commentCount, likeCount, isLiked }) => {
-		const post = toPost(row);
-		return {
-			post,
-			author: toUser(user),
-			commentCount,
-			likeCount,
-			isLiked,
-			canDelete: canDeletePost(post, viewerId),
-		};
+	return rows.map((row) => {
+		return { ...row, canDelete: canDeletePost(row.post, viewerId) };
 	});
 };
 
@@ -64,8 +45,8 @@ const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId) => {
 export const createPostRepository = (db: Db): PostRepository => {
 	return {
 		findById: async (postId) => {
-			const [row] = await db.select().from(posts).where(eq(posts.id, postId));
-			return row ? toPost(row) : null;
+			const [post] = await db.select().from(posts).where(eq(posts.id, postId));
+			return post ?? null;
 		},
 		findSummaryById: (postId, viewerId) => {
 			return findSummaryById(db, postId, viewerId);
@@ -73,7 +54,7 @@ export const createPostRepository = (db: Db): PostRepository => {
 		findTopLevelByAuthors: (authorIds, viewerId) => {
 			return findSummaries(
 				db,
-				and(isNull(posts.parentPostId), inArray(posts.userId, authorIds)),
+				and(isNull(posts.parentPostId), inArray(posts.authorId, authorIds)),
 				viewerId,
 			);
 		},
@@ -81,7 +62,7 @@ export const createPostRepository = (db: Db): PostRepository => {
 			return findSummaries(db, eq(posts.parentPostId, postId), viewerId);
 		},
 		findByAuthor: (authorId, viewerId) => {
-			return findSummaries(db, eq(posts.userId, authorId), viewerId);
+			return findSummaries(db, eq(posts.authorId, authorId), viewerId);
 		},
 		searchTopLevel: (keyword, viewerId) => {
 			return findSummaries(
@@ -92,7 +73,7 @@ export const createPostRepository = (db: Db): PostRepository => {
 		},
 		create: async ({ authorId, content, parentPostId }) => {
 			const [row] = await write(db, (tx) => {
-				return tx.insert(posts).values({ userId: authorId, content, parentPostId }).returning();
+				return tx.insert(posts).values({ authorId, content, parentPostId }).returning();
 			});
 			const summary = await findSummaryById(db, row!.id, authorId);
 			if (!summary) {

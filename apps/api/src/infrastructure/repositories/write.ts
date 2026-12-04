@@ -5,9 +5,7 @@ import {
 	type ApplicationError,
 	alreadyRegisteredMessage,
 	ConflictError,
-	ForbiddenError,
 	NotFoundError,
-	notRegisteredMessage,
 	postNotFoundMessage,
 	usernameTakenMessage,
 	userNotFoundMessage,
@@ -20,9 +18,6 @@ const errorsByConstraint: Record<string, () => ApplicationError> = {
 	posts_parent_post_id_fkey: () => new NotFoundError(postNotFoundMessage),
 	likes_post_id_fkey: () => new NotFoundError(postNotFoundMessage),
 	follows_followee_id_fkey: () => new NotFoundError(userNotFoundMessage),
-	posts_user_id_fkey: () => new ForbiddenError(notRegisteredMessage),
-	likes_user_id_fkey: () => new ForbiddenError(notRegisteredMessage),
-	follows_follower_id_fkey: () => new ForbiddenError(notRegisteredMessage),
 };
 
 const toApplicationError = (error: unknown) => {

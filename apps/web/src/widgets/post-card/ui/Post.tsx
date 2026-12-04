@@ -20,7 +20,6 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 	return (
 		<Box
 			component="article"
-			key={post.id}
 			p="md"
 			w="100%"
 			style={{
@@ -34,7 +33,7 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 				}
 			}}
 		>
-			{post.canDelete ? <PostActionMenu postId={post.id} onDeleted={onDeleted} /> : <></>}
+			{post.canDelete && <PostActionMenu postId={post.id} onDeleted={onDeleted} />}
 			<Group align="start">
 				<Box>
 					<Link to="/profile/$userId" params={{ userId: post.author.id }}>
