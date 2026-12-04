@@ -11,9 +11,8 @@ description: Engineer-SNS の web アプリ（React SPA + Hono API + ローカ�
 
 ## 何を共有し、何を分けるか
 
-- **Supabase は 1 つを共有する。** `supabase/config.toml` の `project_id` とポート（API 54321、DB 54322）が固定なので、2 つ目は立てられない。`up` は、どこかのチェックアウトから起動済みの Supabase（コンテナ `supabase_db_engineer-sns`）があればそれを使い、無ければこのチェックアウトから起動する。共有の DB を汚さないよう、検証用のアカウントは必ず `verify-` で始まるメールで作る。`down` はそれらを消す（投稿・いいね・フォローは外部キーの `on delete cascade` で一緒に消える）。
-- **web と API はこの run 専用に起動する。** web は 5189、API は 8798（`VERIFY_WEB_PORT` / `VERIFY_API_PORT` で変えられる）。開発用（5173 / 8787）や e2e 用（5179 / 8788）と重ならないので、`pnpm dev` や `pnpm e2e` と同時に動かせる。
-- 自分が起動していない web / API を操作しない。`doctor` がポートの持ち主を確かめる。
+- **Supabase は 1 つを共有する。** `supabase/config.toml` の `project_id` とポート（API 54321、DB 54322）が固定なので、2 つ目は立てられない。`up` は起動済みのものがあればそれを使う。アカウントは `createUser` で作る（`verify-` のメールになり、`down` が消す）。
+- **web と API はこの run 専用に起動する**（web 5189、API 8798）。`pnpm dev` や `pnpm e2e` と同時に動かせる。自分が起動していない web / API を操作しない。
 
 ## 起動（Launch）
 
@@ -21,15 +20,7 @@ description: Engineer-SNS の web アプリ（React SPA + Hono API + ローカ�
 $V up
 ```
 
-`[verify] 準備完了: web http://localhost:5189  API http://localhost:8798` が出たら使える。`up` がやること:
-
-1. `node_modules` が無ければ `pnpm install --frozen-lockfile`。
-2. Supabase を探す。無ければ CI と同じ手順で起動する（`supabase/signing_keys.json` が無ければ作り、GitHub OAuth の環境変数が無ければ `dummy` を渡し、使わないサービスを `-x` で外す）。マイグレーションとシードは `supabase start` が流す。
-3. `supabase status -o env` の値を `.verify/run/state.env` に書く。`.env.local` は書かない・読まない（値は環境変数で渡す。Vite も API の `--env-file-if-exists` も、環境変数を優先する）。
-4. Supabase Auth の `/auth/v1/health` が 200 になるまで待つ。
-5. API と web をそれぞれ独立したプロセスグループで起動し（PID は `.verify/run/{api,web}.pid`、ログは `.verify/run/{api,web}.log`）、未ログインの `/api/posts/timeline` が API 直と web のプロキシ経由の両方で 401 を返すまで待つ。401 は「API がルーティングと認証まで動いている」ことを示す。200 を待つと永遠に終わらない。
-
-すでに起動していると `up` は止まる。先に `doctor` で状態を見て、必要なら `down` する。
+`[verify] 準備完了: ...` が出たら使える。
 
 ## 健康診断（Doctor）
 
@@ -39,9 +30,7 @@ $V up
 $V doctor
 ```
 
-すべて `ok` なら操作してよい。見るのは、API と web のプロセスが生きていること、5189 / 8798 を持っているのがこの run のプロセスグループであること、Supabase Auth が応答すること、service role key が admin API に通ること、web 経由の API が 401 を返すこと、起動したときのコミットが今の `HEAD` と同じこと。コミットの行が `FAIL` なら、web は Vite の HMR で追従しているが API（`tsx watch`）が古い可能性があるので、`down` と `up` をやり直す。
-
-最後の行は、共有の Supabase にこのチェックアウトの `supabase/migrations/` がすべて入っているかを見る。足りなくても `doctor` は失敗せず、`warn` と足りないバージョンを出す。扱いは「はまりどころ」を参照。
+すべて `ok` なら操作してよい（`warn` の扱いは「はまりどころ」）。
 
 ## 操作（Drive）
 
@@ -126,7 +115,6 @@ e2e（`e2e/flows/*.e2e.ts`）と同じ手がかりを使う。座標や DOM の�
 - **ユーザーの経路を通す。** クリックと入力で操作する。確かめたい操作そのものを `insertRows` や API 直叩きで済ませない。`insertRows` は「他人の投稿がある」「フォローされている」のような前提を作るときだけ使う。
 - **操作の前と後を撮る。** 最後の画面だけでは足りない。操作の直前と結果の両方で `evidence.step` を呼ぶ。
 - **副作用を別の見え方で確かめる。** 書き込む操作なら、再読み込みや別のページで残っていることを見て、`selectRows` で DB の行も `evidence.note` に残す。アップロードは Storage の URL と画像の実寸まで見る。
-- **モックしない。** 外部への通信の遮断は、本番でも外部のサービス（GitHub、外部の画像）に依存しない境界だから許される。それ以外の `page.route` で応答を差し替えた結果は、検証の証拠にしない。
 - 報告には、PASS/FAIL、証拠のディレクトリ、確かめた入口（`features/` の sub-feature の ID）を書く。確かめていない入口を、別の入口で確かめたことにしない。
 
 ## 片付け（Cleanup）
@@ -135,9 +123,7 @@ e2e（`e2e/flows/*.e2e.ts`）と同じ手がかりを使う。座標や DOM の�
 $V down
 ```
 
-`verify-` で始まるアカウント（とそれに紐づく行）を消し、この run が起動した web と API のプロセスグループだけを止める。Supabase は、この run が起動したときだけ止める（共有していたものは止めない）。この run が作った `supabase/signing_keys.json` も消す。`.verify/run/state.env` を消す。
-
-`.verify/artifacts/` と `.verify/scripts/` は消さない。証拠はそこに残る。失敗した試行の後も必ず `down` する。プロセス名で kill しない（`pkill node` などは、ユーザーの `pnpm dev` を殺す）。
+失敗した試行の後も必ず `down` する。プロセス名で kill しない（`pkill node` などは、ユーザーの `pnpm dev` を殺す）。
 
 ## 機能マップ
 
