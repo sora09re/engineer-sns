@@ -16,7 +16,17 @@ const response = (status: number, body: unknown) => {
 	return { ok: status < 400, status, json: async () => body as { name: string } };
 };
 
-const setup = (initial: Record<string, { name: string } | undefined>) => {
+type ItemDetail = ReturnType<typeof defineDetailQuery<ReturnType<typeof response>>>;
+
+const DataPage = ({ id, itemDetail }: { id: string; itemDetail: ItemDetail }) => {
+	const item = itemDetail.useData(id);
+	return <p>{item.name}</p>;
+};
+
+const setup = (
+	initial: Record<string, { name: string } | undefined>,
+	Page: (props: { id: string; itemDetail: ItemDetail }) => React.ReactNode = DataPage,
+) => {
 	const items = { ...initial };
 	const itemDetail = defineDetailQuery({
 		queryKey: (id) => ["items", id],
@@ -38,8 +48,7 @@ const setup = (initial: Record<string, { name: string } | undefined>) => {
 	});
 	const ItemPage = () => {
 		const { id } = itemRoute.useParams();
-		const item = itemDetail.useData(id);
-		return <p>{item.name}</p>;
+		return <Page id={id} itemDetail={itemDetail} />;
 	};
 	const itemRoute = createRoute({
 		getParentRoute: () => rootRoute,
@@ -79,6 +88,20 @@ describe("defineDetailQuery", () => {
 	it("開いたあとに取り直して 404 になったら、見つからないと表示する", async () => {
 		const { items, queryClient, itemDetail } = setup({ "1": { name: "item 1" } });
 		await screen.findByText("item 1");
+
+		delete items["1"];
+		await act(() => queryClient.refetchQueries({ queryKey: itemDetail.query("1").queryKey }));
+
+		expect(await screen.findByText("見つかりません")).toBeInTheDocument();
+	});
+
+	it("値を使わないページでも、開いたあとに取り直して 404 になったら、見つからないと表示する", async () => {
+		const RelatedPage = ({ id, itemDetail }: { id: string; itemDetail: ItemDetail }) => {
+			itemDetail.useEnsureFound(id);
+			return <p>関連の一覧</p>;
+		};
+		const { items, queryClient, itemDetail } = setup({ "1": { name: "item 1" } }, RelatedPage);
+		await screen.findByText("関連の一覧");
 
 		delete items["1"];
 		await act(() => queryClient.refetchQueries({ queryKey: itemDetail.query("1").queryKey }));
