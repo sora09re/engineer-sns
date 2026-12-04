@@ -9,6 +9,7 @@ import {
 } from "../application/errors";
 import type { AccessTokenVerifier } from "../application/ports";
 import type { UseCases } from "../application/use-cases";
+import { requireAccount } from "./middleware/require-account";
 import { meRoutes } from "./routes/me";
 import { postsRoutes } from "./routes/posts";
 import { usersRoutes } from "./routes/users";
@@ -32,9 +33,15 @@ export type HttpAppDeps = {
 export const createHttpApp = (deps: HttpAppDeps) => {
 	return new Hono()
 		.basePath("/api")
-		.route("/posts", postsRoutes(deps))
-		.route("/users", usersRoutes(deps))
-		.route("/me", meRoutes(deps))
+		.use(
+			requireAccount({
+				verifyAccessToken: deps.verifyAccessToken,
+				getLoginUser: deps.useCases.getLoginUser,
+			}),
+		)
+		.route("/posts", postsRoutes(deps.useCases))
+		.route("/users", usersRoutes(deps.useCases))
+		.route("/me", meRoutes(deps.useCases))
 		.onError((error, c) => {
 			if (error instanceof HTTPException) {
 				const message =

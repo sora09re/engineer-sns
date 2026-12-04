@@ -329,7 +329,10 @@ describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
 	test("項目の型が違えば 422", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
-			const accountId = await createAccount(db, "new@example.com");
+			const accountId =
+				method === "POST"
+					? await createAccount(db, "new@example.com")
+					: (await createUser(db, "me")).id;
 
 			const res = await send(method, "/api/me", accountId, { ...newUser, bio: 1 });
 

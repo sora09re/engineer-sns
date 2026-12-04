@@ -1,4 +1,4 @@
-import type { PostSummary } from "../application/ports";
+import type { PostView } from "../application/post-view";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
 
@@ -16,14 +16,14 @@ const toUserResponse = (user: User) => {
 	};
 };
 
-export const toPostResponse = ({ post, author, ...summary }: PostSummary) => {
+export const toPostResponse = ({ post, author, ...view }: PostView) => {
 	return {
 		id: post.id,
 		content: post.content,
 		createdAt: post.createdAt,
 		parentPostId: post.parentPostId,
 		author: toUserResponse(author),
-		...summary,
+		...view,
 	};
 };
 

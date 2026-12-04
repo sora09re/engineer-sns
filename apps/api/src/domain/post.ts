@@ -12,6 +12,6 @@ export type Post = {
 
 export { isValidPostContent } from "@engineer-sns/shared/rules";
 
-export const canDeletePost = (post: Post, accountId: UserId) => {
-	return post.authorId === accountId;
+export const canDeletePost = (post: Post, userId: UserId) => {
+	return post.authorId === userId;
 };

@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
-import type { HttpAppDeps } from "../http-app";
+import type { UseCases } from "../../application/use-cases";
 import { jsonBody } from "../middleware/json-body";
-import { requireAccount } from "../middleware/require-account";
+import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
 
 const optionalText = z
@@ -35,13 +35,10 @@ const profileImageBody = jsonBody(
 	invalidBodyMessage,
 );
 
-export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
-	const loginUser = requireLoginUser(useCases.getCurrentUser);
-	return new Hono()
-		.use(requireAccount(verifyAccessToken))
-		.get("/", async (c) => {
-			const user = await useCases.getCurrentUser(c.var.accountId);
-			return c.json(user);
+export const meRoutes = (useCases: UseCases) => {
+	return new Hono<AccountEnv>()
+		.get("/", (c) => {
+			return c.json(c.var.loginUser);
 		})
 		.post("/", registerBody, async (c) => {
 			const user = await useCases.registerUser({
@@ -50,9 +47,9 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 			});
 			return c.json(user, 201);
 		})
-		.patch("/", updateBody, loginUser, async (c) => {
-			const user = await useCases.updateCurrentUser({
-				accountId: c.var.accountId,
+		.patch("/", requireLoginUser, updateBody, async (c) => {
+			const user = await useCases.updateLoginUser({
+				loginUserId: c.var.loginUserId,
 				values: c.req.valid("json"),
 			});
 			return c.json(user);

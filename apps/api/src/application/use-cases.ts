@@ -1,3 +1,4 @@
+import type { AccountId } from "../domain/account";
 import type { UserId, User } from "../domain/user";
 import type { PostId } from "../domain/post";
 import { createPost } from "./create-post";
@@ -12,14 +13,14 @@ import type {
 	FollowRepository,
 	LikeRepository,
 	PostRepository,
-	PostSummary,
 	ProfileImageStorage,
 	UserRepository,
 } from "./ports";
+import { type PostView, viewPost } from "./post-view";
 import { registerUser } from "./register-user";
 import { searchPosts } from "./search-posts";
 import { searchUsers } from "./search-users";
-import { updateCurrentUser } from "./update-current-user";
+import { updateLoginUser } from "./update-login-user";
 
 export type Ports = {
 	follows: FollowRepository;
@@ -29,38 +30,42 @@ export type Ports = {
 	storage: ProfileImageStorage;
 };
 
+type Viewing<T> = T & { viewerId: UserId | null };
+
 export const createUseCases = (ports: Ports) => {
 	return {
 		getTimeline: getTimeline(ports),
 		getPost: getPost(ports),
-		getComments: (input: { accountId: UserId; postId: PostId }): Promise<PostSummary[]> => {
-			return ports.posts.findCommentsOf(input.postId, input.accountId);
+		getComments: async (input: Viewing<{ postId: PostId }>): Promise<PostView[]> => {
+			const posts = await ports.posts.findCommentsOf(input.postId, input.viewerId);
+			return posts.map(viewPost(input.viewerId));
 		},
-		getUserPosts: (input: { accountId: UserId; userId: UserId }): Promise<PostSummary[]> => {
-			return ports.posts.findByAuthor(input.userId, input.accountId);
+		getUserPosts: async (input: Viewing<{ userId: UserId }>): Promise<PostView[]> => {
+			const posts = await ports.posts.findByAuthor(input.userId, input.viewerId);
+			return posts.map(viewPost(input.viewerId));
 		},
 		searchPosts: searchPosts(ports),
 		createPost: createPost(ports),
 		deletePost: deletePost(ports),
-		likePost: (input: { accountId: UserId; postId: PostId }): Promise<void> => {
-			return ports.likes.add({ postId: input.postId, userId: input.accountId });
+		likePost: (input: { loginUserId: UserId; postId: PostId }): Promise<void> => {
+			return ports.likes.add({ postId: input.postId, userId: input.loginUserId });
 		},
-		unlikePost: (input: { accountId: UserId; postId: PostId }): Promise<void> => {
-			return ports.likes.remove({ postId: input.postId, userId: input.accountId });
+		unlikePost: (input: { loginUserId: UserId; postId: PostId }): Promise<void> => {
+			return ports.likes.remove({ postId: input.postId, userId: input.loginUserId });
 		},
 		followUser: followUser(ports),
-		unfollowUser: (input: { accountId: UserId; userId: UserId }): Promise<void> => {
-			return ports.follows.remove({ followerId: input.accountId, followeeId: input.userId });
+		unfollowUser: (input: { loginUserId: UserId; userId: UserId }): Promise<void> => {
+			return ports.follows.remove({ followerId: input.loginUserId, followeeId: input.userId });
 		},
 		getFollowers: getFollowers(ports),
 		getFollowees: getFollowees(ports),
-		getCurrentUser: (accountId: UserId): Promise<User | null> => {
-			return ports.users.findById(accountId);
+		getLoginUser: (accountId: AccountId): Promise<User | null> => {
+			return ports.users.findByAccountId(accountId);
 		},
 		getUserProfile: getUserProfile(ports),
 		searchUsers: searchUsers(ports),
 		registerUser: registerUser(ports),
-		updateCurrentUser: updateCurrentUser(ports),
+		updateLoginUser: updateLoginUser(ports),
 		issueProfileImageUpload: issueProfileImageUpload(ports),
 	};
 };

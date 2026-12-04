@@ -2,72 +2,73 @@ import { Hono } from "hono";
 import { z } from "zod";
 
 import { emptyPostContentMessage } from "../../application/errors";
-import type { HttpAppDeps } from "../http-app";
-import { jsonBody } from "../middleware/json-body";
-import { requireAccount } from "../middleware/require-account";
+import type { UseCases } from "../../application/use-cases";
 import { postIdParam } from "../middleware/id-param";
+import { jsonBody } from "../middleware/json-body";
+import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostResponse } from "../responses";
 
 const postBody = jsonBody(z.object({ content: z.string() }), emptyPostContentMessage);
 
-export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
-	const loginUser = requireLoginUser(useCases.getCurrentUser);
-	return new Hono()
-		.use(requireAccount(verifyAccessToken))
+export const postsRoutes = (useCases: UseCases) => {
+	return new Hono<AccountEnv>()
 		.get("/timeline", async (c) => {
-			const timeline = await useCases.getTimeline(c.var.accountId);
+			const timeline = await useCases.getTimeline(c.var.viewerId);
 			return c.json(timeline.map(toPostResponse));
 		})
 		.get("/search", async (c) => {
 			const results = await useCases.searchPosts({
-				accountId: c.var.accountId,
+				viewerId: c.var.viewerId,
 				keyword: c.req.query("q") ?? "",
 			});
 			return c.json(results.map(toPostResponse));
 		})
 		.get("/:postId", postIdParam, async (c) => {
 			const post = await useCases.getPost({
-				accountId: c.var.accountId,
+				viewerId: c.var.viewerId,
 				postId: c.req.valid("param").postId,
 			});
 			return c.json(toPostResponse(post));
 		})
 		.get("/:postId/comments", postIdParam, async (c) => {
 			const comments = await useCases.getComments({
-				accountId: c.var.accountId,
+				viewerId: c.var.viewerId,
 				postId: c.req.valid("param").postId,
 			});
 			return c.json(comments.map(toPostResponse));
 		})
-		.post("/", postBody, async (c) => {
+		.post("/", requireLoginUser, postBody, async (c) => {
 			const { content } = c.req.valid("json");
-			const post = await useCases.createPost({ accountId: c.var.accountId, content });
+			const post = await useCases.createPost({ loginUserId: c.var.loginUserId, content });
 			return c.json(toPostResponse(post), 201);
 		})
-		.post("/:postId/comments", postIdParam, postBody, async (c) => {
+		.post("/:postId/comments", requireLoginUser, postIdParam, postBody, async (c) => {
 			const { content } = c.req.valid("json");
 			const comment = await useCases.createPost({
-				accountId: c.var.accountId,
+				loginUserId: c.var.loginUserId,
 				content,
 				parentPostId: c.req.valid("param").postId,
 			});
 			return c.json(toPostResponse(comment), 201);
 		})
-		.delete("/:postId", postIdParam, loginUser, async (c) => {
+		.delete("/:postId", requireLoginUser, postIdParam, async (c) => {
 			await useCases.deletePost({
-				accountId: c.var.accountId,
+				loginUserId: c.var.loginUserId,
 				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
 		})
-		.put("/:postId/like", postIdParam, async (c) => {
-			await useCases.likePost({ accountId: c.var.accountId, postId: c.req.valid("param").postId });
+		.put("/:postId/like", requireLoginUser, postIdParam, async (c) => {
+			await useCases.likePost({
+				loginUserId: c.var.loginUserId,
+				postId: c.req.valid("param").postId,
+			});
 			return c.body(null, 204);
 		})
-		.delete("/:postId/like", postIdParam, async (c) => {
+		.delete("/:postId/like", requireLoginUser, postIdParam, async (c) => {
 			await useCases.unlikePost({
-				accountId: c.var.accountId,
+				loginUserId: c.var.loginUserId,
 				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
