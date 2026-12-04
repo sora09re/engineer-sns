@@ -10,14 +10,14 @@ import { useToggleFollow } from "../api/useToggleFollow";
 import classes from "./FollowButton.module.css";
 
 interface FollowButtonProps {
-	user: Pick<UserView, "id" | "is_following" | "can_follow">;
+	user: Pick<UserView, "id" | "isFollowing" | "canFollow">;
 }
 
 export const FollowButton = ({ user }: FollowButtonProps) => {
 	const [label, setLabel] = useState("フォロー中");
 	const toggleFollow = useToggleFollow();
 
-	if (!user.can_follow) {
+	if (!user.canFollow) {
 		return null;
 	}
 
@@ -26,7 +26,7 @@ export const FollowButton = ({ user }: FollowButtonProps) => {
 		void notifyMutation(toggleFollow, { follow, userId: user.id }, { label, report: "failure" });
 	};
 
-	if (user.is_following) {
+	if (user.isFollowing) {
 		return (
 			<Button
 				onMouseEnter={() => {

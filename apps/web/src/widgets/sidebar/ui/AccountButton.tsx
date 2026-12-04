@@ -5,7 +5,7 @@ import type { LoginUser } from "@/shared/api";
 import { ColorSchemeControl } from "./ColorSchemeControl";
 
 interface AccountButtonProps {
-	currentUser: Pick<LoginUser, "name" | "username" | "profile_image_url">;
+	currentUser: Pick<LoginUser, "name" | "username" | "profileImageUrl">;
 }
 
 export const AccountButton = ({ currentUser }: AccountButtonProps) => {
@@ -14,7 +14,7 @@ export const AccountButton = ({ currentUser }: AccountButtonProps) => {
 			<Popover.Target>
 				<UnstyledButton aria-label="アカウントメニュー">
 					<Group>
-						<Avatar src={currentUser.profile_image_url} size={40} />
+						<Avatar src={currentUser.profileImageUrl} size={40} />
 						<div>
 							<Text>{currentUser.name}</Text>
 							<Text size="xs" c="dimmed">

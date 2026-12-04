@@ -1,4 +1,4 @@
-import type { PostResponse } from "../presentation/responses";
+import type { PostResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -12,8 +12,8 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const post = await createPost(db, { userId: other.id, content: "いいねされる投稿" });
 	const likeOf = async (accountId: string) => {
 		const detail = await app.get(`/api/posts/${post.id}`, accountId);
-		const { is_liked, like_count } = (await detail.json()) as PostResponse;
-		return { is_liked, like_count };
+		const { isLiked, likeCount } = (await detail.json()) as PostResponse;
+		return { isLiked, likeCount };
 	};
 	return { ...app, me, other, post, likeOf };
 };
@@ -26,7 +26,7 @@ describe("PUT /api/posts/:postId/like", () => {
 			const res = await send("PUT", `/api/posts/${post.id}/like`, me.id);
 
 			expect(res.status).toBe(204);
-			expect(await likeOf(me.id)).toEqual({ is_liked: true, like_count: 1 });
+			expect(await likeOf(me.id)).toEqual({ isLiked: true, likeCount: 1 });
 		});
 	});
 
@@ -38,7 +38,7 @@ describe("PUT /api/posts/:postId/like", () => {
 			const res = await send("PUT", `/api/posts/${post.id}/like`, me.id);
 
 			expect(res.status).toBe(204);
-			expect(await likeOf(me.id)).toEqual({ is_liked: true, like_count: 1 });
+			expect(await likeOf(me.id)).toEqual({ isLiked: true, likeCount: 1 });
 		});
 	});
 });
@@ -52,7 +52,7 @@ describe("DELETE /api/posts/:postId/like", () => {
 			const res = await send("DELETE", `/api/posts/${post.id}/like`, me.id);
 
 			expect(res.status).toBe(204);
-			expect(await likeOf(me.id)).toEqual({ is_liked: false, like_count: 0 });
+			expect(await likeOf(me.id)).toEqual({ isLiked: false, likeCount: 0 });
 		});
 	});
 
@@ -74,8 +74,8 @@ describe("DELETE /api/posts/:postId/like", () => {
 
 			await send("DELETE", `/api/posts/${post.id}/like`, me.id);
 
-			expect(await likeOf(me.id)).toEqual({ is_liked: false, like_count: 1 });
-			expect(await likeOf(other.id)).toEqual({ is_liked: true, like_count: 1 });
+			expect(await likeOf(me.id)).toEqual({ isLiked: false, likeCount: 1 });
+			expect(await likeOf(other.id)).toEqual({ isLiked: true, likeCount: 1 });
 		});
 	});
 

@@ -1,4 +1,4 @@
-import type { ProfileResponse, UserViewResponse } from "../presentation/responses";
+import type { ProfileResponse, UserViewResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -11,7 +11,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const target = await createUser(db, "target");
 	const isFollowing = async (accountId: string, userId: string) => {
 		const res = await app.get(`/api/users/${userId}`, accountId);
-		return ((await res.json()) as ProfileResponse).is_following;
+		return ((await res.json()) as ProfileResponse).isFollowing;
 	};
 	const usernames = async (path: string) => {
 		const res = await app.get(path, me.id);
@@ -178,12 +178,12 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const followers = (await res.json()) as UserViewResponse[];
 
 			expect(
-				followers.map(({ username, is_following, can_follow }) => {
-					return { username, is_following, can_follow };
+				followers.map(({ username, isFollowing, canFollow }) => {
+					return { username, isFollowing, canFollow };
 				}),
 			).toEqual([
-				{ username: "stranger", is_following: false, can_follow: true },
-				{ username: "target", is_following: true, can_follow: true },
+				{ username: "stranger", isFollowing: false, canFollow: true },
+				{ username: "target", isFollowing: true, canFollow: true },
 			]);
 		});
 	});
@@ -196,7 +196,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const res = await get(`/api/users/${target.id}/followees`, me.id);
 			const [user] = (await res.json()) as UserViewResponse[];
 
-			expect(user).toMatchObject({ id: me.id, is_following: false, can_follow: false });
+			expect(user).toMatchObject({ id: me.id, isFollowing: false, canFollow: false });
 		});
 	});
 });

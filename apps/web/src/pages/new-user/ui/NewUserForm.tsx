@@ -34,7 +34,7 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 							email: account.email ?? "",
 							location: null,
 							name: account.name ?? "",
-							profile_image_url: account.avatarUrl ?? null,
+							profileImageUrl: account.avatarUrl ?? null,
 							username: "",
 							website: null,
 						}}

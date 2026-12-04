@@ -9,7 +9,7 @@ import { deleteUploadedImages } from "./storage";
 
 const MAX_SIZE = 3 * 1024 * 1024;
 
-type UploadTarget = { upload_url: string; public_url: string };
+type UploadTarget = { uploadUrl: string; publicUrl: string };
 
 const png = Uint8Array.from(
 	atob(
@@ -19,30 +19,30 @@ const png = Uint8Array.from(
 );
 
 describe("POST /api/me/profile-image", () => {
-	test("許可された画像形式なら 201。upload_url にアップロードすると public_url から取れる", async () => {
+	test("許可された画像形式なら 201。uploadUrl にアップロードすると publicUrl から取れる", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const accountId = await createAccount(db, "new@example.com");
 
 			const res = await send("POST", "/api/me/profile-image", accountId, {
-				content_type: "image/png",
+				contentType: "image/png",
 				size: png.byteLength,
 			});
 
 			expect(res.status).toBe(201);
 			const target = (await res.json()) as UploadTarget;
 			try {
-				const upload = await fetch(target.upload_url, {
+				const upload = await fetch(target.uploadUrl, {
 					method: "PUT",
 					headers: { "Content-Type": "image/png" },
 					body: png,
 				});
 				expect(upload.ok).toBe(true);
-				const image = await fetch(target.public_url);
+				const image = await fetch(target.publicUrl);
 				expect(image.status).toBe(200);
 				expect(new Uint8Array(await image.arrayBuffer())).toEqual(png);
 			} finally {
-				await deleteUploadedImages([target.public_url]);
+				await deleteUploadedImages([target.publicUrl]);
 			}
 		});
 	});
@@ -51,7 +51,7 @@ describe("POST /api/me/profile-image", () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
 			const accountId = await createAccount(db, "new@example.com");
-			const body = { content_type: "image/webp", size: 100 };
+			const body = { contentType: "image/webp", size: 100 };
 
 			const first = (await (
 				await send("POST", "/api/me/profile-image", accountId, body)
@@ -61,10 +61,10 @@ describe("POST /api/me/profile-image", () => {
 			).json()) as UploadTarget;
 
 			const folder = `/profile_image/${accountId}/`;
-			expect(first.public_url).toContain(folder);
-			expect(first.public_url).toMatch(/\.webp$/);
-			expect(first.upload_url).toContain(folder);
-			expect(second.public_url).not.toBe(first.public_url);
+			expect(first.publicUrl).toContain(folder);
+			expect(first.publicUrl).toMatch(/\.webp$/);
+			expect(first.uploadUrl).toContain(folder);
+			expect(second.publicUrl).not.toBe(first.publicUrl);
 		});
 	});
 
@@ -74,7 +74,7 @@ describe("POST /api/me/profile-image", () => {
 			const accountId = await createAccount(db, "new@example.com");
 
 			const res = await send("POST", "/api/me/profile-image", accountId, {
-				content_type: contentType,
+				contentType: contentType,
 				size: 100,
 			});
 
@@ -92,7 +92,7 @@ describe("POST /api/me/profile-image", () => {
 			const accountId = await createAccount(db, "new@example.com");
 
 			const res = await send("POST", "/api/me/profile-image", accountId, {
-				content_type: "image/jpeg",
+				contentType: "image/jpeg",
 				size,
 			});
 
@@ -103,7 +103,7 @@ describe("POST /api/me/profile-image", () => {
 		});
 	});
 
-	test.each([{ content_type: "image/png" }, { content_type: "image/png", size: "100" }])(
+	test.each([{ contentType: "image/png" }, { contentType: "image/png", size: "100" }])(
 		"項目が足りないか型が違えば 422（%j）",
 		async (body) => {
 			await withRollback(async (db) => {

@@ -24,13 +24,13 @@ describe("POST /api/posts/:postId/comments", () => {
 			expect(res.status).toBe(201);
 			expect(await res.json()).toMatchObject({
 				content: "コメントです",
-				parent_post_id: parent.id,
-				user_id: me.id,
+				parentPostId: parent.id,
+				author: { id: me.id },
 			});
 			const comments = await get(`/api/posts/${parent.id}/comments`, me.id);
 			expect(await contentsOf(comments)).toEqual(["コメントです"]);
 			const detail = await get(`/api/posts/${parent.id}`, me.id);
-			expect(await detail.json()).toMatchObject({ comment_count: 1 });
+			expect(await detail.json()).toMatchObject({ commentCount: 1 });
 		});
 	});
 

@@ -16,7 +16,7 @@ interface UserValuesFormProps {
 	onSubmit: (submission: UserValuesSubmission) => void;
 }
 
-type TextField = Exclude<keyof UserValues, "profile_image_url">;
+type TextField = Exclude<keyof UserValues, "profileImageUrl">;
 
 const usePreviewUrl = (imageFile: File | null) => {
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export const UserValuesForm = ({
 					onDrop={(files) => {
 						setImageFile(files[0] ?? null);
 					}}
-					imageUrl={previewUrl || values.profile_image_url}
+					imageUrl={previewUrl || values.profileImageUrl}
 				/>
 			</Flex>
 			<Grid>

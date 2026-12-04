@@ -20,23 +20,23 @@ describe("GET /api/users/:userId", () => {
 			expect(res.status).toBe(200);
 			expect(await res.json()).toEqual({
 				id: target.id,
-				created_at: expect.any(String),
+				createdAt: expect.any(String),
 				name: "target",
-				updated_at: expect.any(String),
+				updatedAt: expect.any(String),
 				username: "target",
 				bio: null,
 				location: null,
 				website: null,
-				profile_image_url: null,
-				follower_count: 2,
-				followee_count: 1,
-				is_following: true,
-				can_follow: true,
+				profileImageUrl: null,
+				followerCount: 2,
+				followeeCount: 1,
+				isFollowing: true,
+				canFollow: true,
 			});
 		});
 	});
 
-	test("フォローしていない相手なら is_following は false", async () => {
+	test("フォローしていない相手なら isFollowing は false", async () => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
@@ -45,7 +45,7 @@ describe("GET /api/users/:userId", () => {
 
 			const res = await get(`/api/users/${target.id}`, me.id);
 
-			expect(await res.json()).toMatchObject({ is_following: false, can_follow: true });
+			expect(await res.json()).toMatchObject({ isFollowing: false, canFollow: true });
 		});
 	});
 
@@ -56,7 +56,7 @@ describe("GET /api/users/:userId", () => {
 
 			const res = await get(`/api/users/${me.id}`, me.id);
 
-			expect(await res.json()).toMatchObject({ is_following: false, can_follow: false });
+			expect(await res.json()).toMatchObject({ isFollowing: false, canFollow: false });
 		});
 	});
 });
