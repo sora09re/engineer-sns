@@ -27,6 +27,7 @@ export const notifyMutation = async <V,>(
 	if (report === "all") {
 		notifications.promise(result, {
 			loading: {
+				loaderProps: { role: "progressbar", "aria-label": `${label}中` },
 				message: "しばらくお待ちください。",
 				title: `${label}中...`,
 				withCloseButton: false,

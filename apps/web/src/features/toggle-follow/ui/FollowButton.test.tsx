@@ -1,43 +1,57 @@
-import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
+
+import { renderWithApp, server } from "@/shared/testing";
 
 import { FollowButton } from "./FollowButton";
 
-vi.mock("@/shared/api", () => {
-	return {};
-});
-vi.mock("../api/useToggleFollow", () => {
-	return {
-		useToggleFollow: () => {
-			return { isPending: false };
-		},
-	};
-});
+vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
-const ui = (user: { is_following: boolean; can_follow: boolean }) => {
-	return (
-		<MantineProvider>
-			<FollowButton user={{ id: "00000000-0000-0000-0000-000000000001", ...user }} />
-		</MantineProvider>
-	);
+const userId = "00000000-0000-0000-0000-000000000001";
+
+const setup = (user: { is_following: boolean; can_follow: boolean }) => {
+	return renderWithApp(<FollowButton user={{ id: userId, ...user }} />);
 };
 
 describe("FollowButton", () => {
-	it("フォローしていなければ、取り直しを待たずに「フォロー」を押せる", () => {
-		render(ui({ is_following: false, can_follow: true }));
+	it("フォローしていなければ、何も問い合わせずに「フォロー」を出し、押すとフォローを送る", async () => {
+		const { user } = setup({ is_following: false, can_follow: true });
 
-		expect(screen.getByRole("button", { name: "フォロー" })).toBeEnabled();
+		const follow = screen.getByRole("button", { name: "フォロー" });
+		expect(follow).toBeEnabled();
+		expect(server.requests).toEqual([]);
+
+		await user.click(follow);
+
+		await waitFor(() => {
+			expect(server.requests).toEqual([{ method: "PUT", path: `/api/users/${userId}/follow` }]);
+		});
 	});
 
-	it("フォローしていれば「フォロー中」を出す", () => {
-		render(ui({ is_following: true, can_follow: true }));
+	it("フォローしていれば「フォロー中」を出し、押すとフォローの解除を送る", async () => {
+		const { user } = setup({ is_following: true, can_follow: true });
 
-		expect(screen.getByRole("button", { name: "フォロー中" })).toBeVisible();
+		await user.click(screen.getByRole("button", { name: "フォロー中" }));
+
+		await waitFor(() => {
+			expect(server.requests).toEqual([{ method: "DELETE", path: `/api/users/${userId}/follow` }]);
+		});
+	});
+
+	it("送っているあいだは、もう一度は押せない", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = setup({ is_following: false, can_follow: true });
+		const follow = screen.getByRole("button", { name: "フォロー" });
+
+		await user.click(follow);
+
+		await waitFor(() => expect(follow).toBeDisabled());
+		await user.click(follow);
+		expect(server.requests).toHaveLength(1);
 	});
 
 	it("フォローできない相手には、ボタンを出さない", () => {
-		render(ui({ is_following: false, can_follow: false }));
+		setup({ is_following: false, can_follow: false });
 
 		expect(screen.queryByRole("button")).toBeNull();
 	});

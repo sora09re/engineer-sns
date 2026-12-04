@@ -23,7 +23,7 @@ vi.mock("@/shared/api/http", () => {
 	return {
 		api: forbidden(
 			"shared/api/http.ts の api",
-			"テストで vi.mock し、fetch を差し替えた Hono のクライアントを渡す。",
+			'テストで vi.mock("@/shared/api/http", () => import("@/shared/testing")) とし、偽のサーバーにつなぐ。',
 		),
 	};
 });
