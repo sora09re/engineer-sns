@@ -3,7 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
 import { withRollback } from "./db";
-import { createAccount, createUser } from "./fixtures";
+import { createAccount, createUser, valuesOf } from "./fixtures";
 
 describe("GET /api/me", () => {
 	test("ログイン中のアカウントのユーザーを返す", async () => {
@@ -189,13 +189,13 @@ describe("POST /api/me", () => {
 	});
 });
 
-describe("PATCH /api/me", () => {
-	test("送った項目だけを変えて 200 で返す", async () => {
+describe("PUT /api/me", () => {
+	test("送った値で置き換えて 200 で返す", async () => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { name: "新しい名前" });
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), name: "新しい名前" });
 
 			expect(res.status).toBe(200);
 			const expected = { id: me.id, name: "新しい名前", username: "me" };
@@ -215,9 +215,16 @@ describe("PATCH /api/me", () => {
 			const { get, send } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const { bio, location, website, profileImageUrl } = newUser;
-			await send("PATCH", "/api/me", me.id, { bio, location, website, profileImageUrl });
+			await send("PUT", "/api/me", me.id, {
+				...valuesOf(me),
+				bio,
+				location,
+				website,
+				profileImageUrl,
+			});
 
-			const res = await send("PATCH", "/api/me", me.id, {
+			const res = await send("PUT", "/api/me", me.id, {
+				...valuesOf(me),
 				bio: empty,
 				location: empty,
 				website: empty,
@@ -244,7 +251,7 @@ describe("PATCH /api/me", () => {
 			};
 			const expected = { name: "新しい名前", username: "renamed", email: "renamed@example.com" };
 
-			const res = await send("PATCH", "/api/me", me.id, padded);
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), ...padded });
 
 			expect(res.status).toBe(200);
 			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
@@ -260,7 +267,7 @@ describe("PATCH /api/me", () => {
 			const me = await createUser(db, "me");
 			await createUser(db, "taken");
 
-			const res = await send("PATCH", "/api/me", me.id, { username: " taken" });
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), username: " taken" });
 
 			expect(res.status).toBe(409);
 			expect(await res.json()).toEqual({ message: "このユーザーネームはすでに使われています。" });
@@ -272,7 +279,7 @@ describe("PATCH /api/me", () => {
 			const { send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { location: " 東京 " });
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), location: " 東京 " });
 
 			expect((await res.json()) as LoginUserResponse).toMatchObject({ location: "東京" });
 		});
@@ -289,7 +296,11 @@ describe("PATCH /api/me", () => {
 			const { get, send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { location: "大阪", ...values });
+			const res = await send("PUT", "/api/me", me.id, {
+				...valuesOf(me),
+				location: "大阪",
+				...values,
+			});
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message });
@@ -306,7 +317,7 @@ describe("PATCH /api/me", () => {
 			const me = await createUser(db, "me");
 			await createUser(db, "taken");
 
-			const res = await send("PATCH", "/api/me", me.id, { username: "taken" });
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), username: "taken" });
 
 			expect(res.status).toBe(409);
 			expect(await res.json()).toEqual({ message: "このユーザーネームはすでに使われています。" });
@@ -318,14 +329,18 @@ describe("PATCH /api/me", () => {
 			const { send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { username: "me", name: "名前" });
+			const res = await send("PUT", "/api/me", me.id, {
+				...valuesOf(me),
+				username: "me",
+				name: "名前",
+			});
 
 			expect(res.status).toBe(200);
 		});
 	});
 });
 
-describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
+describe.each(["POST", "PUT"])("%s /api/me の本文の形", (method) => {
 	test("項目の型が違えば 422", async () => {
 		await withRollback(async (db) => {
 			const { send } = await setupApp(db);
@@ -335,6 +350,22 @@ describe.each(["POST", "PATCH"])("%s /api/me の本文の形", (method) => {
 					: (await createUser(db, "me")).id;
 
 			const res = await send(method, "/api/me", accountId, { ...newUser, bio: 1 });
+
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
+		});
+	});
+
+	test("項目が欠けていれば 422", async () => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId =
+				method === "POST"
+					? await createAccount(db, "new@example.com")
+					: (await createUser(db, "me")).id;
+			const { bio: _, ...withoutBio } = newUser;
+
+			const res = await send(method, "/api/me", accountId, withoutBio);
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
@@ -351,7 +382,10 @@ describe("プロフィール画像の URL", () => {
 				await send("POST", "/api/me/profile-image", me.id, { contentType: "image/png", size: 100 })
 			).json()) as { publicUrl: string };
 
-			const res = await send("PATCH", "/api/me", me.id, { profileImageUrl: target.publicUrl });
+			const res = await send("PUT", "/api/me", me.id, {
+				...valuesOf(me),
+				profileImageUrl: target.publicUrl,
+			});
 
 			expect(res.status).toBe(200);
 			expect((await res.json()) as LoginUserResponse).toMatchObject({
@@ -381,12 +415,12 @@ describe("プロフィール画像の URL", () => {
 		["Storage のほかのバケット", `${storageUrl}/public/other_bucket/me.png`],
 		["バケットの外へ戻るパス", `${storageUrl}/public/profile_image/../other_bucket/me.png`],
 		["GitHub に似せたホスト", "https://avatars.githubusercontent.com.example.com/u/1"],
-	])("%sなら PATCH は 422。画像は変わらない", async (_, url) => {
+	])("%sなら PUT は 422。画像は変わらない", async (_, url) => {
 		await withRollback(async (db) => {
 			const { get, send } = await setupApp(db);
 			const me = await createUser(db, "me");
 
-			const res = await send("PATCH", "/api/me", me.id, { profileImageUrl: url });
+			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), profileImageUrl: url });
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message: profileImageUrlMessage });
@@ -466,8 +500,8 @@ describe("同時に届いたリクエストの衝突", () => {
 			const second = await createUser(db, "second");
 
 			const [updated, conflict] = await resultsOf([
-				send("PATCH", "/api/me", first.id, { username: "wanted" }),
-				send("PATCH", "/api/me", second.id, { username: "wanted" }),
+				send("PUT", "/api/me", first.id, { ...valuesOf(first), username: "wanted" }),
+				send("PUT", "/api/me", second.id, { ...valuesOf(second), username: "wanted" }),
 			]);
 
 			expect(updated?.status).toBe(200);

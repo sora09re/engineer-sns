@@ -76,10 +76,15 @@ export const like = async (db: Db, userId: string, postId: string) => {
 	await request(db, "PUT", `/api/posts/${postId}/like`, userId);
 };
 
+export const valuesOf = (user: typeof users.$inferSelect) => {
+	const { name, username, email, bio, location, website, profileImageUrl } = user;
+	return { name, username, email, bio, location, website, profileImageUrl };
+};
+
 export const updateProfile = async (
 	db: Db,
-	userId: string,
+	user: typeof users.$inferSelect,
 	values: { name?: string; bio?: string },
 ) => {
-	await request(db, "PATCH", "/api/me", userId, values);
+	await request(db, "PUT", "/api/me", user.id, { ...valuesOf(user), ...values });
 };

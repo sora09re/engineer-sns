@@ -27,9 +27,7 @@ const userValuesSchema = z.object({
 
 const invalidBodyMessage = "入力の形式が正しくありません。";
 
-const registerBody = jsonBody(userValuesSchema, invalidBodyMessage);
-
-const updateBody = jsonBody(userValuesSchema.partial(), invalidBodyMessage);
+const userValuesBody = jsonBody(userValuesSchema, invalidBodyMessage);
 
 const profileImageBody = jsonBody(
 	z.object({ contentType: z.string(), size: z.number() }),
@@ -42,14 +40,14 @@ export const meRoutes = (useCases: UseCases) => {
 			const { loginUser } = c.var;
 			return c.json(loginUser ? toLoginUserResponse(loginUser) : null);
 		})
-		.post("/", registerBody, async (c) => {
+		.post("/", userValuesBody, async (c) => {
 			const user = await useCases.registerUser({
 				accountId: c.var.accountId,
 				values: c.req.valid("json"),
 			});
 			return c.json(toLoginUserResponse(user), 201);
 		})
-		.patch("/", requireLoginUser, updateBody, async (c) => {
+		.put("/", requireLoginUser, userValuesBody, async (c) => {
 			const user = await useCases.updateLoginUser({
 				loginUserId: c.var.loginUserId,
 				values: c.req.valid("json"),

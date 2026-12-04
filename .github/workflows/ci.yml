@@ -46,7 +46,7 @@ jobs:
         run: |
           node --input-type=module -e "
             const api = await import('./api/index.mjs');
-            for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
+            for (const method of ['GET', 'POST', 'PUT', 'DELETE']) {
               if (typeof api[method] !== 'function') throw new Error(method + ' が export されていない');
             }
           "

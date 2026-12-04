@@ -88,15 +88,9 @@ export const createUserRepository = (db: Db): UserRepository => {
 			return user!;
 		},
 		update: async (userId, values) => {
-			const changes = Object.fromEntries(
-				Object.entries(values).filter(([, value]) => value !== undefined),
-			);
-			const [row] =
-				Object.keys(changes).length > 0
-					? await write(db, (tx) => {
-							return tx.update(users).set(changes).where(eq(users.id, userId)).returning();
-						})
-					: await db.select().from(users).where(eq(users.id, userId));
+			const [row] = await write(db, (tx) => {
+				return tx.update(users).set(values).where(eq(users.id, userId)).returning();
+			});
 			if (!row) {
 				throw new Error(`ユーザー（${userId}）が見つかりません。`);
 			}
