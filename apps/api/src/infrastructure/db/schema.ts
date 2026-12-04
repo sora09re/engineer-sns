@@ -21,7 +21,7 @@ export const users = pgTable("users", {
 
 export const posts = pgTable("posts", {
 	id: uuid().$type<PostId>().defaultRandom().primaryKey(),
-	userId: uuid("user_id").$type<UserId>().notNull(),
+	authorId: uuid("user_id").$type<UserId>().notNull(),
 	parentPostId: uuid("parent_post_id").$type<PostId>(),
 	content: text().notNull(),
 	...timestamps,
