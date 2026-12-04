@@ -23,24 +23,23 @@ describe("GET /api/posts/:postId", () => {
 			expect(res.status).toBe(200);
 			expect(await res.json()).toEqual({
 				id: post.id,
-				can_delete: false,
-				comment_count: 1,
+				canDelete: false,
+				commentCount: 1,
 				content: "見たい投稿",
-				created_at: "2026-02-03T04:05:06.000Z",
-				is_liked: true,
-				like_count: 1,
-				parent_post_id: null,
-				user_id: author.id,
-				users: {
+				createdAt: "2026-02-03T04:05:06.000Z",
+				isLiked: true,
+				likeCount: 1,
+				parentPostId: null,
+				author: {
 					id: author.id,
-					created_at: expect.any(String),
+					createdAt: expect.any(String),
 					name: "author",
-					updated_at: expect.any(String),
+					updatedAt: expect.any(String),
 					username: "author",
 					bio: null,
 					location: null,
 					website: null,
-					profile_image_url: null,
+					profileImageUrl: null,
 				},
 			});
 		});
@@ -63,7 +62,7 @@ describe("GET /api/posts/:postId", () => {
 			expect(await res.json()).toMatchObject({
 				id: comment.id,
 				content: "コメント",
-				parent_post_id: post.id,
+				parentPostId: post.id,
 			});
 		});
 	});

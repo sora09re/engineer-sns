@@ -1,4 +1,4 @@
-import type { PostResponse } from "../presentation/responses";
+import type { PostResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -17,13 +17,12 @@ describe("POST /api/posts", () => {
 			const created = (await res.json()) as PostResponse;
 			expect(created).toMatchObject({
 				content: "新しい投稿",
-				can_delete: true,
-				comment_count: 0,
-				is_liked: false,
-				like_count: 0,
-				parent_post_id: null,
-				user_id: me.id,
-				users: { id: me.id, username: "me" },
+				canDelete: true,
+				commentCount: 0,
+				isLiked: false,
+				likeCount: 0,
+				parentPostId: null,
+				author: { id: me.id, username: "me" },
 			});
 			const detail = await get(`/api/posts/${created.id}`, me.id);
 			expect(await detail.json()).toEqual(created);

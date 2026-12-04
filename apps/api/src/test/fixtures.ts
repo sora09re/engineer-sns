@@ -1,4 +1,4 @@
-import type { PostResponse } from "../presentation/responses";
+import type { PostResponse } from "./app";
 import { and, eq, sql } from "drizzle-orm";
 
 import type { Db } from "../infrastructure/db/client";
@@ -52,7 +52,7 @@ export const createPost = async (
 	if (values.createdAt) {
 		const createdAt = new Date(values.createdAt);
 		await db.update(posts).set({ createdAt }).where(eq(posts.id, post.id));
-		return { ...post, created_at: createdAt.toISOString() };
+		return { ...post, createdAt: createdAt.toISOString() };
 	}
 	return post;
 };

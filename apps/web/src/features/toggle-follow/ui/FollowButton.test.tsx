@@ -9,13 +9,13 @@ vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const userId = "00000000-0000-0000-0000-000000000001";
 
-const setup = (user: { is_following: boolean; can_follow: boolean }) => {
+const setup = (user: { isFollowing: boolean; canFollow: boolean }) => {
 	return renderWithApp(<FollowButton user={{ id: userId, ...user }} />);
 };
 
 describe("FollowButton", () => {
 	it("フォローしていなければ、何も問い合わせずに「フォロー」を出し、押すとフォローを送る", async () => {
-		const { user } = setup({ is_following: false, can_follow: true });
+		const { user } = setup({ isFollowing: false, canFollow: true });
 
 		const follow = screen.getByRole("button", { name: "フォロー" });
 		expect(follow).toBeEnabled();
@@ -29,7 +29,7 @@ describe("FollowButton", () => {
 	});
 
 	it("フォローしていれば「フォロー中」を出し、押すとフォローの解除を送る", async () => {
-		const { user } = setup({ is_following: true, can_follow: true });
+		const { user } = setup({ isFollowing: true, canFollow: true });
 
 		await user.click(screen.getByRole("button", { name: "フォロー中" }));
 
@@ -40,7 +40,7 @@ describe("FollowButton", () => {
 
 	it("送っているあいだは、もう一度は押せない", async () => {
 		server.respond = () => new Promise<Response>(() => {});
-		const { user } = setup({ is_following: false, can_follow: true });
+		const { user } = setup({ isFollowing: false, canFollow: true });
 		const follow = screen.getByRole("button", { name: "フォロー" });
 
 		await user.click(follow);
@@ -51,7 +51,7 @@ describe("FollowButton", () => {
 	});
 
 	it("フォローできない相手には、ボタンを出さない", () => {
-		setup({ is_following: false, can_follow: false });
+		setup({ isFollowing: false, canFollow: false });
 
 		expect(screen.queryByRole("button")).toBeNull();
 	});

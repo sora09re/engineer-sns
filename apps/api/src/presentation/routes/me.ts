@@ -5,7 +5,6 @@ import type { HttpAppDeps } from "../http-app";
 import { jsonBody } from "../middleware/json-body";
 import { requireAccount } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
-import { toLoginUserResponse } from "../responses";
 
 const optionalText = z
 	.string()
@@ -22,7 +21,7 @@ const userValuesSchema = z.object({
 	bio: optionalText,
 	location: optionalText,
 	website: optionalText,
-	profile_image_url: optionalText,
+	profileImageUrl: optionalText,
 });
 
 const invalidBodyMessage = "入力の形式が正しくありません。";
@@ -32,7 +31,7 @@ const registerBody = jsonBody(userValuesSchema, invalidBodyMessage);
 const updateBody = jsonBody(userValuesSchema.partial(), invalidBodyMessage);
 
 const profileImageBody = jsonBody(
-	z.object({ content_type: z.string(), size: z.number() }),
+	z.object({ contentType: z.string(), size: z.number() }),
 	invalidBodyMessage,
 );
 
@@ -42,31 +41,27 @@ export const meRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 		.use(requireAccount(verifyAccessToken))
 		.get("/", async (c) => {
 			const user = await useCases.getCurrentUser(c.var.accountId);
-			return c.json(user && toLoginUserResponse(user));
+			return c.json(user);
 		})
 		.post("/", registerBody, async (c) => {
-			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.registerUser({
 				accountId: c.var.accountId,
-				values: { ...rest, profileImageUrl: profile_image_url },
+				values: c.req.valid("json"),
 			});
-			return c.json(toLoginUserResponse(user), 201);
+			return c.json(user, 201);
 		})
 		.patch("/", updateBody, loginUser, async (c) => {
-			const { profile_image_url, ...rest } = c.req.valid("json");
 			const user = await useCases.updateCurrentUser({
 				accountId: c.var.accountId,
-				values: { ...rest, profileImageUrl: profile_image_url },
+				values: c.req.valid("json"),
 			});
-			return c.json(toLoginUserResponse(user));
+			return c.json(user);
 		})
 		.post("/profile-image", profileImageBody, async (c) => {
-			const { content_type, size } = c.req.valid("json");
 			const target = await useCases.issueProfileImageUpload({
 				accountId: c.var.accountId,
-				contentType: content_type,
-				size,
+				...c.req.valid("json"),
 			});
-			return c.json({ upload_url: target.uploadUrl, public_url: target.publicUrl }, 201);
+			return c.json(target, 201);
 		});
 };

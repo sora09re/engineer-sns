@@ -17,7 +17,7 @@ const blank: UserValues = {
 	email: "new@example.com",
 	location: null,
 	name: "新規 太郎",
-	profile_image_url: null,
+	profileImageUrl: null,
 	username: "",
 	website: null,
 };
