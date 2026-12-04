@@ -3,8 +3,8 @@ export { jsonQuery } from "./json-query";
 export {
 	api,
 	type LoginUser,
-	type PostType,
-	type ProfileType,
+	type PostView,
+	type UserProfile,
 	type UserValues,
 	type UserView,
 } from "./http";

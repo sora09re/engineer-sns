@@ -7,15 +7,15 @@ import {
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { PostType } from "@/shared/api";
+import type { PostView } from "@/shared/api";
 import { renderWithApp, server } from "@/shared/testing";
 
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
 
 vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
-const post: PostType = {
-	id: "00000000-0000-0000-0000-000000000001" as PostType["id"],
+const post: PostView = {
+	id: "00000000-0000-0000-0000-000000000001" as PostView["id"],
 	commentCount: 3,
 	likeCount: 0,
 	isLiked: false,
@@ -24,7 +24,7 @@ const post: PostType = {
 	createdAt: "2026-01-01T00:00:00Z",
 	parentPostId: null,
 	author: {
-		id: "00000000-0000-0000-0000-000000000002" as PostType["author"]["id"],
+		id: "00000000-0000-0000-0000-000000000002" as PostView["author"]["id"],
 		bio: null,
 		location: null,
 		name: "Alice",

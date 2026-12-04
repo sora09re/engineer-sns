@@ -3,14 +3,14 @@ import { IconMessageCircle2, IconThumbUp } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 
 import { useToggleLike } from "../api/useToggleLike";
-import type { PostType } from "@/shared/api";
+import type { PostView } from "@/shared/api";
 
 import { notifyMutation } from "@/shared/lib";
 
 import classes from "./PostActionsButtonGroup.module.css";
 
 interface PostActionsButtonGroupProps {
-	post: PostType;
+	post: PostView;
 }
 
 export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) => {
