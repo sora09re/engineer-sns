@@ -1,4 +1,3 @@
-import { createComment } from "./create-comment";
 import { createPost } from "./create-post";
 import { deletePost } from "./delete-post";
 import { followUser } from "./follow-user";
@@ -41,7 +40,6 @@ export const createUseCases = (ports: Ports) => {
 		getUserPosts: getUserPosts(ports),
 		searchPosts: searchPosts(ports),
 		createPost: createPost(ports),
-		createComment: createComment(ports),
 		deletePost: deletePost(ports),
 		likePost: likePost(ports),
 		unlikePost: unlikePost(ports),

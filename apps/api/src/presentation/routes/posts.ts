@@ -46,10 +46,10 @@ export const postsRoutes = ({ verifyAccessToken, useCases }: HttpAppDeps) => {
 		})
 		.post("/:postId/comments", postIdParam, postBody, loginUser, async (c) => {
 			const { content } = c.req.valid("json");
-			const comment = await useCases.createComment({
+			const comment = await useCases.createPost({
 				accountId: c.var.accountId,
-				postId: c.req.valid("param").postId,
 				content,
+				parentPostId: c.req.valid("param").postId,
 			});
 			return c.json(toPostResponse(comment), 201);
 		})
