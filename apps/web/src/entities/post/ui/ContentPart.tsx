@@ -19,7 +19,7 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 				<Box style={{ position: "absolute", right: 10, top: 10 }}>
 					<CopyButton value={value} />
 				</Box>
-				<SyntaxHighlighter language={part.language ?? "htmlbars"} style={monokaiSublime}>
+				<SyntaxHighlighter language={part.language ?? "plaintext"} style={monokaiSublime}>
 					{value}
 				</SyntaxHighlighter>
 			</Box>

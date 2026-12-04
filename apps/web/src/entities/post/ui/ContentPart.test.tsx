@@ -14,4 +14,16 @@ describe("ContentPart", () => {
 
 		expect(screen.getByText(/一行目/)).toHaveStyle({ whiteSpace: "pre-wrap" });
 	});
+
+	it("言語の指定がないコードは、色分けせずにそのまま見せる", () => {
+		render(
+			<MantineProvider>
+				<ContentPart
+					part={{ type: "code", content: "<div>{{ name }}</div>", language: null, offset: 0 }}
+				/>
+			</MantineProvider>,
+		);
+
+		expect(screen.getByText("<div>{{ name }}</div>")).toBeInTheDocument();
+	});
 });
