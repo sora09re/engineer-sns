@@ -2,7 +2,7 @@ import { type JWTVerifyGetKey, jwtVerify } from "jose";
 import { z } from "zod";
 
 import type { AccessTokenVerifier } from "../../application/ports";
-import type { UserId } from "../../domain/user";
+import type { AccountId } from "../../domain/account";
 
 export const createAccessTokenVerifier = (
 	jwks: JWTVerifyGetKey,
@@ -14,6 +14,6 @@ export const createAccessTokenVerifier = (
 			() => null,
 		);
 		const accountId = z.guid().safeParse(payload?.sub);
-		return accountId.success ? { accountId: accountId.data as UserId } : null;
+		return accountId.success ? { accountId: accountId.data as AccountId } : null;
 	};
 };

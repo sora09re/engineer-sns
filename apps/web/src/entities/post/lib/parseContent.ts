@@ -16,7 +16,7 @@ export const parseContent = (content: string): ParsedContent[] => {
 			return { type: "text", content: part, offset: partOffset };
 		}
 
-		const match = part.match(/^([a-zA-Z0-9]+)\n/);
+		const match = part.match(/^([^\s`]+)[ \t]*\n/);
 		return {
 			type: "code",
 			content: match ? part.replace(match[0], "") : part,

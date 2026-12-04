@@ -1,11 +1,13 @@
 import type { UserId } from "../domain/user";
-import type { PostRepository, PostSummary } from "./ports";
+import type { PostRepository } from "./ports";
+import { type PostView, viewPost } from "./post-view";
 
 export const searchPosts = (deps: { posts: PostRepository }) => {
-	return async (input: { accountId: UserId; keyword: string }): Promise<PostSummary[]> => {
+	return async (input: { viewerId: UserId | null; keyword: string }): Promise<PostView[]> => {
 		if (!input.keyword.trim()) {
 			return [];
 		}
-		return deps.posts.searchTopLevel(input.keyword, input.accountId);
+		const posts = await deps.posts.searchTopLevel(input.keyword, input.viewerId);
+		return posts.map(viewPost(input.viewerId));
 	};
 };

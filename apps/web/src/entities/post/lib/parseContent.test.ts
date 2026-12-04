@@ -45,6 +45,32 @@ describe("parseContent", () => {
 		]);
 	});
 
+	it.each([
+		["c++", "```c++\nint a;\n```"],
+		["objective-c", "```objective-c\nint a;\n```"],
+		["c#", "```c#\nint a;\n```"],
+		["ts", "```ts  \nint a;\n```"],
+	])(
+		"記号を含む言語名や、後ろに空白のある言語名（%s）も言語として取り除く",
+		(expected, content) => {
+			expect(parseContent(content)[1]).toEqual({
+				content: "int a;\n",
+				language: expected,
+				offset: 3,
+				type: "code",
+			});
+		},
+	);
+
+	it("1 行目に空白をはさむコードブロックは、1 行目を言語にしない", () => {
+		expect(parseContent("```const a = 1;\n```")[1]).toEqual({
+			content: "const a = 1;\n",
+			language: null,
+			offset: 3,
+			type: "code",
+		});
+	});
+
 	it("言語の指定がないコードブロックは、前のコードブロックの言語を引き継がない", () => {
 		const parts = parseContent("```ts\na\n```\n```\nb\n```");
 		const languages = parts.flatMap((part) => (part.type === "code" ? [part.language] : []));
@@ -69,13 +95,14 @@ const plain = fc
 	.map((s) => {
 		return s.replaceAll("`", "'");
 	});
-const language = fc.stringMatching(/^[a-zA-Z0-9]{1,8}$/);
+const language = fc.stringMatching(/^[a-zA-Z0-9+#.-]{1,12}$/);
 const codeBlock = fc.oneof(
-	fc.record({ language, body: plain }),
+	fc.record({ language, padding: fc.constantFrom("", " ", "\t "), body: plain }),
 	fc.record({
 		language: fc.constant(""),
+		padding: fc.constant(""),
 		body: plain.filter((body) => {
-			return !/^[a-zA-Z0-9]+\n/.test(body);
+			return !/^[^\s`]+[ \t]*\n/.test(body);
 		}),
 	}),
 );
@@ -86,10 +113,15 @@ const document = fc.record({
 });
 
 type Document = typeof document extends fc.Arbitrary<infer T> ? T : never;
+type CodeBlock = typeof codeBlock extends fc.Arbitrary<infer T> ? T : never;
+
+const heading = (code: CodeBlock) => {
+	return code.language ? `${code.language}${code.padding}\n` : "";
+};
 
 const render = ({ head, blocks, unclosed }: Document) => {
-	const opening = (code: { language: string; body: string }) => {
-		return `${fence}${code.language ? `${code.language}\n` : ""}${code.body}`;
+	const opening = (code: CodeBlock) => {
+		return `${fence}${heading(code)}${code.body}`;
 	};
 	return (
 		head +
@@ -114,8 +146,8 @@ const expectedParts = ({ head, blocks, unclosed }: Document) => {
 		parts.push({ type, content, language, offset });
 		offset += raw.length + fence.length;
 	};
-	const pushCode = (code: { language: string; body: string }) => {
-		const raw = `${code.language ? `${code.language}\n` : ""}${code.body}`;
+	const pushCode = (code: CodeBlock) => {
+		const raw = `${heading(code)}${code.body}`;
 		push("code", raw, code.body, code.language || null);
 	};
 	push("text", head, head);

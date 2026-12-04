@@ -22,7 +22,9 @@ const blank: UserValues = {
 	website: null,
 };
 
-const setup = (props: { initialValues?: UserValues; withEmail?: boolean } = {}) => {
+const setup = (
+	props: { initialValues?: UserValues; withEmail?: boolean; applyAccept?: boolean } = {},
+) => {
 	const onSubmit = vi.fn();
 	render(
 		<MantineProvider>
@@ -38,15 +40,19 @@ const setup = (props: { initialValues?: UserValues; withEmail?: boolean } = {}) 
 	return {
 		onSubmit,
 		submit: screen.getByRole("button", { name: "送信" }),
-		user: userEvent.setup(),
+		user: userEvent.setup({ applyAccept: props.applyAccept ?? true }),
 	};
 };
 
 describe("UserValuesForm", () => {
-	it("ルールを満たさない間は理由を表示して送信できず、満たすと送信できる", async () => {
+	it("ルールを満たさない間は送信できず、理由は欄に触れてから表示し、満たすと送信できる", async () => {
 		const { onSubmit, submit, user } = setup();
-		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 		expect(submit).toBeDisabled();
+
+		await user.click(screen.getByLabelText(/ユーザーネーム/));
+		await user.tab();
+		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
 
 		await user.type(screen.getByLabelText(/ユーザーネーム/), "taro");
 		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -59,10 +65,17 @@ describe("UserValuesForm", () => {
 		});
 	});
 
-	it("Enter で送るときも、ルールを満たさなければ送信しない", async () => {
+	it("触れていない欄の理由は、ほかの欄を直しているあいだは出さない", async () => {
+		const { user } = setup();
+		await user.type(screen.getByLabelText(/^名前/), "次郎");
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+	});
+
+	it("Enter で送ろうとしたら、ルールを満たさない理由を出して送信しない", async () => {
 		const { onSubmit, user } = setup();
-		await user.type(screen.getByLabelText(/名前/), "{Enter}");
+		await user.type(screen.getByLabelText(/^名前/), "{Enter}");
 		expect(onSubmit).not.toHaveBeenCalled();
+		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
 	});
 
 	it("メールアドレスの欄を出さないときは、初期値のメールアドレスをそのまま送る", async () => {
@@ -119,5 +132,27 @@ describe("UserValuesForm", () => {
 			imageFile: file,
 			values: { ...blank, username: "taro" },
 		});
+	});
+
+	it("大きすぎる画像を選ぶと理由を出し、送信に含めない", async () => {
+		const { onSubmit, user } = setup({ initialValues: { ...blank, username: "taro" } });
+		const file = new File([new Uint8Array(3 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
+
+		await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, file);
+		expect(await screen.findByRole("alert")).toHaveTextContent("画像は3MBまでです。");
+
+		await user.click(screen.getByRole("button", { name: "送信" }));
+		expect(onSubmit).toHaveBeenCalledWith({
+			imageFile: null,
+			values: { ...blank, username: "taro" },
+		});
+	});
+
+	it("画像でないファイルを選ぶと理由を出す", async () => {
+		const { user } = setup({ initialValues: { ...blank, username: "taro" }, applyAccept: false });
+		const file = new File(["text"], "note.txt", { type: "text/plain" });
+
+		await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, file);
+		expect(await screen.findByRole("alert")).toHaveTextContent("対応していない画像形式です。");
 	});
 });

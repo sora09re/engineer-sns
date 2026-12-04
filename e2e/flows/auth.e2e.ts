@@ -23,8 +23,12 @@ test("ユーザーのないアカウントは新規ユーザー登録をして�
 	await expect(browser).toHaveTitle("ユーザー新規登録 | Engineer-SNS");
 
 	const submit = screen.getByRole("button", "送信");
-	await expect(screen.getByRole("alert")).toHaveText("名前を入力してください。");
 	await expect(submit).toBeDisabled();
+	await expect(screen.getByRole("alert")).toBeHidden();
+
+	await screen.getByLabel("名前").click();
+	await screen.getByLabel("ユーザーネーム").click();
+	await expect(screen.getByRole("alert")).toHaveText("名前を入力してください。");
 
 	await screen.getByLabel("名前").fill("新規 太郎");
 	await screen.getByLabel("ユーザーネーム").fill(user.username);

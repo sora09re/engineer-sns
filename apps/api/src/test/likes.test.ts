@@ -78,15 +78,4 @@ describe("DELETE /api/posts/:postId/like", () => {
 			expect(await likeOf(other.id)).toEqual({ isLiked: true, likeCount: 1 });
 		});
 	});
-
-	test("ユーザーのないアカウントでも、外すいいねがないので 204", async () => {
-		await withRollback(async (db) => {
-			const { send, post } = await setup(db);
-			const accountWithoutUser = crypto.randomUUID();
-
-			const res = await send("DELETE", `/api/posts/${post.id}/like`, accountWithoutUser);
-
-			expect(res.status).toBe(204);
-		});
-	});
 });

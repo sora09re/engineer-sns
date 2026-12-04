@@ -1,9 +1,14 @@
 import type { UserId } from "../domain/user";
-import type { FollowRepository, PostRepository, PostSummary } from "./ports";
+import type { FollowRepository, PostRepository } from "./ports";
+import { type PostView, viewPost } from "./post-view";
 
 export const getTimeline = (deps: { follows: FollowRepository; posts: PostRepository }) => {
-	return async (accountId: UserId): Promise<PostSummary[]> => {
-		const followeeIds = await deps.follows.findFolloweeIds(accountId);
-		return deps.posts.findTopLevelByAuthors([accountId, ...followeeIds], accountId);
+	return async (viewerId: UserId | null): Promise<PostView[]> => {
+		if (viewerId === null) {
+			return [];
+		}
+		const followeeIds = await deps.follows.findFolloweeIds(viewerId);
+		const posts = await deps.posts.findTopLevelByAuthors([viewerId, ...followeeIds], viewerId);
+		return posts.map(viewPost(viewerId));
 	};
 };

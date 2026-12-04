@@ -1,10 +1,16 @@
 import { asc, eq, ilike, or, sql } from "drizzle-orm";
 
 import type { UserRepository } from "../../application/ports";
+import type { AccountId } from "../../domain/account";
+import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { write } from "./write";
+
+const userIdOfAccount = (accountId: AccountId) => {
+	return accountId as string as UserId;
+};
 
 const outerUserId = sql`${users}.${sql.identifier("id")}`;
 
@@ -12,12 +18,11 @@ const followOrder = [asc(follows.createdAt), asc(users.username)];
 
 export const createUserRepository = (db: Db): UserRepository => {
 	return {
-		exists: async (userId) => {
-			const rows = await db.select({ id: users.id }).from(users).where(eq(users.id, userId));
-			return rows.length > 0;
-		},
-		findById: async (userId) => {
-			const [user] = await db.select().from(users).where(eq(users.id, userId));
+		findByAccountId: async (accountId) => {
+			const [user] = await db
+				.select()
+				.from(users)
+				.where(eq(users.id, userIdOfAccount(accountId)));
 			return user ?? null;
 		},
 		findProfile: async (userId) => {
@@ -73,8 +78,13 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.orderBy(asc(users.username));
 			return rows;
 		},
-		create: async (values) => {
-			const [user] = await write(db, (tx) => tx.insert(users).values(values).returning());
+		create: async (accountId, values) => {
+			const [user] = await write(db, (tx) => {
+				return tx
+					.insert(users)
+					.values({ ...values, id: userIdOfAccount(accountId) })
+					.returning();
+			});
 			return user!;
 		},
 		update: async (userId, values) => {

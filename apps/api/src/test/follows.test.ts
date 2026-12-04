@@ -105,20 +105,6 @@ describe("DELETE /api/users/:userId/follow", () => {
 	});
 });
 
-describe("ユーザーのないアカウント（新規ユーザー登録の前）", () => {
-	test("DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
-		await withRollback(async (db) => {
-			const { send, target, isFollowing } = await setup(db);
-			const accountWithoutUser = crypto.randomUUID();
-
-			const res = await send("DELETE", `/api/users/${target.id}/follow`, accountWithoutUser);
-
-			expect(res.status).toBe(204);
-			expect(await isFollowing(accountWithoutUser, target.id)).toBe(false);
-		});
-	});
-});
-
 describe("一覧の並び順", () => {
 	test("フォローした順（古い順）に並ぶ", async () => {
 		await withRollback(async (db) => {

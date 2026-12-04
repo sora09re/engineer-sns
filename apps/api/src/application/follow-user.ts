@@ -4,8 +4,8 @@ import { ValidationError } from "./errors";
 import type { FollowRepository } from "./ports";
 
 export const followUser = (deps: { follows: FollowRepository }) => {
-	return async (input: { accountId: UserId; userId: UserId }): Promise<void> => {
-		const follow = { followerId: input.accountId, followeeId: input.userId };
+	return async (input: { loginUserId: UserId; userId: UserId }): Promise<void> => {
+		const follow = { followerId: input.loginUserId, followeeId: input.userId };
 		if (isSelfFollow(follow)) {
 			throw new ValidationError("自分はフォローできません。");
 		}

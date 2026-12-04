@@ -14,10 +14,6 @@
 		"vrt": "e2e run e2e/vrt",
 		"vrt:update": "e2e run e2e/vrt --update-snapshots"
 	},
-	"dependencies": {
-		"@engineer-sns/api": "workspace:*",
-		"hono": "^4.13.18"
-	},
 	"devDependencies": {
 		"@e2e-dev/core": "0.26.1",
 		"@e2e-dev/web": "0.17.2",

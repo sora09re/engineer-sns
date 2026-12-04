@@ -1,7 +1,7 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import type { PostRepository, PostSummary } from "../../application/ports";
-import { type PostId, canDeletePost } from "../../domain/post";
+import type { PostId } from "../../domain/post";
 import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
@@ -11,9 +11,9 @@ import { write } from "./write";
 const findSummaries = async (
 	db: Db,
 	where: SQL | undefined,
-	viewerId: UserId,
+	viewerId: UserId | null,
 ): Promise<PostSummary[]> => {
-	const rows = await db
+	return db
 		.select({
 			post: posts,
 			author: users,
@@ -25,19 +25,18 @@ const findSummaries = async (
 				sql<number>`(select count(*) from ${likes} as l where l.post_id = ${posts.id})`.mapWith(
 					Number,
 				),
-			isLiked: sql<boolean>`exists (select 1 from ${likes} as l where l.post_id = ${posts.id} and l.user_id = ${viewerId})`,
+			isLiked:
+				viewerId === null
+					? sql<boolean>`false`
+					: sql<boolean>`exists (select 1 from ${likes} as l where l.post_id = ${posts.id} and l.user_id = ${viewerId})`,
 		})
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
 		.where(where)
 		.orderBy(desc(posts.createdAt));
-
-	return rows.map((row) => {
-		return { ...row, canDelete: canDeletePost(row.post, viewerId) };
-	});
 };
 
-const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId) => {
+const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {
 	const [summary] = await findSummaries(db, eq(posts.id, postId), viewerId);
 	return summary ?? null;
 };

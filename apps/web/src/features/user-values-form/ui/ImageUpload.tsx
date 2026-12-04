@@ -1,11 +1,11 @@
 import { Center, Group, Image } from "@mantine/core";
 import { Dropzone } from "@mantine/dropzone";
 
-import { PROFILE_IMAGE_MAX_SIZE, PROFILE_IMAGE_MIME_TYPES } from "@engineer-sns/shared/rules";
+import { PROFILE_IMAGE_MIME_TYPES } from "@engineer-sns/shared/rules";
 
 interface ImageUploadProps {
 	imageUrl: string | null;
-	onDrop: (acceptedFiles: File[]) => void;
+	onSelect: (file: File) => void;
 }
 
 const PlaceholderIcon = () => {
@@ -28,11 +28,16 @@ const PlaceholderIcon = () => {
 	);
 };
 
-export const ImageUpload: React.FC<ImageUploadProps> = ({ imageUrl, onDrop }) => {
+export const ImageUpload: React.FC<ImageUploadProps> = ({ imageUrl, onSelect }) => {
 	return (
 		<Dropzone
-			onDrop={onDrop}
-			maxSize={PROFILE_IMAGE_MAX_SIZE}
+			onDropAny={(files, rejections) => {
+				const file = files[0] ?? rejections[0]?.file;
+				if (file) {
+					onSelect(file);
+				}
+			}}
+			onDrop={() => {}}
 			accept={[...PROFILE_IMAGE_MIME_TYPES]}
 			style={{ border: 0, height: 120, padding: 0, width: 120 }}
 		>

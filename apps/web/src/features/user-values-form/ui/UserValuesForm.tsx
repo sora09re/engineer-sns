@@ -1,7 +1,7 @@
 import { Button, Flex, Grid, Group, Text, TextInput, Textarea } from "@mantine/core";
 import { useEffect, useState } from "react";
 
-import { BIO_MAX_LENGTH, findUserValuesError } from "@engineer-sns/shared/rules";
+import { BIO_MAX_LENGTH, findUserValuesError, parseProfileImage } from "@engineer-sns/shared/rules";
 
 import type { UserValues } from "@/shared/api";
 
@@ -17,6 +17,15 @@ interface UserValuesFormProps {
 }
 
 type TextField = Exclude<keyof UserValues, "profileImageUrl">;
+
+const textFields: readonly TextField[] = [
+	"name",
+	"username",
+	"email",
+	"bio",
+	"location",
+	"website",
+];
 
 const usePreviewUrl = (imageFile: File | null) => {
 	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -42,15 +51,40 @@ export const UserValuesForm = ({
 	onSubmit,
 }: UserValuesFormProps) => {
 	const [values, setValues] = useState<UserValues>(initialValues);
+	const [touched, setTouched] = useState<ReadonlySet<TextField>>(new Set());
 	const [imageFile, setImageFile] = useState<File | null>(null);
+	const [imageError, setImageError] = useState<string | null>(null);
 	const previewUrl = usePreviewUrl(imageFile);
 	const valuesError = findUserValuesError(values);
+	const touchedError = findUserValuesError(
+		Object.fromEntries([...touched].map((field) => [field, values[field]])),
+	);
+
+	const touch = (field: TextField) => {
+		setTouched((prev) => {
+			return prev.has(field) ? prev : new Set([...prev, field]);
+		});
+	};
+
+	const selectImage = (file: File) => {
+		const image = parseProfileImage({ contentType: file.type, size: file.size });
+		if (!image.ok) {
+			setImageError(image.error);
+			return;
+		}
+		setImageError(null);
+		setImageFile(file);
+	};
 
 	const bind = (field: TextField) => {
 		return {
 			value: values[field] ?? "",
+			onBlur: () => {
+				touch(field);
+			},
 			onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 				const value = event.currentTarget.value;
+				touch(field);
 				setValues((prev) => {
 					return { ...prev, [field]: value };
 				});
@@ -66,15 +100,20 @@ export const UserValuesForm = ({
 					onSubmit({ imageFile, values });
 				}
 			}}
+			onKeyDown={(event) => {
+				if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+					setTouched(new Set(textFields));
+				}
+			}}
 		>
 			<Flex justify="center">
-				<ImageUpload
-					onDrop={(files) => {
-						setImageFile(files[0] ?? null);
-					}}
-					imageUrl={previewUrl || values.profileImageUrl}
-				/>
+				<ImageUpload onSelect={selectImage} imageUrl={previewUrl || values.profileImageUrl} />
 			</Flex>
+			{imageError && (
+				<Text c="red" size="sm" role="alert" ta="center" mt={5}>
+					{imageError}
+				</Text>
+			)}
 			<Grid>
 				<Grid.Col style={{ marginTop: 5 }}>
 					<TextInput label="名前" placeholder="Your name" withAsterisk {...bind("name")} />
@@ -112,9 +151,9 @@ export const UserValuesForm = ({
 					<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
 				</Grid.Col>
 			</Grid>
-			{valuesError && (
+			{touchedError && (
 				<Text c="red" size="sm" role="alert" style={{ marginTop: 15 }}>
-					{valuesError}
+					{touchedError}
 				</Text>
 			)}
 			<Group justify="flex-end" style={{ marginTop: 15 }}>

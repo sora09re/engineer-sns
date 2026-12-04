@@ -202,13 +202,6 @@ packageExtensionsChecksum: sha256-LIuyZmUFvoHtZEE9bSvVmnbVuviJHNzUCNP/8+MEwpc=
 importers:
 
   .:
-    dependencies:
-      '@engineer-sns/api':
-        specifier: workspace:*
-        version: link:apps/api
-      hono:
-        specifier: ^4.13.18
-        version: 4.13.18
     devDependencies:
       '@e2e-dev/core':
         specifier: 0.26.1

@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 
 interface DateFormatProps {
-	date: Date | string;
+	date: string;
 }
 
 export const DateFormat = ({ date: value }: DateFormatProps) => {
