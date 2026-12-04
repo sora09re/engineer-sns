@@ -4,7 +4,6 @@ import type { PostId } from "../domain/post";
 import { createPost } from "./create-post";
 import { deletePost } from "./delete-post";
 import { followUser } from "./follow-user";
-import { getFollowees, getFollowers } from "./get-follows";
 import { getPost } from "./get-post";
 import { getTimeline } from "./get-timeline";
 import { getUserProfile } from "./get-user-profile";
@@ -21,6 +20,7 @@ import { registerUser } from "./register-user";
 import { searchPosts } from "./search-posts";
 import { searchUsers } from "./search-users";
 import { updateLoginUser } from "./update-login-user";
+import { type UserView, viewUsers } from "./user-view";
 
 export type Ports = {
 	follows: FollowRepository;
@@ -57,8 +57,14 @@ export const createUseCases = (ports: Ports) => {
 		unfollowUser: (input: { loginUserId: UserId; userId: UserId }): Promise<void> => {
 			return ports.follows.remove({ followerId: input.loginUserId, followeeId: input.userId });
 		},
-		getFollowers: getFollowers(ports),
-		getFollowees: getFollowees(ports),
+		getFollowers: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
+			const users = await ports.users.findFollowersOf(input.userId);
+			return viewUsers(ports, { viewerId: input.viewerId, users });
+		},
+		getFollowees: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
+			const users = await ports.users.findFolloweesOf(input.userId);
+			return viewUsers(ports, { viewerId: input.viewerId, users });
+		},
 		getLoginUser: (accountId: AccountId): Promise<User | null> => {
 			return ports.users.findByAccountId(accountId);
 		},
