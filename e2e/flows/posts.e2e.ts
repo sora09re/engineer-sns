@@ -59,6 +59,43 @@ test("コードブロックはハイライトして表示する", async ({ scree
 	expect(await browser.locator(`${code} span`).count()).toBeGreaterThan(1);
 });
 
+test("投稿のカードの中のコードやメニューやいいねを押しても、投稿の詳細には行かない", async ({
+	screen,
+	browser,
+}) => {
+	const content = uniqueText("カードの中の操作");
+	const form = screen.getByRole("main");
+	await form.getByPlaceholder("今どうしてる？").fill(`${content}\n\`\`\`ts\nconst x = 1;\n\`\`\``);
+	await form.getByRole("button", "投稿する").click();
+	const card = postCard(screen, content);
+
+	await browser.locator(`article:has-text(${JSON.stringify(content)}) pre`).click();
+	await card.getByRole("button", "投稿メニュー").click();
+	await screen.getByRole("menuitem", "削除").click();
+	await screen.getByRole("dialog").getByRole("button", "キャンセル").click();
+	await expect(screen.getByRole("dialog")).toHaveCount(0);
+	await card.getByRole("button", "いいね").click();
+	await expect(card.getByRole("button", "いいねを取り消す")).toHaveText("1");
+
+	await expect(browser).toHaveURL(/\/$/);
+});
+
+test("投稿のカードで投稿者の名前を押すとプロフィール、本文を押すと投稿の詳細に行く", async ({
+	app,
+	screen,
+	browser,
+}) => {
+	const content = await postFromHome(screen, "カードの行き先");
+
+	await postCard(screen, content).getByRole("link").first().click();
+	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
+	await expect(browser).toHaveURL(/\/profile\/[0-9a-f-]+$/);
+
+	await app.open("/");
+	await postCard(screen, content).getByText(content).click();
+	await expect(browser).toHaveURL(/\/posts\/[0-9a-f-]+$/);
+});
+
 test("いいねを付けて外せる。再読み込みしても残る", async ({ screen, browser }) => {
 	const content = await postFromHome(screen, "いいね");
 	const card = postCard(screen, content);
