@@ -57,3 +57,32 @@ test("ログアウトするとログインページに戻り、ログインが�
 	await app.open("/search");
 	await expect(browser).toHaveURL(/\/auth\/signin$/);
 });
+
+test("ユーザーのあるアカウントがログインや新規ユーザー登録のページを開くと、ホームに送られる", async ({
+	app,
+	browser,
+	createUser,
+	signIn,
+}) => {
+	const user = await createUser();
+	await signIn(user);
+
+	for (const path of ["/auth/signin", "/auth/new-user", "/auth/callback"]) {
+		await app.open(path);
+		await expect(browser).toHaveURL(/\/$/);
+		await expect(browser).toHaveTitle("ホーム | Engineer-SNS");
+	}
+});
+
+test("ユーザーのないアカウントがログインページを開くと、新規ユーザー登録に送られる", async ({
+	app,
+	browser,
+	createUser,
+	signIn,
+}) => {
+	const user = await createUser({ withProfile: false });
+	await signIn(user);
+
+	await app.open("/auth/signin");
+	await expect(browser).toHaveURL(/\/auth\/new-user$/);
+});
