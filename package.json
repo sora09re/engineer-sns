@@ -9,7 +9,7 @@
 		"fix": "vp check --fix",
 		"typecheck": "tsc -p . && pnpm -r typecheck",
 		"test": "pnpm -r test",
-		"mutation": "pnpm -r --workspace-concurrency=1 mutation",
+		"oracles": "pnpm -r --workspace-concurrency=1 oracles",
 		"e2e": "e2e run e2e/flows",
 		"vrt": "e2e run e2e/vrt",
 		"vrt:update": "e2e run e2e/vrt --update-snapshots"

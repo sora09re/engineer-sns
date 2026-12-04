@@ -52,7 +52,7 @@ pnpm workspace のモノレポ。
 pnpm check      # format / lint
 pnpm typecheck  # 型チェック（全パッケージ）
 pnpm test       # 単体テスト。API のテストは apps/api/.env.local の DATABASE_URL（ローカルの DB のみ）に対して、テストごとにロールバックして動く
-pnpm mutation   # Mutation Testing（Stryker）。packages/shared と apps/web の純粋なロジックが対象。結果は各パッケージの reports/mutation/index.html
+pnpm oracles    # oracle テスト（@tanstack/oracles）をミュータントと合わせて流す。packages/shared の rules と apps/web の parseContent が対象。最後の行に出るパスに報告（summary.md）がある
 ```
 
 スキーマを変えたら（`supabase/migrations` に SQL を足したら）、`apps/api/src/infrastructure/db/schema.ts` も合わせて直す。直し忘れて列の名前・型・NOT NULL がずれると、`pnpm test` の `apps/api/src/test/schema.test.ts` が落ちる。

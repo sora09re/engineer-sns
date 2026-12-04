@@ -5,7 +5,6 @@ overrides:
   "@types/react": 19.3.0
   vite@*: "catalog:"
   vitest@*: "catalog:"
-  "@stryker-mutator/core>minimatch": ^11.0.8
   typed-rest-client>qs: ^6.16.1
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@1.6.0
@@ -18,10 +17,6 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     vitest: "*"
-packageExtensions:
-  "@stryker-mutator/core":
-    dependencies:
-      typescript: "5.9.3"
 allowBuilds:
   esbuild: false
 permissions:
@@ -31,3 +26,7 @@ permissions:
     skills: false
   e2e:
     skills: false
+  "@tanstack/oracles":
+    skills: false
+minimumReleaseAgeExclude:
+  - "@tanstack/oracles@0.0.1"
