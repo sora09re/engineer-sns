@@ -1,8 +1,8 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
 import type { PostRepository } from "../../application/ports";
-import type { PostRecord } from "../../application/post-summary";
-import type { Post } from "../../domain/post";
+import type { PostSummary } from "../../application/post-summary";
+import { type Post, canDeletePost } from "../../domain/post";
 import type { Db } from "../db/client";
 import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
@@ -22,7 +22,7 @@ const findSummaries = async (
 	db: Db,
 	where: SQL | undefined,
 	viewerId: string,
-): Promise<PostRecord[]> => {
+): Promise<PostSummary[]> => {
 	const rows = await db
 		.select({
 			post: posts,
@@ -42,8 +42,16 @@ const findSummaries = async (
 		.where(where)
 		.orderBy(desc(posts.createdAt));
 
-	return rows.map(({ post, user, commentCount, likeCount, isLiked }) => {
-		return { post: toPost(post), author: toUser(user), commentCount, likeCount, isLiked };
+	return rows.map(({ post: row, user, commentCount, likeCount, isLiked }) => {
+		const post = toPost(row);
+		return {
+			post,
+			author: toUser(user),
+			commentCount,
+			likeCount,
+			isLiked,
+			canDelete: canDeletePost(post, viewerId),
+		};
 	});
 };
 

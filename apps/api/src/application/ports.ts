@@ -1,6 +1,6 @@
 import type { Post } from "../domain/post";
 import type { User, UserValues } from "../domain/user";
-import type { PostRecord } from "./post-summary";
+import type { PostSummary } from "./post-summary";
 import type { UserProfileRecord } from "./user-profile";
 
 export type FollowRepository = {
@@ -24,16 +24,16 @@ export type UserRepository = {
 
 export type PostRepository = {
 	findById: (postId: string) => Promise<Post | null>;
-	findSummaryById: (postId: string, viewerId: string) => Promise<PostRecord | null>;
-	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostRecord[]>;
-	findCommentsOf: (postId: string, viewerId: string) => Promise<PostRecord[]>;
-	findByAuthor: (authorId: string, viewerId: string) => Promise<PostRecord[]>;
-	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostRecord[]>;
+	findSummaryById: (postId: string, viewerId: string) => Promise<PostSummary | null>;
+	findTopLevelByAuthors: (authorIds: string[], viewerId: string) => Promise<PostSummary[]>;
+	findCommentsOf: (postId: string, viewerId: string) => Promise<PostSummary[]>;
+	findByAuthor: (authorId: string, viewerId: string) => Promise<PostSummary[]>;
+	searchTopLevel: (keyword: string, viewerId: string) => Promise<PostSummary[]>;
 	create: (values: {
 		authorId: string;
 		content: string;
 		parentPostId?: string;
-	}) => Promise<PostRecord>;
+	}) => Promise<PostSummary>;
 	delete: (postId: string) => Promise<void>;
 };
 
