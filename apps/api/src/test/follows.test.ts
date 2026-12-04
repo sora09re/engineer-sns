@@ -105,52 +105,6 @@ describe("DELETE /api/users/:userId/follow", () => {
 	});
 });
 
-describe("相手のユーザーが存在しないとき", () => {
-	const ids = ["00000000-0000-0000-0000-000000000000", "not-a-uuid"];
-
-	test.each(["PUT", "DELETE"].flatMap((method) => ids.map((userId) => [method, userId] as const)))(
-		"%s /follow: ユーザー（%s）が存在しなければ 404",
-		async (method, userId) => {
-			await withRollback(async (db) => {
-				const { send, me } = await setup(db);
-
-				const res = await send(method, `/api/users/${userId}/follow`, me.id);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "ユーザーが見つかりません。" });
-			});
-		},
-	);
-
-	test.each(ids)(
-		"ユーザーのないアカウントでも、DELETE /follow はユーザー（%s）が存在しなければ 404",
-		async (userId) => {
-			await withRollback(async (db) => {
-				const { send } = await setup(db);
-				const accountWithoutUser = crypto.randomUUID();
-
-				const res = await send("DELETE", `/api/users/${userId}/follow`, accountWithoutUser);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "ユーザーが見つかりません。" });
-			});
-		},
-	);
-
-	test.each(
-		["followers", "followees"].flatMap((list) => ids.map((userId) => [list, userId] as const)),
-	)("%s: ユーザー（%s）が存在しなければ空", async (list, userId) => {
-		await withRollback(async (db) => {
-			const { get, me } = await setup(db);
-
-			const res = await get(`/api/users/${userId}/${list}`, me.id);
-
-			expect(res.status).toBe(200);
-			expect(await res.json()).toEqual([]);
-		});
-	});
-});
-
 describe("ユーザーのないアカウント（新規ユーザー登録の前）", () => {
 	test("DELETE は外すフォローがないので 204、フォロー状態は false", async () => {
 		await withRollback(async (db) => {

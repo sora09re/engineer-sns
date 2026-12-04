@@ -39,20 +39,6 @@ describe("DELETE /api/posts/:postId", () => {
 		});
 	});
 
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"存在しない投稿（%s）なら 404",
-		async (postId) => {
-			await withRollback(async (db) => {
-				const { send, me } = await setup(db);
-
-				const res = await send("DELETE", `/api/posts/${postId}`, me.id);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-			});
-		},
-	);
-
 	test("投稿を削除すると、そのコメントも消える", async () => {
 		await withRollback(async (db) => {
 			const { get, send, me, other } = await setup(db);

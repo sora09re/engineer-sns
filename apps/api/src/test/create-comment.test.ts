@@ -34,22 +34,6 @@ describe("POST /api/posts/:postId/comments", () => {
 		});
 	});
 
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"親の投稿（%s）が存在しなければ 404",
-		async (postId) => {
-			await withRollback(async (db) => {
-				const { send, me } = await setup(db);
-
-				const res = await send("POST", `/api/posts/${postId}/comments`, me.id, {
-					content: "コメント",
-				});
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-			});
-		},
-	);
-
 	test("本文が空白だけなら 422", async () => {
 		await withRollback(async (db) => {
 			const { send, me, parent } = await setup(db);

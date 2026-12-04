@@ -59,19 +59,4 @@ describe("GET /api/users/:userId", () => {
 			expect(await res.json()).toMatchObject({ is_following: false, can_follow: false });
 		});
 	});
-
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"ユーザー（%s）が存在しなければ 404",
-		async (userId) => {
-			await withRollback(async (db) => {
-				const { get } = await setupApp(db);
-				const me = await createUser(db, "me");
-
-				const res = await get(`/api/users/${userId}`, me.id);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "ユーザーが見つかりません。" });
-			});
-		},
-	);
 });

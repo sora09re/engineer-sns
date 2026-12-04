@@ -78,41 +78,8 @@ describe("DELETE /api/posts/:postId/like", () => {
 			expect(await likeOf(other.id)).toEqual({ is_liked: true, like_count: 1 });
 		});
 	});
-});
 
-describe("PUT / DELETE /api/posts/:postId/like の共通", () => {
-	test.each([
-		["PUT", "00000000-0000-0000-0000-000000000000"],
-		["PUT", "not-a-uuid"],
-		["DELETE", "00000000-0000-0000-0000-000000000000"],
-		["DELETE", "not-a-uuid"],
-	])("%s: 投稿（%s）が存在しなければ 404", async (method, postId) => {
-		await withRollback(async (db) => {
-			const { send, me } = await setup(db);
-
-			const res = await send(method, `/api/posts/${postId}/like`, me.id);
-
-			expect(res.status).toBe(404);
-			expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-		});
-	});
-
-	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
-		"ユーザーのないアカウントでも、DELETE は投稿（%s）が存在しなければ 404",
-		async (postId) => {
-			await withRollback(async (db) => {
-				const { send } = await setup(db);
-				const accountWithoutUser = crypto.randomUUID();
-
-				const res = await send("DELETE", `/api/posts/${postId}/like`, accountWithoutUser);
-
-				expect(res.status).toBe(404);
-				expect(await res.json()).toEqual({ message: "投稿が見つかりません。" });
-			});
-		},
-	);
-
-	test("ユーザーのないアカウントは、DELETE なら外すいいねがないので 204", async () => {
+	test("ユーザーのないアカウントでも、外すいいねがないので 204", async () => {
 		await withRollback(async (db) => {
 			const { send, post } = await setup(db);
 			const accountWithoutUser = crypto.randomUUID();

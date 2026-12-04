@@ -95,28 +95,33 @@ describe("ログイン中のユーザーとして行う操作", () => {
 		});
 	});
 
-	test("ユーザーのないアカウントで、対象の ID が UUID の形をしていないときのステータス", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const accountWithoutUser = crypto.randomUUID();
-			const requests = [
-				{
-					method: "POST",
-					path: "/api/posts/not-a-uuid/comments",
-					body: { content: "こんにちは" },
-					status: 403,
-				},
-				{ method: "DELETE", path: "/api/posts/not-a-uuid", status: 403 },
-				{ method: "PUT", path: "/api/posts/not-a-uuid/like", status: 404 },
-				{ method: "PUT", path: "/api/users/not-a-uuid/follow", status: 403 },
-			];
+	test.each(["00000000-0000-0000-0000-000000000000", "not-a-uuid"])(
+		"ユーザーのないアカウントで、ID（%s）の投稿やユーザーがないときのステータス",
+		async (id) => {
+			await withRollback(async (db) => {
+				const { send } = await setupApp(db);
+				const accountWithoutUser = crypto.randomUUID();
+				const requests = [
+					{
+						method: "POST",
+						path: `/api/posts/${id}/comments`,
+						body: { content: "こんにちは" },
+						status: 403,
+					},
+					{ method: "DELETE", path: `/api/posts/${id}`, status: 403 },
+					{ method: "PUT", path: `/api/posts/${id}/like`, status: 404 },
+					{ method: "DELETE", path: `/api/posts/${id}/like`, status: 404 },
+					{ method: "PUT", path: `/api/users/${id}/follow`, status: 403 },
+					{ method: "DELETE", path: `/api/users/${id}/follow`, status: 404 },
+				];
 
-			for (const { method, path, body, status } of requests) {
-				const res = await send(method, path, accountWithoutUser, body);
-				expect({ path, method, status: res.status }).toEqual({ path, method, status });
-			}
-		});
-	});
+				for (const { method, path, body, status } of requests) {
+					const res = await send(method, path, accountWithoutUser, body);
+					expect({ path, method, status: res.status }).toEqual({ path, method, status });
+				}
+			});
+		},
+	);
 
 	test("ユーザーがあれば、対象の投稿がなくても本文が不正なことを先に 422 で返す", async () => {
 		await withRollback(async (db) => {
