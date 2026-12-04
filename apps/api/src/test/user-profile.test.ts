@@ -20,9 +20,7 @@ describe("GET /api/users/:userId", () => {
 			expect(res.status).toBe(200);
 			expect(await res.json()).toEqual({
 				id: target.id,
-				createdAt: expect.any(String),
 				name: "target",
-				updatedAt: expect.any(String),
 				username: "target",
 				bio: null,
 				location: null,

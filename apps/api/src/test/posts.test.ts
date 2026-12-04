@@ -160,9 +160,7 @@ describe("GET /api/posts/timeline", () => {
 					parentPostId: null,
 					author: {
 						id: me.id,
-						createdAt: expect.any(String),
 						name: "me",
-						updatedAt: expect.any(String),
 						username: "me",
 						bio: null,
 						location: null,
