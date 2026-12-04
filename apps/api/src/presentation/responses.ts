@@ -16,6 +16,10 @@ const toUserResponse = (user: User) => {
 	};
 };
 
+export const toLoginUserResponse = (user: User) => {
+	return { ...toUserResponse(user), email: user.email };
+};
+
 export const toPostResponse = ({ post, author, ...view }: PostView) => {
 	return {
 		id: post.id,

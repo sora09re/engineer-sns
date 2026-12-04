@@ -2,8 +2,11 @@ import type { JSONParsed } from "hono/utils/types";
 
 import type { UserProfile } from "../application/get-user-profile";
 import type { UserView } from "../application/user-view";
-import type { User } from "../domain/user";
-import type { toPostResponse, toUserViewResponse } from "../presentation/responses";
+import type {
+	toLoginUserResponse,
+	toPostResponse,
+	toUserViewResponse,
+} from "../presentation/responses";
 import { createApp } from "../app";
 import type { Db } from "../infrastructure/db/client";
 import { createTestKeys } from "./auth";
@@ -15,7 +18,7 @@ export type UserViewResponse = JSONParsed<ReturnType<typeof toUserViewResponse<U
 
 export type ProfileResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserProfile>>>;
 
-export type LoginUserResponse = JSONParsed<User>;
+export type LoginUserResponse = JSONParsed<ReturnType<typeof toLoginUserResponse>>;
 
 export const setupApp = async (db: Db) => {
 	const keys = await createTestKeys();

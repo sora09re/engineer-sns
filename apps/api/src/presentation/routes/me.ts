@@ -5,6 +5,7 @@ import type { UseCases } from "../../application/use-cases";
 import { jsonBody } from "../middleware/json-body";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
+import { toLoginUserResponse } from "../responses";
 
 const optionalText = z
 	.string()
@@ -38,21 +39,22 @@ const profileImageBody = jsonBody(
 export const meRoutes = (useCases: UseCases) => {
 	return new Hono<AccountEnv>()
 		.get("/", (c) => {
-			return c.json(c.var.loginUser);
+			const { loginUser } = c.var;
+			return c.json(loginUser ? toLoginUserResponse(loginUser) : null);
 		})
 		.post("/", registerBody, async (c) => {
 			const user = await useCases.registerUser({
 				accountId: c.var.accountId,
 				values: c.req.valid("json"),
 			});
-			return c.json(user, 201);
+			return c.json(toLoginUserResponse(user), 201);
 		})
 		.patch("/", requireLoginUser, updateBody, async (c) => {
 			const user = await useCases.updateLoginUser({
 				loginUserId: c.var.loginUserId,
 				values: c.req.valid("json"),
 			});
-			return c.json(user);
+			return c.json(toLoginUserResponse(user));
 		})
 		.post("/profile-image", profileImageBody, async (c) => {
 			const target = await useCases.issueProfileImageUpload({
