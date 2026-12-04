@@ -7,11 +7,19 @@ import type { ReactNode } from "react";
 
 export const renderWithApp = (ui: ReactNode) => {
 	const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-	render(
-		<MantineProvider env="test">
-			<Notifications />
-			<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
-		</MantineProvider>,
-	);
-	return { user: userEvent.setup() };
+	const withApp = (node: ReactNode) => {
+		return (
+			<MantineProvider env="test">
+				<Notifications />
+				<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
+			</MantineProvider>
+		);
+	};
+	const { rerender } = render(withApp(ui));
+	return {
+		user: userEvent.setup(),
+		rerender: (next: ReactNode) => {
+			rerender(withApp(next));
+		},
+	};
 };
