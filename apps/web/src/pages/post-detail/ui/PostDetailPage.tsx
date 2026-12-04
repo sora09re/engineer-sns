@@ -1,10 +1,10 @@
 import { Space } from "@mantine/core";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { commentsQuery, postDetail } from "@/entities/post";
 import { NewPostForm } from "@/features/create-post";
 import { useGoBack } from "@/shared/lib";
-import { PreviousPageHeader } from "@/shared/ui";
+import { NextPageSentinel, PreviousPageHeader } from "@/shared/ui";
 import { Post } from "@/widgets/post-card";
 
 interface PostDetailPageProps {
@@ -13,7 +13,7 @@ interface PostDetailPageProps {
 
 export const PostDetailPage = ({ postId }: PostDetailPageProps) => {
 	const post = postDetail.useData(postId);
-	const { data: comments } = useSuspenseQuery(commentsQuery(postId));
+	const comments = useSuspenseInfiniteQuery(commentsQuery(postId));
 	const goBack = useGoBack();
 
 	return (
@@ -22,9 +22,10 @@ export const PostDetailPage = ({ postId }: PostDetailPageProps) => {
 			<Post post={post} onDeleted={goBack} />
 			<Space h="md" />
 			<NewPostForm parentPostId={postId} />
-			{comments.items.map((comment) => {
+			{comments.data.map((comment) => {
 				return <Post key={comment.id} post={comment} />;
 			})}
+			<NextPageSentinel query={comments} />
 		</>
 	);
 };

@@ -6,6 +6,6 @@ import { pageTitle } from "@/shared/lib";
 
 export const Route = createFileRoute("/_authed/")({
 	head: () => pageTitle("ホーム"),
-	loader: ({ context }) => context.queryClient.ensureQueryData(timelinePostsQuery()),
+	loader: ({ context }) => context.queryClient.ensureInfiniteQueryData(timelinePostsQuery()),
 	component: TimelinePage,
 });

@@ -1,7 +1,9 @@
-import { api, defineDetailQuery, jsonQuery, queryKeys } from "@/shared/api";
+import { api, defineDetailQuery, infiniteJsonQuery, jsonQuery, queryKeys } from "@/shared/api";
 
 export const timelinePostsQuery = () => {
-	return jsonQuery(queryKeys.posts.timeline(), () => api.api.posts.timeline.$get({ query: {} }));
+	return infiniteJsonQuery(queryKeys.posts.timeline(), (cursor) => {
+		return api.api.posts.timeline.$get({ query: { cursor } });
+	});
 };
 
 export const postDetail = defineDetailQuery({
@@ -10,14 +12,14 @@ export const postDetail = defineDetailQuery({
 });
 
 export const commentsQuery = (postId: string) => {
-	return jsonQuery(queryKeys.posts.comments(postId), () => {
-		return api.api.posts[":postId"].comments.$get({ param: { postId }, query: {} });
+	return infiniteJsonQuery(queryKeys.posts.comments(postId), (cursor) => {
+		return api.api.posts[":postId"].comments.$get({ param: { postId }, query: { cursor } });
 	});
 };
 
 export const userPostsQuery = (userId: string) => {
-	return jsonQuery(queryKeys.posts.user(userId), () => {
-		return api.api.users[":userId"].posts.$get({ param: { userId }, query: {} });
+	return infiniteJsonQuery(queryKeys.posts.user(userId), (cursor) => {
+		return api.api.users[":userId"].posts.$get({ param: { userId }, query: { cursor } });
 	});
 };
 
