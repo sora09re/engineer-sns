@@ -22,7 +22,7 @@ const writes = (
 		{ method: "DELETE", path: `/api/posts/${target.postId}/like` },
 		{ method: "PUT", path: `/api/users/${target.userId}/follow` },
 		{ method: "DELETE", path: `/api/users/${target.userId}/follow` },
-		{ method: "PATCH", path: "/api/me", body: { name: body.name } },
+		{ method: "PUT", path: "/api/me", body: { name: body.name } },
 	];
 };
 

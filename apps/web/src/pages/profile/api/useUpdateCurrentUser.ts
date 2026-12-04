@@ -8,7 +8,7 @@ export const useUpdateCurrentUser = () => {
 	return useMutation({
 		mutationFn: async (submission: UserValuesSubmission) => {
 			const json = await toUserValuesBody(submission);
-			await ensureOk(await api.api.me.$patch({ json }));
+			await ensureOk(await api.api.me.$put({ json }));
 		},
 		onSuccess: () => afterUsersChanged(queryClient),
 	});

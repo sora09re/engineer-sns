@@ -4,7 +4,7 @@ import { ValidationError } from "./errors";
 import type { ProfileImageStorage, UserRepository } from "./ports";
 
 export const updateLoginUser = (deps: { users: UserRepository; storage: ProfileImageStorage }) => {
-	return async (input: { loginUserId: UserId; values: Partial<UserValues> }): Promise<User> => {
+	return async (input: { loginUserId: UserId; values: UserValues }): Promise<User> => {
 		const error = findUserValuesError(input.values);
 		if (error) {
 			throw new ValidationError(error);

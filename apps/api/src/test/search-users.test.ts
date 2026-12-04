@@ -23,8 +23,8 @@ describe("GET /api/users/search", () => {
 			const byBio = await createUser(db, "by_bio");
 			await createUser(db, `${word}_user`);
 			await createUser(db, "nobody");
-			await updateProfile(db, byName.id, { name: `${word.toUpperCase()} さん` });
-			await updateProfile(db, byBio.id, { bio: `${word} が好き` });
+			await updateProfile(db, byName, { name: `${word.toUpperCase()} さん` });
+			await updateProfile(db, byBio, { bio: `${word} が好き` });
 
 			const res = await get(search(word.toUpperCase()), me.id);
 
@@ -55,8 +55,8 @@ describe("GET /api/users/search", () => {
 			const word = uniqueWord();
 			const hit = await createUser(db, "hit");
 			const miss = await createUser(db, "miss");
-			await updateProfile(db, hit.id, { bio: `${word}${symbol}end` });
-			await updateProfile(db, miss.id, { bio: `${word}xend` });
+			await updateProfile(db, hit, { bio: `${word}${symbol}end` });
+			await updateProfile(db, miss, { bio: `${word}xend` });
 
 			const res = await get(search(`${word}${symbol}end`), me.id);
 

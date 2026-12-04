@@ -29,7 +29,7 @@ export type UserRepository = {
 	findFolloweesOf: (userId: UserId) => Promise<User[]>;
 	search: (keyword: string) => Promise<User[]>;
 	create: (accountId: AccountId, values: UserValues) => Promise<User>;
-	update: (userId: UserId, values: Partial<UserValues>) => Promise<User>;
+	update: (userId: UserId, values: UserValues) => Promise<User>;
 };
 
 export type PostRepository = {
