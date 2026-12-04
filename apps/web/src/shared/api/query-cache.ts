@@ -44,19 +44,11 @@ export const afterPostDeleted = async (queryClient: QueryClient, postId: string)
 	});
 };
 
-export const afterFollowChanged = (queryClient: QueryClient) => {
+export const afterUsersChanged = (queryClient: QueryClient) => {
 	return Promise.all([
 		queryClient.invalidateQueries({ queryKey: queryKeys.follows.all }),
 		queryClient.invalidateQueries({ queryKey: queryKeys.users.all }),
 		queryClient.invalidateQueries({ queryKey: queryKeys.posts.all }),
-	]);
-};
-
-export const afterLoginUserChanged = (queryClient: QueryClient) => {
-	return Promise.all([
-		queryClient.invalidateQueries({ queryKey: queryKeys.users.all }),
-		queryClient.invalidateQueries({ queryKey: queryKeys.posts.all }),
-		queryClient.invalidateQueries({ queryKey: queryKeys.follows.all }),
 	]);
 };
 
