@@ -16,7 +16,6 @@ export type UserRepository = {
 	findFollowersOf: (userId: string) => Promise<User[]>;
 	findFolloweesOf: (userId: string) => Promise<User[]>;
 	search: (keyword: string) => Promise<User[]>;
-	findIdByUsername: (username: string) => Promise<string | null>;
 	create: (values: UserValues & { id: string }) => Promise<User>;
 	update: (userId: string, values: Partial<UserValues>) => Promise<User>;
 };
