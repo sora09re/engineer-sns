@@ -1,5 +1,5 @@
 import { Button } from "@mantine/core";
-import { useState } from "react";
+import { useHover } from "@mantine/hooks";
 
 import type { UserView } from "@/shared/api";
 
@@ -14,48 +14,32 @@ interface FollowButtonProps {
 }
 
 export const FollowButton = ({ user }: FollowButtonProps) => {
-	const [label, setLabel] = useState("フォロー中");
+	const { hovered, ref } = useHover<HTMLButtonElement>();
 	const toggleFollow = useToggleFollow();
 
 	if (!user.canFollow) {
 		return null;
 	}
 
-	const handleToggle = (follow: boolean) => {
-		const label = follow ? "フォロー" : "フォロー解除";
-		void notifyMutation(toggleFollow, { follow, userId: user.id }, { label, report: "failure" });
-	};
-
-	if (user.isFollowing) {
-		return (
-			<Button
-				onMouseEnter={() => {
-					return setLabel("フォロー解除");
-				}}
-				onMouseLeave={() => {
-					return setLabel("フォロー中");
-				}}
-				variant="outline"
-				color="dark"
-				loading={toggleFollow.isPending}
-				className={classes.unfollow}
-				onClick={() => {
-					handleToggle(false);
-				}}
-			>
-				{label}
-			</Button>
-		);
-	}
+	const follow = !user.isFollowing;
+	const label = follow ? "フォロー" : hovered ? "フォロー解除" : "フォロー中";
 
 	return (
 		<Button
+			ref={ref}
+			variant={follow ? "filled" : "outline"}
+			color={follow ? undefined : "dark"}
+			className={follow ? undefined : classes.unfollow}
 			loading={toggleFollow.isPending}
 			onClick={() => {
-				handleToggle(true);
+				void notifyMutation(
+					toggleFollow,
+					{ follow, userId: user.id },
+					{ label: follow ? "フォロー" : "フォロー解除", report: "failure" },
+				);
 			}}
 		>
-			フォロー
+			{label}
 		</Button>
 	);
 };
