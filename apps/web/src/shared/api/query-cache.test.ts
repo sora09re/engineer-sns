@@ -1,4 +1,4 @@
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
+import { InfiniteQueryObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { PostView } from "./http";
@@ -95,6 +95,43 @@ describe("afterPostCreated", () => {
 		await vi.waitFor(() => expect(userPosts.refetched()).toBe(true));
 		expect(timeline.refetched()).toBe(false);
 		expect(timeline.invalidated()).toBe(false);
+	});
+
+	it("タイムラインを取得している最中に作っても、取得が終わったタイムラインに作った投稿が残る", async () => {
+		const { queryClient } = setup();
+		const saved = [createdPost({ id: "old" as PostView["id"] })];
+		let respond: (() => void) | null = null;
+		const observer = new InfiniteQueryObserver(queryClient, {
+			queryKey: queryKeys.posts.timeline(),
+			queryFn: async () => {
+				const items = [...saved];
+				await new Promise<void>((resolve) => {
+					respond = resolve;
+				});
+				return { items, nextCursor: null };
+			},
+			initialPageParam: undefined as string | undefined,
+			getNextPageParam: () => undefined,
+		});
+		unsubscribes.push(observer.subscribe(() => {}));
+		const respondAll = async () => {
+			while (queryClient.isFetching() > 0) {
+				respond?.();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+			}
+		};
+		await vi.waitFor(() => expect(respond).not.toBeNull());
+		await respondAll();
+		const inFlight = observer.refetch();
+		await vi.waitFor(() => expect(queryClient.isFetching()).toBe(1));
+
+		const created = createdPost();
+		saved.unshift(created);
+		afterPostCreated(queryClient, created);
+		await respondAll();
+		await inFlight;
+
+		expect(observer.getCurrentResult().data?.pages[0]?.items).toEqual([created, saved[1]]);
 	});
 
 	it("コメントなら、表示中の投稿のクエリをすべて取り直す", async () => {
