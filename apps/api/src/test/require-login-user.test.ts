@@ -41,7 +41,7 @@ describe("ログイン中のユーザーとして行う操作", () => {
 				name: "フォロー",
 				method: "PUT",
 				path: `/api/users/${accountId}/follow`,
-				expected: notRegistered,
+				expected: { status: 422, body: { message: "自分はフォローできません。" } },
 			},
 			{
 				name: "ユーザーの編集",
