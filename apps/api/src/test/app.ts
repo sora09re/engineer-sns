@@ -4,6 +4,7 @@ import type { UserProfile } from "../application/get-user-profile";
 import type { UserView } from "../application/user-view";
 import type {
 	toLoginUserResponse,
+	toPostPageResponse,
 	toPostResponse,
 	toUserViewResponse,
 } from "../presentation/responses";
@@ -13,6 +14,8 @@ import { createTestKeys } from "./auth";
 import { storageConfig } from "./storage";
 
 export type PostResponse = JSONParsed<ReturnType<typeof toPostResponse>>;
+
+export type PostPageResponse = JSONParsed<ReturnType<typeof toPostPageResponse>>;
 
 export type UserViewResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserView>>>;
 
@@ -42,8 +45,8 @@ export const setupApp = async (db: Db) => {
 };
 
 export const contentsOf = async (res: Response) => {
-	const posts = (await res.json()) as PostResponse[];
-	return posts.map((post) => post.content);
+	const page = (await res.json()) as PostPageResponse;
+	return page.items.map((post) => post.content);
 };
 
 export const uniqueWord = () => {

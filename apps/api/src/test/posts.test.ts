@@ -148,27 +148,30 @@ describe("GET /api/posts/timeline", () => {
 
 			const res = await get("/api/posts/timeline", me.id);
 
-			expect(await res.json()).toEqual([
-				{
-					id: post.id,
-					canDelete: true,
-					commentCount: 2,
-					content: "```ts\nconsole.log(1)\n```",
-					createdAt: "2026-01-02T03:04:05.000Z",
-					isLiked: false,
-					likeCount: 1,
-					parentPostId: null,
-					author: {
-						id: me.id,
-						name: "me",
-						username: "me",
-						bio: null,
-						location: null,
-						website: null,
-						profileImageUrl: null,
+			expect(await res.json()).toEqual({
+				nextCursor: null,
+				items: [
+					{
+						id: post.id,
+						canDelete: true,
+						commentCount: 2,
+						content: "```ts\nconsole.log(1)\n```",
+						createdAt: "2026-01-02T03:04:05.000Z",
+						isLiked: false,
+						likeCount: 1,
+						parentPostId: null,
+						author: {
+							id: me.id,
+							name: "me",
+							username: "me",
+							bio: null,
+							location: null,
+							website: null,
+							profileImageUrl: null,
+						},
 					},
-				},
-			]);
+				],
+			});
 		});
 	});
 });

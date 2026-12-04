@@ -57,7 +57,7 @@ describe("GET /api/posts/search", () => {
 			const res = await get(search(q), me.id);
 
 			expect(res.status).toBe(200);
-			expect(await res.json()).toEqual([]);
+			expect(await res.json()).toEqual({ items: [], nextCursor: null });
 		});
 	});
 });

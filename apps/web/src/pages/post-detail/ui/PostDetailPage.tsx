@@ -22,7 +22,7 @@ export const PostDetailPage = ({ postId }: PostDetailPageProps) => {
 			<Post post={post} onDeleted={goBack} />
 			<Space h="md" />
 			<NewPostForm parentPostId={postId} />
-			{comments.map((comment) => {
+			{comments.items.map((comment) => {
 				return <Post key={comment.id} post={comment} />;
 			})}
 		</>

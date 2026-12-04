@@ -47,7 +47,7 @@ export const SearchPage = () => {
 				<Tabs.Panel value="post">
 					{searching && (
 						<Results isLoading={posts.isLoading}>
-							{posts.data?.map((post) => {
+							{posts.data?.items.map((post) => {
 								return <Post key={post.id} post={post} />;
 							})}
 						</Results>

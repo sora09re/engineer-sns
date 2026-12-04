@@ -1,7 +1,7 @@
 import { api, defineDetailQuery, jsonQuery, queryKeys } from "@/shared/api";
 
 export const timelinePostsQuery = () => {
-	return jsonQuery(queryKeys.posts.timeline(), () => api.api.posts.timeline.$get());
+	return jsonQuery(queryKeys.posts.timeline(), () => api.api.posts.timeline.$get({ query: {} }));
 };
 
 export const postDetail = defineDetailQuery({
@@ -11,13 +11,13 @@ export const postDetail = defineDetailQuery({
 
 export const commentsQuery = (postId: string) => {
 	return jsonQuery(queryKeys.posts.comments(postId), () => {
-		return api.api.posts[":postId"].comments.$get({ param: { postId } });
+		return api.api.posts[":postId"].comments.$get({ param: { postId }, query: {} });
 	});
 };
 
 export const userPostsQuery = (userId: string) => {
 	return jsonQuery(queryKeys.posts.user(userId), () => {
-		return api.api.users[":userId"].posts.$get({ param: { userId } });
+		return api.api.users[":userId"].posts.$get({ param: { userId }, query: {} });
 	});
 };
 

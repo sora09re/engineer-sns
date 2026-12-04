@@ -10,7 +10,7 @@ export const TimelinePage = () => {
 	return (
 		<>
 			<NewPostForm />
-			{posts.map((post) => {
+			{posts.items.map((post) => {
 				return <Post key={post.id} post={post} />;
 			})}
 		</>

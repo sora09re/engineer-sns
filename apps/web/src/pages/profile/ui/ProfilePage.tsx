@@ -37,7 +37,7 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 					)}
 				</Center>
 			</Box>
-			{posts.map((post) => {
+			{posts.items.map((post) => {
 				return <Post key={post.id} post={post} />;
 			})}
 		</>

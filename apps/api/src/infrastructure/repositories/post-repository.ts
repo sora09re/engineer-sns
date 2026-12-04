@@ -1,6 +1,12 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
 
-import type { PostRepository, PostSummary } from "../../application/ports";
+import type {
+	Page,
+	Paging,
+	PostCursor,
+	PostRepository,
+	PostSummary,
+} from "../../application/ports";
 import type { PostId } from "../../domain/post";
 import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
@@ -8,36 +14,63 @@ import { likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { write } from "./write";
 
-const findSummaries = async (
+const summaryColumns = (viewerId: UserId | null) => {
+	return {
+		post: posts,
+		author: users,
+		commentCount:
+			sql<number>`(select count(*) from ${posts} as c where c.parent_post_id = ${posts.id})`.mapWith(
+				Number,
+			),
+		likeCount:
+			sql<number>`(select count(*) from ${likes} as l where l.post_id = ${posts.id})`.mapWith(
+				Number,
+			),
+		isLiked:
+			viewerId === null
+				? sql<boolean>`false`
+				: sql<boolean>`exists (select 1 from ${likes} as l where l.post_id = ${posts.id} and l.user_id = ${viewerId})`,
+	};
+};
+
+const cursorCreatedAt = sql<string>`to_char(${posts.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+
+const after = (cursor: PostCursor | null) => {
+	if (cursor === null) {
+		return undefined;
+	}
+	return sql`(${posts.createdAt}, ${posts.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`;
+};
+
+const findPage = async (
 	db: Db,
 	where: SQL | undefined,
 	viewerId: UserId | null,
-): Promise<PostSummary[]> => {
-	return db
-		.select({
-			post: posts,
-			author: users,
-			commentCount:
-				sql<number>`(select count(*) from ${posts} as c where c.parent_post_id = ${posts.id})`.mapWith(
-					Number,
-				),
-			likeCount:
-				sql<number>`(select count(*) from ${likes} as l where l.post_id = ${posts.id})`.mapWith(
-					Number,
-				),
-			isLiked:
-				viewerId === null
-					? sql<boolean>`false`
-					: sql<boolean>`exists (select 1 from ${likes} as l where l.post_id = ${posts.id} and l.user_id = ${viewerId})`,
-		})
+	{ cursor, limit }: Paging,
+): Promise<Page<PostSummary>> => {
+	const rows = await db
+		.select({ ...summaryColumns(viewerId), cursorCreatedAt })
 		.from(posts)
 		.innerJoin(users, eq(users.id, posts.authorId))
-		.where(where)
-		.orderBy(desc(posts.createdAt));
+		.where(and(where, after(cursor)))
+		.orderBy(desc(posts.createdAt), desc(posts.id))
+		.limit(limit + 1);
+	const items = rows.slice(0, limit).map(({ cursorCreatedAt, ...summary }) => {
+		return { summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
+	});
+	const last = items.at(-1);
+	return {
+		items: items.map((item) => item.summary),
+		nextCursor: rows.length > limit && last ? last.cursor : null,
+	};
 };
 
 const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {
-	const [summary] = await findSummaries(db, eq(posts.id, postId), viewerId);
+	const [summary] = await db
+		.select(summaryColumns(viewerId))
+		.from(posts)
+		.innerJoin(users, eq(users.id, posts.authorId))
+		.where(eq(posts.id, postId));
 	return summary ?? null;
 };
 
@@ -50,24 +83,26 @@ export const createPostRepository = (db: Db): PostRepository => {
 		findSummaryById: (postId, viewerId) => {
 			return findSummaryById(db, postId, viewerId);
 		},
-		findTopLevelByAuthors: (authorIds, viewerId) => {
-			return findSummaries(
+		findTopLevelByAuthors: (authorIds, viewerId, paging) => {
+			return findPage(
 				db,
 				and(isNull(posts.parentPostId), inArray(posts.authorId, authorIds)),
 				viewerId,
+				paging,
 			);
 		},
-		findCommentsOf: (postId, viewerId) => {
-			return findSummaries(db, eq(posts.parentPostId, postId), viewerId);
+		findCommentsOf: (postId, viewerId, paging) => {
+			return findPage(db, eq(posts.parentPostId, postId), viewerId, paging);
 		},
-		findByAuthor: (authorId, viewerId) => {
-			return findSummaries(db, eq(posts.authorId, authorId), viewerId);
+		findByAuthor: (authorId, viewerId, paging) => {
+			return findPage(db, eq(posts.authorId, authorId), viewerId, paging);
 		},
-		searchTopLevel: (keyword, viewerId) => {
-			return findSummaries(
+		searchTopLevel: (keyword, viewerId, paging) => {
+			return findPage(
 				db,
 				and(isNull(posts.parentPostId), ilike(posts.content, `%${escapeLike(keyword)}%`)),
 				viewerId,
+				paging,
 			);
 		},
 		create: async ({ authorId, content, parentPostId }) => {
