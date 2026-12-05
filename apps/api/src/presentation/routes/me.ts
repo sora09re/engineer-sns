@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { Effect } from "effect";
 import { z } from "zod";
 
 import type { UseCases } from "../../application/use-cases";
@@ -41,24 +42,30 @@ export const meRoutes = (useCases: UseCases) => {
 			return c.json(loginUser ? toLoginUserResponse(loginUser) : null);
 		})
 		.post("/", userValuesBody, async (c) => {
-			const user = await useCases.registerUser({
-				accountId: c.var.accountId,
-				values: c.req.valid("json"),
-			});
+			const user = await Effect.runPromise(
+				useCases.registerUser({
+					accountId: c.var.accountId,
+					values: c.req.valid("json"),
+				}),
+			);
 			return c.json(toLoginUserResponse(user), 201);
 		})
 		.put("/", requireLoginUser, userValuesBody, async (c) => {
-			const user = await useCases.updateLoginUser({
-				loginUserId: c.var.loginUserId,
-				values: c.req.valid("json"),
-			});
+			const user = await Effect.runPromise(
+				useCases.updateLoginUser({
+					loginUserId: c.var.loginUserId,
+					values: c.req.valid("json"),
+				}),
+			);
 			return c.json(toLoginUserResponse(user));
 		})
 		.post("/profile-image", profileImageBody, async (c) => {
-			const target = await useCases.issueProfileImageUpload({
-				accountId: c.var.accountId,
-				...c.req.valid("json"),
-			});
+			const target = await Effect.runPromise(
+				useCases.issueProfileImageUpload({
+					accountId: c.var.accountId,
+					...c.req.valid("json"),
+				}),
+			);
 			return c.json(target, 201);
 		});
 };

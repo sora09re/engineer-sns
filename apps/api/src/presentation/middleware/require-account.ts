@@ -1,4 +1,5 @@
 import { createMiddleware } from "hono/factory";
+import { Effect } from "effect";
 import { HTTPException } from "hono/http-exception";
 
 import type { AccessTokenVerifier } from "../../application/ports";
@@ -24,7 +25,7 @@ export const requireAccount = (deps: {
 		if (!verified) {
 			throw unauthorized();
 		}
-		const loginUser = await deps.getLoginUser(verified.accountId);
+		const loginUser = await Effect.runPromise(deps.getLoginUser(verified.accountId));
 		c.set("accountId", verified.accountId);
 		c.set("loginUser", loginUser);
 		c.set("viewerId", loginUser?.id ?? null);

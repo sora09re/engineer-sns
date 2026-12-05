@@ -1,12 +1,14 @@
-export class ApplicationError extends Error {}
+import { Data } from "effect";
 
-export class ValidationError extends ApplicationError {}
+export class ValidationError extends Data.TaggedError("ValidationError")<{ message: string }> {}
 
-export class NotFoundError extends ApplicationError {}
+export class NotFoundError extends Data.TaggedError("NotFoundError")<{ message: string }> {}
 
-export class ForbiddenError extends ApplicationError {}
+export class ForbiddenError extends Data.TaggedError("ForbiddenError")<{ message: string }> {}
 
-export class ConflictError extends ApplicationError {}
+export class ConflictError extends Data.TaggedError("ConflictError")<{ message: string }> {}
+
+export type ApplicationError = ValidationError | NotFoundError | ForbiddenError | ConflictError;
 
 export const postNotFoundMessage = "投稿が見つかりません。";
 

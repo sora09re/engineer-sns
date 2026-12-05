@@ -1,12 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-import {
-	ConflictError,
-	ForbiddenError,
-	NotFoundError,
-	ValidationError,
-} from "../application/errors";
+import type { ApplicationError } from "../application/errors";
 import type { AccessTokenVerifier } from "../application/ports";
 import type { UseCases } from "../application/use-cases";
 import { requireAccount } from "./middleware/require-account";
@@ -14,15 +9,17 @@ import { meRoutes } from "./routes/me";
 import { postsRoutes } from "./routes/posts";
 import { usersRoutes } from "./routes/users";
 
-const statuses = [
-	[ValidationError, 422],
-	[NotFoundError, 404],
-	[ForbiddenError, 403],
-	[ConflictError, 409],
-] as const;
+const statuses = {
+	ValidationError: 422,
+	NotFoundError: 404,
+	ForbiddenError: 403,
+	ConflictError: 409,
+} as const satisfies Record<ApplicationError["_tag"], number>;
 
 const statusOf = (error: Error) => {
-	return statuses.find(([type]) => error instanceof type)?.[1];
+	return "_tag" in error && Object.hasOwn(statuses, error._tag as string)
+		? statuses[error._tag as ApplicationError["_tag"]]
+		: undefined;
 };
 
 export type HttpAppDeps = {

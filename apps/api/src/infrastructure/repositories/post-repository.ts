@@ -1,5 +1,7 @@
 import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
+import { Effect } from "effect";
 
+import { NotFoundError, postNotFoundMessage } from "../../application/errors";
 import type {
 	Page,
 	Paging,
@@ -42,43 +44,49 @@ const after = (cursor: PostCursor | null) => {
 	return sql`(${posts.createdAt}, ${posts.id}) < (${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`;
 };
 
-const findPage = async (
+const findPage = (
 	db: Db,
 	where: SQL | undefined,
 	viewerId: UserId | null,
 	{ cursor, limit }: Paging,
-): Promise<Page<PostSummary>> => {
-	const rows = await db
-		.select({ ...summaryColumns(viewerId), cursorCreatedAt })
-		.from(posts)
-		.innerJoin(users, eq(users.id, posts.authorId))
-		.where(and(where, after(cursor)))
-		.orderBy(desc(posts.createdAt), desc(posts.id))
-		.limit(limit + 1);
-	const items = rows.slice(0, limit).map(({ cursorCreatedAt, ...summary }) => {
-		return { summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
+): Effect.Effect<Page<PostSummary>> => {
+	return Effect.promise(async () => {
+		const rows = await db
+			.select({ ...summaryColumns(viewerId), cursorCreatedAt })
+			.from(posts)
+			.innerJoin(users, eq(users.id, posts.authorId))
+			.where(and(where, after(cursor)))
+			.orderBy(desc(posts.createdAt), desc(posts.id))
+			.limit(limit + 1);
+		const items = rows.slice(0, limit).map(({ cursorCreatedAt, ...summary }) => {
+			return { summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
+		});
+		const last = items.at(-1);
+		return {
+			items: items.map((item) => item.summary),
+			nextCursor: rows.length > limit && last ? last.cursor : null,
+		};
 	});
-	const last = items.at(-1);
-	return {
-		items: items.map((item) => item.summary),
-		nextCursor: rows.length > limit && last ? last.cursor : null,
-	};
 };
 
-const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {
-	const [summary] = await db
-		.select(summaryColumns(viewerId))
-		.from(posts)
-		.innerJoin(users, eq(users.id, posts.authorId))
-		.where(eq(posts.id, postId));
-	return summary ?? null;
+const findSummaryById = (db: Db, postId: PostId, viewerId: UserId | null) => {
+	return Effect.promise(async () => {
+		const [summary] = await db
+			.select(summaryColumns(viewerId))
+			.from(posts)
+			.innerJoin(users, eq(users.id, posts.authorId))
+			.where(eq(posts.id, postId));
+		return summary ?? null;
+	});
 };
 
 export const createPostRepository = (db: Db): PostRepository => {
 	return {
-		findById: async (postId) => {
-			const [post] = await db.select().from(posts).where(eq(posts.id, postId));
-			return post ?? null;
+		findById: (postId) => {
+			return Effect.promise(async () => {
+				const [post] = await db.select().from(posts).where(eq(posts.id, postId));
+				return post ?? null;
+			});
 		},
 		findSummaryById: (postId, viewerId) => {
 			return findSummaryById(db, postId, viewerId);
@@ -105,18 +113,22 @@ export const createPostRepository = (db: Db): PostRepository => {
 				paging,
 			);
 		},
-		create: async ({ authorId, content, parentPostId }) => {
-			const [row] = await write(db, (tx) => {
-				return tx.insert(posts).values({ authorId, content, parentPostId }).returning();
+		create: ({ authorId, content, parentPostId }) => {
+			return Effect.gen(function* () {
+				const [row] = yield* write(
+					db,
+					(tx) => tx.insert(posts).values({ authorId, content, parentPostId }).returning(),
+					{ posts_parent_post_id_fkey: () => new NotFoundError({ message: postNotFoundMessage }) },
+				);
+				const summary = yield* findSummaryById(db, row!.id, authorId);
+				if (!summary) {
+					return yield* Effect.die(new Error(`作成した投稿（${row!.id}）が見つかりません。`));
+				}
+				return summary;
 			});
-			const summary = await findSummaryById(db, row!.id, authorId);
-			if (!summary) {
-				throw new Error(`作成した投稿（${row!.id}）が見つかりません。`);
-			}
-			return summary;
 		},
-		delete: async (postId) => {
-			await db.delete(posts).where(eq(posts.id, postId));
+		delete: (postId) => {
+			return Effect.promise(() => db.delete(posts).where(eq(posts.id, postId))).pipe(Effect.asVoid);
 		},
 	};
 };

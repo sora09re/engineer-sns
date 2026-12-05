@@ -1,38 +1,28 @@
 import { DrizzleQueryError } from "drizzle-orm";
 import { PgTransaction } from "drizzle-orm/pg-core";
+import { Effect } from "effect";
 import { PostgresError } from "postgres";
 
-import {
-	type ApplicationError,
-	alreadyRegisteredMessage,
-	ConflictError,
-	NotFoundError,
-	postNotFoundMessage,
-	usernameTakenMessage,
-	userNotFoundMessage,
-} from "../../application/errors";
 import type { Db } from "../db/client";
 
-const errorsByConstraint: Record<string, () => ApplicationError> = {
-	users_pkey: () => new ConflictError(alreadyRegisteredMessage),
-	users_username_key: () => new ConflictError(usernameTakenMessage),
-	posts_parent_post_id_fkey: () => new NotFoundError(postNotFoundMessage),
-	likes_post_id_fkey: () => new NotFoundError(postNotFoundMessage),
-	follows_followee_id_fkey: () => new NotFoundError(userNotFoundMessage),
-};
-
-const toApplicationError = (error: unknown) => {
+const constraintOf = (error: unknown) => {
 	const cause = error instanceof DrizzleQueryError ? error.cause : error;
-	const toError =
-		cause instanceof PostgresError ? errorsByConstraint[cause.constraint_name ?? ""] : undefined;
-	return toError ? toError() : error;
+	return cause instanceof PostgresError ? cause.constraint_name : undefined;
 };
 
-export const write = async <T>(db: Db, query: (tx: Db) => Promise<T>): Promise<T> => {
+export const write = <T, E>(
+	db: Db,
+	query: (tx: Db) => Promise<T>,
+	errorsByConstraint: Record<string, () => E>,
+): Effect.Effect<T, E> => {
 	const inTransaction: boolean = db instanceof PgTransaction;
-	try {
-		return await (inTransaction ? db.transaction(query) : query(db));
-	} catch (error) {
-		throw toApplicationError(error);
-	}
+	return Effect.tryPromise({
+		try: () => (inTransaction ? db.transaction(query) : query(db)),
+		catch: (error) => error,
+	}).pipe(
+		Effect.catch((error) => {
+			const toError = errorsByConstraint[constraintOf(error) ?? ""];
+			return toError ? Effect.fail(toError()) : Effect.die(error);
+		}),
+	);
 };

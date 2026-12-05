@@ -10,7 +10,7 @@ type LoginUserEnv = {
 
 export const requireLoginUser = createMiddleware<LoginUserEnv>(async (c, next) => {
 	if (!c.var.loginUser) {
-		throw new ForbiddenError(notRegisteredMessage);
+		throw new ForbiddenError({ message: notRegisteredMessage });
 	}
 	c.set("loginUserId", c.var.loginUser.id);
 	await next();

@@ -1,5 +1,11 @@
 import { asc, eq, ilike, or, sql } from "drizzle-orm";
+import { Effect } from "effect";
 
+import {
+	alreadyRegisteredMessage,
+	ConflictError,
+	usernameTakenMessage,
+} from "../../application/errors";
 import type { UserRepository } from "../../application/ports";
 import type { AccountId } from "../../domain/account";
 import type { UserId } from "../../domain/user";
@@ -18,83 +24,106 @@ const followOrder = [asc(follows.createdAt), asc(users.username)];
 
 export const createUserRepository = (db: Db): UserRepository => {
 	return {
-		findByAccountId: async (accountId) => {
-			const [user] = await db
-				.select()
-				.from(users)
-				.where(eq(users.id, userIdOfAccount(accountId)));
-			return user ?? null;
-		},
-		findProfile: async (userId) => {
-			const [row] = await db
-				.select({
-					user: users,
-					followerCount:
-						sql<number>`(select count(*) from ${follows} as f where f.followee_id = ${outerUserId})`.mapWith(
-							Number,
-						),
-					followeeCount:
-						sql<number>`(select count(*) from ${follows} as f where f.follower_id = ${outerUserId})`.mapWith(
-							Number,
-						),
-				})
-				.from(users)
-				.where(eq(users.id, userId));
-			if (!row) {
-				return null;
-			}
-			return {
-				user: row.user,
-				followerCount: row.followerCount,
-				followeeCount: row.followeeCount,
-			};
-		},
-		findFollowersOf: async (userId) => {
-			const rows = await db
-				.select({ user: users })
-				.from(follows)
-				.innerJoin(users, eq(users.id, follows.followerId))
-				.where(eq(follows.followeeId, userId))
-				.orderBy(...followOrder);
-			return rows.map((row) => row.user);
-		},
-		findFolloweesOf: async (userId) => {
-			const rows = await db
-				.select({ user: users })
-				.from(follows)
-				.innerJoin(users, eq(users.id, follows.followeeId))
-				.where(eq(follows.followerId, userId))
-				.orderBy(...followOrder);
-			return rows.map((row) => row.user);
-		},
-		search: async (keyword) => {
-			const pattern = `%${escapeLike(keyword)}%`;
-			const rows = await db
-				.select()
-				.from(users)
-				.where(
-					or(ilike(users.name, pattern), ilike(users.username, pattern), ilike(users.bio, pattern)),
-				)
-				.orderBy(asc(users.username));
-			return rows;
-		},
-		create: async (accountId, values) => {
-			const [user] = await write(db, (tx) => {
-				return tx
-					.insert(users)
-					.values({ ...values, id: userIdOfAccount(accountId) })
-					.returning();
+		findByAccountId: (accountId) => {
+			return Effect.promise(async () => {
+				const [user] = await db
+					.select()
+					.from(users)
+					.where(eq(users.id, userIdOfAccount(accountId)));
+				return user ?? null;
 			});
-			return user!;
 		},
-		update: async (userId, values) => {
-			const [row] = await write(db, (tx) => {
-				return tx.update(users).set(values).where(eq(users.id, userId)).returning();
+		findProfile: (userId) => {
+			return Effect.promise(async () => {
+				const [row] = await db
+					.select({
+						user: users,
+						followerCount:
+							sql<number>`(select count(*) from ${follows} as f where f.followee_id = ${outerUserId})`.mapWith(
+								Number,
+							),
+						followeeCount:
+							sql<number>`(select count(*) from ${follows} as f where f.follower_id = ${outerUserId})`.mapWith(
+								Number,
+							),
+					})
+					.from(users)
+					.where(eq(users.id, userId));
+				if (!row) {
+					return null;
+				}
+				return {
+					user: row.user,
+					followerCount: row.followerCount,
+					followeeCount: row.followeeCount,
+				};
 			});
-			if (!row) {
-				throw new Error(`ユーザー（${userId}）が見つかりません。`);
-			}
-			return row;
+		},
+		findFollowersOf: (userId) => {
+			return Effect.promise(async () => {
+				const rows = await db
+					.select({ user: users })
+					.from(follows)
+					.innerJoin(users, eq(users.id, follows.followerId))
+					.where(eq(follows.followeeId, userId))
+					.orderBy(...followOrder);
+				return rows.map((row) => row.user);
+			});
+		},
+		findFolloweesOf: (userId) => {
+			return Effect.promise(async () => {
+				const rows = await db
+					.select({ user: users })
+					.from(follows)
+					.innerJoin(users, eq(users.id, follows.followeeId))
+					.where(eq(follows.followerId, userId))
+					.orderBy(...followOrder);
+				return rows.map((row) => row.user);
+			});
+		},
+		search: (keyword) => {
+			return Effect.promise(async () => {
+				const pattern = `%${escapeLike(keyword)}%`;
+				const rows = await db
+					.select()
+					.from(users)
+					.where(
+						or(
+							ilike(users.name, pattern),
+							ilike(users.username, pattern),
+							ilike(users.bio, pattern),
+						),
+					)
+					.orderBy(asc(users.username));
+				return rows;
+			});
+		},
+		create: (accountId, values) => {
+			return write(
+				db,
+				(tx) =>
+					tx
+						.insert(users)
+						.values({ ...values, id: userIdOfAccount(accountId) })
+						.returning(),
+				{
+					users_pkey: () => new ConflictError({ message: alreadyRegisteredMessage }),
+					users_username_key: () => new ConflictError({ message: usernameTakenMessage }),
+				},
+			).pipe(Effect.map(([user]) => user!));
+		},
+		update: (userId, values) => {
+			return write(
+				db,
+				(tx) => tx.update(users).set(values).where(eq(users.id, userId)).returning(),
+				{ users_username_key: () => new ConflictError({ message: usernameTakenMessage }) },
+			).pipe(
+				Effect.flatMap(([row]) => {
+					return row
+						? Effect.succeed(row)
+						: Effect.die(new Error(`ユーザー（${userId}）が見つかりません。`));
+				}),
+			);
 		},
 	};
 };
