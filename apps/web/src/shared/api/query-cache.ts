@@ -36,6 +36,10 @@ export const afterPostsChanged = (queryClient: QueryClient) => {
 	return queryClient.invalidateQueries({ queryKey: queryKeys.posts.all });
 };
 
+const isNewer = (a: PostView, b: PostView) => {
+	return a.createdAt > b.createdAt || (a.createdAt === b.createdAt && a.id > b.id);
+};
+
 export const afterPostCreated = (queryClient: QueryClient, created: PostView) => {
 	if (created.parentPostId !== null) {
 		return afterPostsChanged(queryClient);
@@ -51,7 +55,13 @@ export const afterPostCreated = (queryClient: QueryClient, created: PostView) =>
 			if (!old || !first) {
 				return old;
 			}
-			return { ...old, pages: [{ ...first, items: [created, ...first.items] }, ...rest] };
+			if (old.pages.some((page) => page.items.some((item) => item.id === created.id))) {
+				return old;
+			}
+			const index = first.items.findIndex((item) => !isNewer(item, created));
+			const at = index === -1 ? first.items.length : index;
+			const items = [...first.items.slice(0, at), created, ...first.items.slice(at)];
+			return { ...old, pages: [{ ...first, items }, ...rest] };
 		},
 	);
 	void queryClient.invalidateQueries({
