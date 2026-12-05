@@ -40,14 +40,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 				})
 				.from(users)
 				.where(eq(users.id, userId));
-			if (!row) {
-				return null;
-			}
-			return {
-				user: row.user,
-				followerCount: row.followerCount,
-				followeeCount: row.followeeCount,
-			};
+			return row ?? null;
 		},
 		findFollowersOf: async (userId) => {
 			const rows = await db

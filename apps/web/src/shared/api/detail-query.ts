@@ -37,9 +37,5 @@ export const defineDetailQuery = <R extends JsonResponse>({
 			const { data } = useSuspenseQuery(query(id));
 			return found(data);
 		},
-		useEnsureFound: (id: string): void => {
-			const { data } = useSuspenseQuery(query(id));
-			found(data);
-		},
 	};
 };

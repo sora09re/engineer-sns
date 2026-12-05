@@ -13,7 +13,7 @@ interface FollowsPageProps {
 }
 
 export const FollowsPage = ({ userId, tab, onTabChange }: FollowsPageProps) => {
-	userProfileDetail.useEnsureFound(userId);
+	userProfileDetail.useData(userId);
 	const { data: followers } = useSuspenseQuery(followersQuery(userId));
 	const { data: followees } = useSuspenseQuery(followeesQuery(userId));
 
