@@ -106,6 +106,7 @@ export const run = async (
 		`feature: ${feature}`,
 		`commit: ${state.VERIFY_GIT_HEAD}`,
 		`web: ${state.VERIFY_WEB_URL}`,
+		`slow: ${state.VERIFY_SLOW === "1"}`,
 	];
 	const pending: Promise<void>[] = [];
 	page.on("console", (msg) => {

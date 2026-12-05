@@ -11,6 +11,7 @@ export {
 } from "./http";
 export { ensureOk, parse } from "./response";
 export {
+	afterPostCreated,
 	afterPostDeleted,
 	afterPostsChanged,
 	afterUserRegistered,

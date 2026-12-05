@@ -1,7 +1,9 @@
-import { QueryClient, QueryObserver } from "@tanstack/react-query";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { InfiniteQueryObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import type { PostView } from "./http";
 import {
+	afterPostCreated,
 	afterPostDeleted,
 	afterPostsChanged,
 	afterUserRegistered,
@@ -53,6 +55,97 @@ describe("afterPostsChanged", () => {
 		expect(userPosts.invalidated()).toBe(true);
 		expect(profile.invalidated()).toBe(false);
 		expect(followers.invalidated()).toBe(false);
+	});
+});
+
+const createdPost = (values: Partial<PostView> = {}) => {
+	return { id: "new", parentPostId: null, ...values } as PostView;
+};
+
+describe("afterPostCreated", () => {
+	it("作った投稿をタイムラインの 1 ページ目の先頭に入れる", () => {
+		const { queryClient } = setup();
+		const old = { id: "old" } as PostView;
+		queryClient.setQueryData(queryKeys.posts.timeline(), {
+			pages: [
+				{ items: [old], nextCursor: "c" },
+				{ items: [], nextCursor: null },
+			],
+			pageParams: [undefined, "c"],
+		});
+
+		afterPostCreated(queryClient, createdPost());
+
+		expect(queryClient.getQueryData(queryKeys.posts.timeline())).toEqual({
+			pages: [
+				{ items: [createdPost(), old], nextCursor: "c" },
+				{ items: [], nextCursor: null },
+			],
+			pageParams: [undefined, "c"],
+		});
+	});
+
+	it("タイムラインは取り直さず、ほかの表示中の投稿のクエリは取り直す", async () => {
+		const { queryClient, cached } = setup();
+		const timeline = await cached(queryKeys.posts.timeline(), { active: true });
+		const userPosts = await cached(queryKeys.posts.user("u1"), { active: true });
+
+		afterPostCreated(queryClient, createdPost());
+
+		await vi.waitFor(() => expect(userPosts.refetched()).toBe(true));
+		expect(timeline.refetched()).toBe(false);
+		expect(timeline.invalidated()).toBe(false);
+	});
+
+	it("タイムラインを取得している最中に作っても、取得が終わったタイムラインに作った投稿が残る", async () => {
+		const { queryClient } = setup();
+		const saved = [createdPost({ id: "old" as PostView["id"] })];
+		let respond: (() => void) | null = null;
+		const observer = new InfiniteQueryObserver(queryClient, {
+			queryKey: queryKeys.posts.timeline(),
+			queryFn: async () => {
+				const items = [...saved];
+				await new Promise<void>((resolve) => {
+					respond = resolve;
+				});
+				return { items, nextCursor: null };
+			},
+			initialPageParam: undefined as string | undefined,
+			getNextPageParam: () => undefined,
+		});
+		unsubscribes.push(observer.subscribe(() => {}));
+		const respondAll = async () => {
+			while (queryClient.isFetching() > 0) {
+				respond?.();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+			}
+		};
+		await vi.waitFor(() => expect(respond).not.toBeNull());
+		await respondAll();
+		const inFlight = observer.refetch();
+		await vi.waitFor(() => expect(queryClient.isFetching()).toBe(1));
+
+		const created = createdPost();
+		saved.unshift(created);
+		afterPostCreated(queryClient, created);
+		await respondAll();
+		await inFlight;
+
+		expect(observer.getCurrentResult().data?.pages[0]?.items).toEqual([created, saved[1]]);
+	});
+
+	it("コメントなら、表示中の投稿のクエリをすべて取り直す", async () => {
+		const { queryClient, cached } = setup();
+		const timeline = await cached(queryKeys.posts.timeline(), { active: true });
+		const comments = await cached(queryKeys.posts.comments("p1"), { active: true });
+
+		await afterPostCreated(
+			queryClient,
+			createdPost({ parentPostId: "p1" as PostView["parentPostId"] }),
+		);
+
+		expect(timeline.refetched()).toBe(true);
+		expect(comments.refetched()).toBe(true);
 	});
 });
 

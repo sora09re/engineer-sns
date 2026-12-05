@@ -17,6 +17,7 @@ const postFromHome = async (screen: Screen, label: string) => {
 	const form = screen.getByRole("main");
 	await form.getByPlaceholder("今どうしてる？").fill(content);
 	await form.getByRole("button", "投稿する").click();
+	await expect(notification(screen, "投稿に成功しました！")).toBeVisible();
 	return content;
 };
 
