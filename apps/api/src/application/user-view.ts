@@ -7,11 +7,17 @@ export type UserView = {
 	relation: FollowRelation | null;
 };
 
-const relationOf = async (deps: { follows: FollowRepository }, viewerId: UserId | null) => {
+export const userListLimit = 50;
+
+const relationOf = async (
+	deps: { follows: FollowRepository },
+	viewerId: UserId | null,
+	targetIds: UserId[],
+) => {
 	if (viewerId === null) {
 		return () => null;
 	}
-	const followeeIds = new Set(await deps.follows.findFolloweeIds(viewerId));
+	const followeeIds = new Set(await deps.follows.findFollowedIds(viewerId, targetIds));
 	return (user: User) => {
 		return followRelation({ followerId: viewerId, followeeId: user.id }, followeeIds);
 	};
@@ -21,7 +27,7 @@ export const viewUser = async (
 	deps: { follows: FollowRepository },
 	input: { viewerId: UserId | null; user: User },
 ): Promise<UserView> => {
-	const relation = await relationOf(deps, input.viewerId);
+	const relation = await relationOf(deps, input.viewerId, [input.user.id]);
 	return { user: input.user, relation: relation(input.user) };
 };
 
@@ -32,7 +38,11 @@ export const viewUsers = async (
 	if (input.users.length === 0) {
 		return [];
 	}
-	const relation = await relationOf(deps, input.viewerId);
+	const relation = await relationOf(
+		deps,
+		input.viewerId,
+		input.users.map((user) => user.id),
+	);
 	return input.users.map((user) => {
 		return { user, relation: relation(user) };
 	});

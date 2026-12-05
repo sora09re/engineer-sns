@@ -23,7 +23,7 @@ export type UserProfileRecord = {
 };
 
 export type FollowRepository = {
-	findFolloweeIds: (followerId: UserId) => Promise<UserId[]>;
+	findFollowedIds: (followerId: UserId, targetIds: UserId[]) => Promise<UserId[]>;
 	add: (values: { followerId: UserId; followeeId: UserId }) => Promise<void>;
 	remove: (values: { followerId: UserId; followeeId: UserId }) => Promise<void>;
 };
@@ -31,9 +31,9 @@ export type FollowRepository = {
 export type UserRepository = {
 	findByAccountId: (accountId: AccountId) => Promise<User | null>;
 	findProfile: (userId: UserId) => Promise<UserProfileRecord | null>;
-	findFollowersOf: (userId: UserId) => Promise<User[]>;
-	findFolloweesOf: (userId: UserId) => Promise<User[]>;
-	search: (keyword: string) => Promise<User[]>;
+	findFollowersOf: (userId: UserId, limit: number) => Promise<User[]>;
+	findFolloweesOf: (userId: UserId, limit: number) => Promise<User[]>;
+	search: (keyword: string, limit: number) => Promise<User[]>;
 	create: (accountId: AccountId, values: ValidUserValues) => Promise<User>;
 	update: (userId: UserId, values: ValidUserValues) => Promise<User>;
 };
@@ -41,11 +41,7 @@ export type UserRepository = {
 export type PostRepository = {
 	findById: (postId: PostId) => Promise<Post | null>;
 	findSummaryById: (postId: PostId, viewerId: UserId | null) => Promise<PostSummary | null>;
-	findTopLevelByAuthors: (
-		authorIds: UserId[],
-		viewerId: UserId,
-		paging: Paging,
-	) => Promise<Page<PostSummary>>;
+	findTimelineFor: (viewerId: UserId, paging: Paging) => Promise<Page<PostSummary>>;
 	findCommentsOf: (
 		postId: PostId,
 		viewerId: UserId | null,
