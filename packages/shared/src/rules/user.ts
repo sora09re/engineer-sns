@@ -15,12 +15,8 @@ const requiredFields = [
 ] as const;
 
 const isHttpUrl = (value: string) => {
-	try {
-		const { protocol } = new URL(value);
-		return protocol === "http:" || protocol === "https:";
-	} catch {
-		return false;
-	}
+	const protocol = URL.canParse(value) && new URL(value).protocol;
+	return protocol === "http:" || protocol === "https:";
 };
 
 export const findUserValuesError = (values: UserRuleValues): string | null => {

@@ -29,7 +29,6 @@ pnpm-debug.log*
 
 /.e2e/
 
-.stryker-tmp/
 reports/
 
 /.verify/
