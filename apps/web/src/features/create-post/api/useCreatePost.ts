@@ -1,4 +1,9 @@
-import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
+import {
+	type Mutation,
+	useMutation,
+	useMutationState,
+	useQueryClient,
+} from "@tanstack/react-query";
 
 import { afterPostCreated, api, parse } from "@/shared/api";
 
@@ -8,6 +13,10 @@ export interface NewPost {
 }
 
 const mutationKey = ["createPost"] as const;
+
+const newPostOf = (mutation: Mutation): NewPost => {
+	return mutation.state.variables as NewPost;
+};
 
 export const useCreatePost = () => {
 	const queryClient = useQueryClient();
@@ -33,13 +42,13 @@ export const usePendingPosts = () => {
 			mutationKey,
 			status: "pending",
 			predicate: (mutation) => {
-				return (mutation.state.variables as NewPost).parentPostId === undefined;
+				return newPostOf(mutation).parentPostId === undefined;
 			},
 		},
 		select: (mutation) => {
 			return {
 				mutationId: mutation.mutationId,
-				content: (mutation.state.variables as NewPost).content,
+				content: newPostOf(mutation).content,
 				submittedAt: mutation.state.submittedAt,
 			};
 		},
