@@ -10,18 +10,18 @@ import { useToggleFollow } from "../api/useToggleFollow";
 import classes from "./FollowButton.module.css";
 
 interface FollowButtonProps {
-	user: Pick<UserView, "id" | "isFollowing" | "canFollow">;
+	user: Pick<UserView, "id" | "relation">;
 }
 
 export const FollowButton = ({ user }: FollowButtonProps) => {
 	const { hovered, ref } = useHover<HTMLButtonElement>();
 	const toggleFollow = useToggleFollow();
 
-	if (!user.canFollow) {
+	if (user.relation !== "following" && user.relation !== "notFollowing") {
 		return null;
 	}
 
-	const follow = !user.isFollowing;
+	const follow = user.relation === "notFollowing";
 	const label = follow ? "フォロー" : hovered ? "フォロー解除" : "フォロー中";
 
 	return (

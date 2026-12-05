@@ -104,7 +104,7 @@ describe("検索結果のユーザー", () => {
 		});
 	});
 
-	test("ログイン中のユーザーから見た、フォローしているかとフォローできるかを返す", async () => {
+	test("ログイン中のユーザーから見たフォローの関係を返す", async () => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);
 			const word = uniqueWord();
@@ -116,13 +116,13 @@ describe("検索結果のユーザー", () => {
 			const users = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
 
 			expect(
-				users.map(({ username, isFollowing, canFollow }) => {
-					return { username, isFollowing, canFollow };
+				users.map(({ username, relation }) => {
+					return { username, relation };
 				}),
 			).toEqual([
-				{ username: `${word}_followee`, isFollowing: true, canFollow: true },
-				{ username: `${word}_me`, isFollowing: false, canFollow: false },
-				{ username: `${word}_stranger`, isFollowing: false, canFollow: true },
+				{ username: `${word}_followee`, relation: "following" },
+				{ username: `${word}_me`, relation: "self" },
+				{ username: `${word}_stranger`, relation: "notFollowing" },
 			]);
 		});
 	});

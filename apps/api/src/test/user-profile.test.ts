@@ -28,13 +28,12 @@ describe("GET /api/users/:userId", () => {
 				profileImageUrl: null,
 				followerCount: 2,
 				followeeCount: 1,
-				isFollowing: true,
-				canFollow: true,
+				relation: "following",
 			});
 		});
 	});
 
-	test("フォローしていない相手なら isFollowing は false", async () => {
+	test("フォローしていない相手なら notFollowing", async () => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
@@ -43,18 +42,18 @@ describe("GET /api/users/:userId", () => {
 
 			const res = await get(`/api/users/${target.id}`, me.id);
 
-			expect(await res.json()).toMatchObject({ isFollowing: false, canFollow: true });
+			expect(await res.json()).toMatchObject({ relation: "notFollowing" });
 		});
 	});
 
-	test("自分のプロフィールは、フォローできない", async () => {
+	test("自分のプロフィールなら self", async () => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 
 			const res = await get(`/api/users/${me.id}`, me.id);
 
-			expect(await res.json()).toMatchObject({ isFollowing: false, canFollow: false });
+			expect(await res.json()).toMatchObject({ relation: "self" });
 		});
 	});
 });

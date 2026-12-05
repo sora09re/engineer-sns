@@ -17,7 +17,6 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 	const currentUser = useCurrentUser();
 	const profile = userProfileDetail.useData(userId);
 	const posts = useSuspenseInfiniteQuery(userPostsQuery(userId));
-	const isCurrentUser = currentUser.id === userId;
 
 	return (
 		<>
@@ -31,7 +30,7 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 				<ProfileHeader user={profile} />
 				<ProfileStats user={profile} />
 				<Center>
-					{isCurrentUser ? (
+					{profile.relation === "self" ? (
 						<EditProfileButton currentUser={currentUser} />
 					) : (
 						<FollowButton user={profile} />
