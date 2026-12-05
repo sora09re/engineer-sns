@@ -37,25 +37,27 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.where(eq(users.id, userId));
 			return row ?? null;
 		},
-		findFollowersOf: async (userId) => {
+		findFollowersOf: async (userId, limit) => {
 			const rows = await db
 				.select({ user: users })
 				.from(follows)
 				.innerJoin(users, eq(users.id, follows.followerId))
 				.where(eq(follows.followeeId, userId))
-				.orderBy(...followOrder);
+				.orderBy(...followOrder)
+				.limit(limit);
 			return rows.map((row) => row.user);
 		},
-		findFolloweesOf: async (userId) => {
+		findFolloweesOf: async (userId, limit) => {
 			const rows = await db
 				.select({ user: users })
 				.from(follows)
 				.innerJoin(users, eq(users.id, follows.followeeId))
 				.where(eq(follows.followerId, userId))
-				.orderBy(...followOrder);
+				.orderBy(...followOrder)
+				.limit(limit);
 			return rows.map((row) => row.user);
 		},
-		search: async (keyword) => {
+		search: async (keyword, limit) => {
 			const pattern = `%${escapeLike(keyword)}%`;
 			const rows = await db
 				.select()
@@ -63,7 +65,8 @@ export const createUserRepository = (db: Db): UserRepository => {
 				.where(
 					or(ilike(users.name, pattern), ilike(users.username, pattern), ilike(users.bio, pattern)),
 				)
-				.orderBy(asc(users.username));
+				.orderBy(asc(users.username))
+				.limit(limit);
 			return rows;
 		},
 		create: async (accountId, values) => {

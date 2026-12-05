@@ -1,4 +1,4 @@
-import { type SQL, and, desc, eq, ilike, inArray, isNull, sql } from "drizzle-orm";
+import { type SQL, and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 
 import type {
 	Page,
@@ -10,7 +10,7 @@ import type {
 import type { PostId } from "../../domain/post";
 import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
-import { likes, posts, users } from "../db/schema";
+import { follows, likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { write } from "./write";
 
@@ -83,10 +83,16 @@ export const createPostRepository = (db: Db): PostRepository => {
 		findSummaryById: (postId, viewerId) => {
 			return findSummaryById(db, postId, viewerId);
 		},
-		findTopLevelByAuthors: (authorIds, viewerId, paging) => {
+		findTimelineFor: (viewerId, paging) => {
 			return findPage(
 				db,
-				and(isNull(posts.parentPostId), inArray(posts.authorId, authorIds)),
+				and(
+					isNull(posts.parentPostId),
+					or(
+						eq(posts.authorId, viewerId),
+						sql`exists (select 1 from ${follows} as f where f.follower_id = ${viewerId} and f.followee_id = ${posts.authorId})`,
+					),
+				),
 				viewerId,
 				paging,
 			);
