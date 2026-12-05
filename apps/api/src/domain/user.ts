@@ -17,4 +17,6 @@ export type UserValues = Pick<
 	"name" | "username" | "email" | "bio" | "location" | "website" | "profileImageUrl"
 >;
 
+export type ValidUserValues = UserValues & { readonly __brand: "ValidUserValues" };
+
 export { findUserValuesError } from "@engineer-sns/shared/rules";

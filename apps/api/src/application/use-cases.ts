@@ -1,12 +1,13 @@
 import type { AccountId } from "../domain/account";
 import { isSelfFollow } from "../domain/follow";
 import type { PostId } from "../domain/post";
-import type { User, UserId } from "../domain/user";
+import type { User, UserId, UserValues } from "../domain/user";
 import { createPost } from "./create-post";
 import { deletePost } from "./delete-post";
 import { NotFoundError, postNotFoundMessage, ValidationError } from "./errors";
 import { getUserProfile } from "./get-user-profile";
 import { issueProfileImageUpload } from "./issue-profile-image-upload";
+import { parseUserValues } from "./parse-user-values";
 import type {
 	FollowRepository,
 	LikeRepository,
@@ -17,8 +18,6 @@ import type {
 	UserRepository,
 } from "./ports";
 import { emptyPage, type PostView, viewPost, viewPostsAfter } from "./post-view";
-import { registerUser } from "./register-user";
-import { updateLoginUser } from "./update-login-user";
 import { type UserView, viewUsers } from "./user-view";
 
 export type Ports = {
@@ -109,8 +108,12 @@ export const createUseCases = (ports: Ports) => {
 			return ports.users.findByAccountId(accountId);
 		},
 		getUserProfile: getUserProfile(ports),
-		registerUser: registerUser(ports),
-		updateLoginUser: updateLoginUser(ports),
+		registerUser: async (input: { accountId: AccountId; values: UserValues }): Promise<User> => {
+			return ports.users.create(input.accountId, parseUserValues(ports.storage, input.values));
+		},
+		updateLoginUser: async (input: Acting<{ values: UserValues }>): Promise<User> => {
+			return ports.users.update(input.loginUserId, parseUserValues(ports.storage, input.values));
+		},
 		issueProfileImageUpload: issueProfileImageUpload(ports),
 	};
 };
