@@ -11,7 +11,15 @@ type Submission = { target: Target; content: string };
 type History = Submission[];
 
 type Expected = { status: 201 } | { status: 422; message: string };
-type Observed = { status: number; message?: string; content?: string; readBack?: string };
+type Parent = "送り先の投稿" | "ほかの投稿" | "なし";
+
+type Observed = {
+	status: number;
+	message?: string;
+	content?: string;
+	readBack?: string;
+	parent?: Parent;
+};
 
 const emptyMessage = "本文を入力してください。";
 const unstorableMessage = "使えない文字が含まれています。";
@@ -127,9 +135,15 @@ const reached = (history: History) => {
 	]);
 };
 
+const parentRelation = (parentPostId: string | null, parentId: string): Parent => {
+	if (parentPostId === null) return "なし";
+	return parentPostId === parentId ? "送り先の投稿" : "ほかの投稿";
+};
+
 const submit = async (
 	app: Awaited<ReturnType<typeof setupApp>>,
 	accountId: string,
+	parentId: string,
 	path: string,
 	content: string,
 ): Promise<Observed> => {
@@ -141,8 +155,14 @@ const submit = async (
 		}
 		const read = (await (await app.get(`/api/posts/${body.id}`, accountId)).json()) as {
 			content: string;
+			parentPostId: string | null;
 		};
-		return { status: 201, content: body.content, readBack: read.content };
+		return {
+			status: 201,
+			content: body.content,
+			readBack: read.content,
+			parent: parentRelation(read.parentPostId, parentId),
+		};
 	} catch (error) {
 		return { status: -1, message: String(error) };
 	}
@@ -158,8 +178,14 @@ const driver = async (history: History, observe: (checkpoint: string, value: unk
 			.returning();
 		for (const [index, { target, content }] of history.entries()) {
 			const path = target === "post" ? "/api/posts" : `/api/posts/${parent!.id}/comments`;
-			observe(`submit ${index}`, await submit(app, me.id, path, content));
+			observe(`submit ${index}`, await submit(app, me.id, parent!.id, path, content));
 		}
+	});
+};
+
+const corruptSubmits = (trace: ReadonlyArray<Observation>, value: (o: Observed) => Observed) => {
+	return trace.map((o) => {
+		return o.checkpoint.startsWith("submit ") ? { ...o, value: value(o.value as Observed) } : o;
 	});
 };
 
@@ -243,7 +269,7 @@ oracleProperty({
 			name: "NUL 文字を含む投稿を受け付けたとする",
 			law: "accept",
 			history: { constructed: "NUL 文字を含む投稿" },
-			corrupt: (trace) => trace.map((o) => ({ ...o, value: { status: 201 } })),
+			corrupt: (trace) => corruptSubmits(trace, () => ({ status: 201 })),
 		},
 	],
 });
@@ -272,8 +298,7 @@ oracleProperty({
 			name: "受け付けた本文を U+FFFD に置き換えて返したとする",
 			law: "round trip",
 			history: { constructed: "受け付けられる投稿" },
-			corrupt: (trace) =>
-				trace.map((o) => ({ ...o, value: { ...(o.value as Observed), readBack: "�" } })),
+			corrupt: (trace) => corruptSubmits(trace, (o) => ({ ...o, readBack: "�" })),
 		},
 	],
 });
@@ -301,7 +326,7 @@ oracleProperty({
 			name: "NUL 文字を含む投稿で 500 を返したとする",
 			law: "no server error",
 			history: { constructed: "NUL 文字を含む投稿" },
-			corrupt: (trace) => trace.map((o) => ({ ...o, value: { status: 500 } })),
+			corrupt: (trace) => corruptSubmits(trace, () => ({ status: 500 })),
 		},
 	],
 });
@@ -310,8 +335,8 @@ oracleProperty({
 	id: "api.post-content.comment",
 	law: {
 		statement:
-			"どの文字列についても、POST /api/posts/:id/comments は、accept、round trip、no server error の 3 つの法則を POST /api/posts と同じように満たす。",
-		authority: `apps/api/src/test/create-comment.test.ts（c0fa7dd）: コメントも空か空白だけの本文は 422。${decision}`,
+			"どの文字列についても、POST /api/posts/:id/comments は、accept、round trip、no server error の 3 つの法則を POST /api/posts と同じように満たし、受け付けたコメントは GET /api/posts/:id で、送り先の投稿を parentPostId に持って返る。",
+		authority: `apps/api/src/test/create-comment.test.ts（c0fa7dd）: コメントも空か空白だけの本文は 422 で、作ったコメントの parentPostId は送り先の投稿。${decision} Decision by sora09re (GitHub sora09re), 2026-12-05: 受け付けたコメントは GET /api/posts/:id で送り先の投稿を parentPostId に持って返る。`,
 		limits: "親の投稿は 1 件で、コメントへのコメントは送らない。",
 	},
 	owns: [
@@ -330,7 +355,10 @@ oracleProperty({
 			"comment",
 			(submission, observed, expectedOne) => {
 				const verdict = status(submission, observed, expectedOne);
-				return verdict === pass ? roundTrip(submission, observed) : verdict;
+				if (verdict !== pass) return verdict;
+				const content = roundTrip(submission, observed);
+				if (content !== pass || observed?.status !== 201) return content;
+				return differs("parent", "comment", observed.parent, "送り先の投稿") ?? pass;
 			},
 			expected,
 			trace,
@@ -342,7 +370,13 @@ oracleProperty({
 			law: "comment",
 			history: { constructed: "コメントの空白、NUL、片割れ、受け付け" },
 			corrupt: (trace) =>
-				trace.map((o) => ({ ...o, value: { status: 201, content: "x", readBack: "x" } })),
+				corruptSubmits(trace, () => ({ status: 201, content: "x", readBack: "x" })),
+		},
+		{
+			name: "コメントをトップレベルの投稿として保存したとする",
+			law: "comment",
+			history: { constructed: "コメントの空白、NUL、片割れ、受け付け" },
+			corrupt: (trace) => corruptSubmits(trace, (o) => ({ ...o, parent: "なし" })),
 		},
 	],
 });
