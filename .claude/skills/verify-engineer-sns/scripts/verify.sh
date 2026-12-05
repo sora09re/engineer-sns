@@ -20,6 +20,15 @@ log() { printf '[verify] %s\n' "$*" >&2; }
 
 port_owner() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1; }
 
+descends_from() {
+	local pid="$1" ancestor="$2"
+	while [[ -n "$pid" && "$pid" != 0 && "$pid" != 1 ]]; do
+		[[ "$pid" == "$ancestor" ]] && return 0
+		pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
+	done
+	return 1
+}
+
 running_supabase_workdir() {
 	docker inspect "$DB_CONTAINER" --format '{{if .State.Running}}{{index .Config.Labels "com.supabase.cli.workdir"}}{{end}}' 2>/dev/null || true
 }
@@ -157,8 +166,8 @@ cmd_doctor() {
 	source "$STATE"
 	check "API のプロセス (pgid $(cat "$STATE_DIR/api.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/api.pid" 2>/dev/null)" 2>/dev/null'
 	check "web のプロセス (pgid $(cat "$STATE_DIR/web.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/web.pid" 2>/dev/null)" 2>/dev/null'
-	check "ポート $API_PORT を持つのはこの run の API" '[[ "$(ps -o pgid= -p "$(port_owner "$API_PORT")" 2>/dev/null | tr -d " ")" == "$(cat "$STATE_DIR/api.pid" 2>/dev/null)" ]]'
-	check "ポート $WEB_PORT を持つのはこの run の web" '[[ "$(ps -o pgid= -p "$(port_owner "$WEB_PORT")" 2>/dev/null | tr -d " ")" == "$(cat "$STATE_DIR/web.pid" 2>/dev/null)" ]]'
+	check "ポート $API_PORT を持つのはこの run の API" 'descends_from "$(port_owner "$API_PORT")" "$(cat "$STATE_DIR/api.pid" 2>/dev/null)"'
+	check "ポート $WEB_PORT を持つのはこの run の web" 'descends_from "$(port_owner "$WEB_PORT")" "$(cat "$STATE_DIR/web.pid" 2>/dev/null)"'
 	if [[ "${VERIFY_SLOW:-0}" == 1 ]]; then
 		check "web→API の遅延プロキシ (pgid $(cat "$STATE_DIR/api-delay.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/api-delay.pid" 2>/dev/null)" 2>/dev/null'
 		check "API→DB の遅延プロキシ (pgid $(cat "$STATE_DIR/db-delay.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/db-delay.pid" 2>/dev/null)" 2>/dev/null'
