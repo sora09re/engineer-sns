@@ -10,6 +10,7 @@ import {
 import type { AccessTokenVerifier } from "../application/ports";
 import type { UseCases } from "../application/use-cases";
 import { requireAccount } from "./middleware/require-account";
+import { rejectUnstorableText } from "./middleware/storable-text";
 import { meRoutes } from "./routes/me";
 import { postsRoutes } from "./routes/posts";
 import { usersRoutes } from "./routes/users";
@@ -39,6 +40,7 @@ export const createHttpApp = (deps: HttpAppDeps) => {
 				getLoginUser: deps.useCases.getLoginUser,
 			}),
 		)
+		.use(rejectUnstorableText)
 		.route("/posts", postsRoutes(deps.useCases))
 		.route("/users", usersRoutes(deps.useCases))
 		.route("/me", meRoutes(deps.useCases))
