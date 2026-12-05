@@ -2,17 +2,17 @@ import { Hono } from "hono";
 
 import type { UseCases } from "../../application/use-cases";
 import { userIdParam } from "../middleware/id-param";
-import { pageQuery } from "../middleware/page-query";
+import { pageQuery, searchQuery } from "../middleware/query";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostPageResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = (useCases: UseCases) => {
 	return new Hono<AccountEnv>()
-		.get("/search", async (c) => {
+		.get("/search", searchQuery, async (c) => {
 			const results = await useCases.searchUsers({
 				viewerId: c.var.viewerId,
-				keyword: c.req.query("q") ?? "",
+				keyword: c.req.valid("query").q ?? "",
 			});
 			return c.json(results.map(toUserViewResponse));
 		})

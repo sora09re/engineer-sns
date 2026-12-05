@@ -75,6 +75,18 @@ describe("GET /api/users/search", () => {
 			expect(await res.json()).toEqual([]);
 		});
 	});
+
+	test("キーワードを 2 つ送ったら 422", async () => {
+		await withRollback(async (db) => {
+			const { get } = await setupApp(db);
+			const me = await createUser(db, "me");
+
+			const res = await get("/api/users/search?q=a&q=b", me.id);
+
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "検索の指定が正しくありません。" });
+		});
+	});
 });
 
 describe("検索結果のユーザー", () => {

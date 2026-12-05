@@ -2,7 +2,7 @@ import type { Page } from "../application/ports";
 import type { PostView } from "../application/post-view";
 import type { UserView } from "../application/user-view";
 import type { User } from "../domain/user";
-import { encodeCursor } from "./middleware/page-query";
+import { encodeCursor } from "./middleware/query";
 
 const toUserResponse = (user: User) => {
 	return {
