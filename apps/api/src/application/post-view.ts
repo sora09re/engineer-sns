@@ -4,11 +4,7 @@ import type { Page, Paging, PostCursor, PostSummary } from "./ports";
 
 export type PostView = PostSummary & { canDelete: boolean };
 
-export const postPageSize = 20;
-
-export const pagingAfter = (cursor: PostCursor | null): Paging => {
-	return { cursor, limit: postPageSize };
-};
+const postPageSize = 20;
 
 export const emptyPage: Page<never> = { items: [], nextCursor: null };
 
@@ -21,8 +17,10 @@ export const viewPost = (viewerId: UserId | null) => {
 	};
 };
 
-export const viewPostPage = (viewerId: UserId | null) => {
-	return (page: Page<PostSummary>): Page<PostView> => {
-		return { items: page.items.map(viewPost(viewerId)), nextCursor: page.nextCursor };
-	};
+export const viewPostsAfter = async (
+	input: { viewerId: UserId | null; cursor: PostCursor | null },
+	find: (paging: Paging) => Promise<Page<PostSummary>>,
+): Promise<Page<PostView>> => {
+	const page = await find({ cursor: input.cursor, limit: postPageSize });
+	return { items: page.items.map(viewPost(input.viewerId)), nextCursor: page.nextCursor };
 };
