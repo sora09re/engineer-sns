@@ -17,14 +17,23 @@ const cursor = z
 	.pipe(z.tuple([z.iso.datetime({ precision: 6 }), z.guid()]))
 	.transform(([createdAt, id]): PostCursor => ({ createdAt, id: id as PostId }));
 
-const pageQueryOf = <Shape extends z.ZodRawShape>(shape: Shape) => {
-	return zValidator("query", z.object({ ...shape, cursor: cursor.optional() }), (result) => {
+const queryOf = <Shape extends z.ZodRawShape>(shape: Shape, invalidMessage: string) => {
+	return zValidator("query", z.object(shape), (result) => {
 		if (!result.success) {
-			throw new HTTPException(422, { message: "ページの指定が正しくありません。" });
+			throw new HTTPException(422, { message: invalidMessage });
 		}
 	});
 };
 
-export const pageQuery = pageQueryOf({});
+const invalidPageMessage = "ページの指定が正しくありません。";
 
-export const searchPageQuery = pageQueryOf({ q: z.string().optional() });
+const keyword = z.string().optional();
+
+export const pageQuery = queryOf({ cursor: cursor.optional() }, invalidPageMessage);
+
+export const searchPageQuery = queryOf(
+	{ q: keyword, cursor: cursor.optional() },
+	invalidPageMessage,
+);
+
+export const searchQuery = queryOf({ q: keyword }, "検索の指定が正しくありません。");

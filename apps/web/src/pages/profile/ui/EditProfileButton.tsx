@@ -15,6 +15,7 @@ export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 	const updateUser = useUpdateCurrentUser();
 	const [opened, modal] = useDisclosure(false);
 	const [openCount, setOpenCount] = useState(0);
+	const { id: _id, ...initialValues } = currentUser;
 
 	const open = () => {
 		setOpenCount(openCount + 1);
@@ -36,15 +37,7 @@ export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 				<Paper p="md">
 					<UserValuesForm
 						key={openCount}
-						initialValues={{
-							bio: currentUser.bio,
-							email: currentUser.email,
-							location: currentUser.location,
-							name: currentUser.name,
-							profileImageUrl: currentUser.profileImageUrl,
-							username: currentUser.username,
-							website: currentUser.website,
-						}}
+						initialValues={initialValues}
 						withEmail={false}
 						submitLabel="保存"
 						isSubmitting={updateUser.isPending}

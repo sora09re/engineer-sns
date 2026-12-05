@@ -7,7 +7,7 @@ import { createUser, follow } from "./fixtures";
 
 type Viewer = "ほかのユーザー" | "本人" | "ユーザーのないアカウント";
 
-describe("ユーザーの読み取りの canFollow は、フォローの API が通るかどうかと一致する", () => {
+describe("ユーザーの読み取りの relation がフォローできる関係かどうかは、フォローの API が通るかどうかと一致する", () => {
 	test.each<Viewer>(["ほかのユーザー", "本人", "ユーザーのないアカウント"])(
 		"見る人が%s",
 		async (viewer) => {
@@ -32,16 +32,17 @@ describe("ユーザーの読み取りの canFollow は、フォローの API が
 						(await get(`/api/users/${hub.id}/followers`, accountId)).json(),
 					フォロー一覧: async () => (await get(`/api/users/${hub.id}/followees`, accountId)).json(),
 				};
-				const canFollow: Record<string, boolean> = {};
+				const followableByRelation: Record<string, boolean> = {};
 				for (const [name, read] of Object.entries(readers)) {
 					const body = (await read()) as UserViewResponse | UserViewResponse[];
 					const user = Array.isArray(body) ? body.find((u) => u.id === target.id) : body;
-					canFollow[name] = user!.canFollow;
+					followableByRelation[name] =
+						user!.relation === "following" || user!.relation === "notFollowing";
 				}
 				const res = await send("PUT", `/api/users/${target.id}/follow`, accountId);
 				const followable = res.status === 204;
 
-				expect(canFollow).toEqual(
+				expect(followableByRelation).toEqual(
 					Object.fromEntries(Object.keys(readers).map((name) => [name, followable])),
 				);
 			});

@@ -1,5 +1,5 @@
 import type { AccountId } from "../domain/account";
-import type { UserId, User, UserValues } from "../domain/user";
+import type { UserId, User, ValidUserValues } from "../domain/user";
 import type { PostId, Post } from "../domain/post";
 
 export type PostSummary = {
@@ -34,8 +34,8 @@ export type UserRepository = {
 	findFollowersOf: (userId: UserId) => Promise<User[]>;
 	findFolloweesOf: (userId: UserId) => Promise<User[]>;
 	search: (keyword: string) => Promise<User[]>;
-	create: (accountId: AccountId, values: UserValues) => Promise<User>;
-	update: (userId: UserId, values: UserValues) => Promise<User>;
+	create: (accountId: AccountId, values: ValidUserValues) => Promise<User>;
+	update: (userId: UserId, values: ValidUserValues) => Promise<User>;
 };
 
 export type PostRepository = {

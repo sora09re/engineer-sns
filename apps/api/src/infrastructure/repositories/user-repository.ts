@@ -1,16 +1,11 @@
 import { asc, eq, ilike, or, sql } from "drizzle-orm";
 
 import type { UserRepository } from "../../application/ports";
-import type { AccountId } from "../../domain/account";
-import type { UserId } from "../../domain/user";
+import { userIdOf } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
 import { write } from "./write";
-
-const userIdOfAccount = (accountId: AccountId) => {
-	return accountId as string as UserId;
-};
 
 const outerUserId = sql`${users}.${sql.identifier("id")}`;
 
@@ -22,7 +17,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 			const [user] = await db
 				.select()
 				.from(users)
-				.where(eq(users.id, userIdOfAccount(accountId)));
+				.where(eq(users.id, userIdOf(accountId)));
 			return user ?? null;
 		},
 		findProfile: async (userId) => {
@@ -40,14 +35,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 				})
 				.from(users)
 				.where(eq(users.id, userId));
-			if (!row) {
-				return null;
-			}
-			return {
-				user: row.user,
-				followerCount: row.followerCount,
-				followeeCount: row.followeeCount,
-			};
+			return row ?? null;
 		},
 		findFollowersOf: async (userId) => {
 			const rows = await db
@@ -82,7 +70,7 @@ export const createUserRepository = (db: Db): UserRepository => {
 			const [user] = await write(db, (tx) => {
 				return tx
 					.insert(users)
-					.values({ ...values, id: userIdOfAccount(accountId) })
+					.values({ ...values, id: userIdOf(accountId) })
 					.returning();
 			});
 			return user!;

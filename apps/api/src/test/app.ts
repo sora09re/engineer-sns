@@ -23,25 +23,57 @@ export type ProfileResponse = JSONParsed<ReturnType<typeof toUserViewResponse<Us
 
 export type LoginUserResponse = JSONParsed<ReturnType<typeof toLoginUserResponse>>;
 
+class FailedResponse extends Error {
+	constructor(readonly response: Response) {
+		super(`${response.status}`);
+	}
+}
+
 export const setupApp = async (db: Db) => {
 	const keys = await createTestKeys();
-	const app = createApp({ db, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
+	const appOn = (on: Db) => {
+		return createApp({ db: on, jwks: keys.jwks, issuer: keys.issuer, storage: storageConfig });
+	};
+
+	const requestInSavepoint = async (path: string, init: RequestInit) => {
+		try {
+			return await db.transaction(async (savepoint) => {
+				const res = await appOn(savepoint).request(path, init);
+				if (!res.ok) {
+					throw new FailedResponse(res);
+				}
+				return res;
+			});
+		} catch (error) {
+			if (error instanceof FailedResponse) {
+				return error.response;
+			}
+			throw error;
+		}
+	};
+
+	let queue: Promise<unknown> = Promise.resolve();
+	const request = (path: string, init: RequestInit) => {
+		const res = queue.then(() => requestInSavepoint(path, init));
+		queue = res.catch(() => {});
+		return res;
+	};
 
 	const get = async (path: string, accountId: string) => {
 		const token = await keys.sign({ sub: accountId });
-		return app.request(path, { headers: { Authorization: `Bearer ${token}` } });
+		return request(path, { headers: { Authorization: `Bearer ${token}` } });
 	};
 
 	const send = async (method: string, path: string, accountId: string, body?: unknown) => {
 		const token = await keys.sign({ sub: accountId });
-		return app.request(path, {
+		return request(path, {
 			method,
 			headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
 			body: body === undefined ? undefined : JSON.stringify(body),
 		});
 	};
 
-	return { app, get, send, ...keys };
+	return { app: appOn(db), get, send, ...keys };
 };
 
 export const contentsOf = async (res: Response) => {

@@ -11,7 +11,7 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 	const target = await createUser(db, "target");
 	const isFollowing = async (accountId: string, userId: string) => {
 		const res = await app.get(`/api/users/${userId}`, accountId);
-		return ((await res.json()) as ProfileResponse).isFollowing;
+		return ((await res.json()) as ProfileResponse).relation === "following";
 	};
 	const usernames = async (path: string) => {
 		const res = await app.get(path, me.id);
@@ -152,7 +152,7 @@ describe("一覧のユーザー", () => {
 });
 
 describe("一覧のユーザーの、ログイン中のユーザーから見た形", () => {
-	test("フォローしているかと、フォローできるかを返す", async () => {
+	test("見る人から見たフォローの関係を返す", async () => {
 		await withRollback(async (db) => {
 			const { get, me, target } = await setup(db);
 			const stranger = await createUser(db, "stranger");
@@ -164,17 +164,17 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const followers = (await res.json()) as UserViewResponse[];
 
 			expect(
-				followers.map(({ username, isFollowing, canFollow }) => {
-					return { username, isFollowing, canFollow };
+				followers.map(({ username, relation }) => {
+					return { username, relation };
 				}),
 			).toEqual([
-				{ username: "stranger", isFollowing: false, canFollow: true },
-				{ username: "target", isFollowing: true, canFollow: true },
+				{ username: "stranger", relation: "notFollowing" },
+				{ username: "target", relation: "following" },
 			]);
 		});
 	});
 
-	test("フォロー一覧に自分が入っていれば、自分はフォローできない", async () => {
+	test("フォロー一覧に自分が入っていれば、自分は self", async () => {
 		await withRollback(async (db) => {
 			const { get, me, target } = await setup(db);
 			await follow(db, target.id, me.id);
@@ -182,7 +182,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			const res = await get(`/api/users/${target.id}/followees`, me.id);
 			const [user] = (await res.json()) as UserViewResponse[];
 
-			expect(user).toMatchObject({ id: me.id, isFollowing: false, canFollow: false });
+			expect(user).toMatchObject({ id: me.id, relation: "self" });
 		});
 	});
 });

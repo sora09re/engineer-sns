@@ -5,7 +5,7 @@ import { emptyPostContentMessage } from "../../application/errors";
 import type { UseCases } from "../../application/use-cases";
 import { postIdParam } from "../middleware/id-param";
 import { jsonBody } from "../middleware/json-body";
-import { pageQuery, searchPageQuery } from "../middleware/page-query";
+import { pageQuery, searchPageQuery } from "../middleware/query";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toPostPageResponse, toPostResponse } from "../responses";

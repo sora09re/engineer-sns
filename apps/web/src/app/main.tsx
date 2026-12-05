@@ -2,7 +2,7 @@ import "@mantine/core/styles.css";
 import "@mantine/dropzone/styles.css";
 import "@mantine/notifications/styles.css";
 
-import { MantineProvider } from "@mantine/core";
+import { localStorageColorSchemeManager, MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
@@ -13,6 +13,8 @@ import { onSignedOut } from "@/entities/account";
 
 import { queryClient, router } from "./router";
 import { cssVariablesResolver, theme } from "./theme";
+
+const colorSchemeManager = localStorageColorSchemeManager({ key: "mantine-color-scheme-value" });
 
 onSignedOut(() => {
 	queryClient.clear();
@@ -30,6 +32,7 @@ createRoot(rootElement).render(
 			<MantineProvider
 				theme={theme}
 				cssVariablesResolver={cssVariablesResolver}
+				colorSchemeManager={colorSchemeManager}
 				defaultColorScheme="auto"
 			>
 				<Notifications />

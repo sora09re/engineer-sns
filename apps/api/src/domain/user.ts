@@ -1,4 +1,10 @@
+import type { AccountId } from "./account";
+
 export type UserId = string & { readonly __brand: "UserId" };
+
+export const userIdOf = (accountId: AccountId): UserId => {
+	return accountId as string as UserId;
+};
 
 export type User = {
 	id: UserId;
@@ -16,5 +22,7 @@ export type UserValues = Pick<
 	User,
 	"name" | "username" | "email" | "bio" | "location" | "website" | "profileImageUrl"
 >;
+
+export type ValidUserValues = UserValues & { readonly __brand: "ValidUserValues" };
 
 export { findUserValuesError } from "@engineer-sns/shared/rules";
