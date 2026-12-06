@@ -33,13 +33,13 @@ export const PostBody = ({ post, footer }: PostBodyProps) => {
 						</Text>
 					</Link>
 					<Text c="dimmed">@{post.author.username}</Text>
-					<Text c="dimmed">
-						<DateFormat date={post.createdAt} />
-					</Text>
 				</Group>
 				{parsedContent.map((part) => {
 					return <ContentPart key={part.offset} part={part} />;
 				})}
+				<Text c="dimmed">
+					<DateFormat date={post.createdAt} />
+				</Text>
 				<Space h="md" />
 				{footer}
 			</Box>
