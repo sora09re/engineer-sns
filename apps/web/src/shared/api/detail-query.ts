@@ -29,7 +29,6 @@ export const defineDetailQuery = <R extends JsonResponse>({
 	};
 
 	return {
-		query,
 		load: async (queryClient: QueryClient, id: string): Promise<Data> => {
 			return found(await queryClient.ensureQueryData(query(id)));
 		},
