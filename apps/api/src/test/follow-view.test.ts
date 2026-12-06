@@ -1,4 +1,4 @@
-import type { UserViewResponse } from "./app";
+import type { UserPageResponse, UserViewResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -34,8 +34,8 @@ describe("ユーザーの読み取りの relation がフォローできる関係
 				};
 				const followableByRelation: Record<string, boolean> = {};
 				for (const [name, read] of Object.entries(readers)) {
-					const body = (await read()) as UserViewResponse | UserViewResponse[];
-					const user = Array.isArray(body) ? body.find((u) => u.id === target.id) : body;
+					const body = (await read()) as UserViewResponse | UserPageResponse;
+					const user = "items" in body ? body.items.find((u) => u.id === target.id) : body;
 					followableByRelation[name] =
 						user!.relation === "following" || user!.relation === "notFollowing";
 				}

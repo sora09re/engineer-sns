@@ -83,11 +83,11 @@ describe("defineDetailQuery", () => {
 	});
 
 	it("開いたあとに取り直して 404 になったら、見つからないと表示する", async () => {
-		const { items, queryClient, itemDetail } = setup({ "1": { name: "item 1" } });
+		const { items, queryClient } = setup({ "1": { name: "item 1" } });
 		await screen.findByText("item 1");
 
 		delete items["1"];
-		await act(() => queryClient.refetchQueries({ queryKey: itemDetail.query("1").queryKey }));
+		await act(() => queryClient.refetchQueries());
 
 		expect(await screen.findByText("見つかりません")).toBeInTheDocument();
 	});

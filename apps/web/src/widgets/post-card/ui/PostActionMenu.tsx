@@ -1,4 +1,4 @@
-import { Box, Button, Group, Menu, Modal, Text } from "@mantine/core";
+import { ActionIcon, Button, Group, Menu, Modal, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconDots, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
@@ -28,13 +28,12 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 		<>
 			<Menu opened={opened} onChange={setOpened} shadow="md" width={200}>
 				<Menu.Target>
-					<Box
-						role="button"
+					<ActionIcon
 						aria-label="投稿メニュー"
 						style={{ position: "absolute", right: 20, top: 10 }}
 					>
 						<IconDots />
-					</Box>
+					</ActionIcon>
 				</Menu.Target>
 
 				<Menu.Dropdown>

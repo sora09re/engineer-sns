@@ -1,11 +1,11 @@
 import type { JSONParsed } from "hono/utils/types";
 
-import type { UserProfile } from "../application/get-user-profile";
-import type { UserView } from "../application/user-view";
+import type { UserProfile, UserView } from "../application/user-view";
 import type {
 	toLoginUserResponse,
 	toPostPageResponse,
 	toPostResponse,
+	toUserPageResponse,
 	toUserViewResponse,
 } from "../presentation/responses";
 import { createApp } from "../app";
@@ -18,6 +18,8 @@ export type PostResponse = JSONParsed<ReturnType<typeof toPostResponse>>;
 export type PostPageResponse = JSONParsed<ReturnType<typeof toPostPageResponse>>;
 
 export type UserViewResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserView>>>;
+
+export type UserPageResponse = JSONParsed<ReturnType<typeof toUserPageResponse<unknown>>>;
 
 export type ProfileResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserProfile>>>;
 

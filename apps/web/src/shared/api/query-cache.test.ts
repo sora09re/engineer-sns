@@ -5,6 +5,7 @@ import type { PostView } from "./http";
 import {
 	afterPostCreated,
 	afterPostDeleted,
+	afterPostLiked,
 	afterPostsChanged,
 	afterUserRegistered,
 	afterUsersChanged,
@@ -253,5 +254,69 @@ describe("afterUserRegistered", () => {
 
 		expect(current.refetched()).toBe(true);
 		expect(timeline.invalidated()).toBe(false);
+	});
+});
+
+describe("afterPostLiked", () => {
+	const listed = (id: string, values: Partial<PostView> = {}) => {
+		return { id, isLiked: false, likeCount: 2, ...values } as PostView;
+	};
+	const pagesOf = (...pages: PostView[][]) => {
+		return {
+			pageParams: pages.map((_, index) => (index === 0 ? undefined : `c${index}`)),
+			pages: pages.map((items) => ({ items, nextCursor: null })),
+		};
+	};
+
+	it("その投稿だけを、読み込んだすべての一覧と詳細でいいね済みにし、数を 1 増やす。取り直さない", async () => {
+		const { queryClient } = setup();
+		const fetches = vi.fn();
+		queryClient.setQueryData(
+			queryKeys.posts.timeline(),
+			pagesOf([listed("a"), listed("b")], [listed("c"), listed("target")]),
+		);
+		queryClient.setQueryData(queryKeys.posts.user("u1"), pagesOf([listed("target")]));
+		queryClient.setQueryData(queryKeys.posts.detail("target"), listed("target"));
+		queryClient.setQueryData(queryKeys.posts.detail("missing"), null);
+		queryClient.getQueryCache().subscribe((event) => {
+			if (event.type === "updated" && event.action.type === "fetch") fetches();
+		});
+
+		afterPostLiked(queryClient, "target", true);
+
+		const timeline = queryClient.getQueryData<ReturnType<typeof pagesOf>>(
+			queryKeys.posts.timeline(),
+		);
+		expect(timeline?.pages.flatMap((page) => page.items)).toEqual([
+			listed("a"),
+			listed("b"),
+			listed("c"),
+			listed("target", { isLiked: true, likeCount: 3 }),
+		]);
+		expect(
+			queryClient.getQueryData<ReturnType<typeof pagesOf>>(queryKeys.posts.user("u1"))?.pages[0]
+				?.items,
+		).toEqual([listed("target", { isLiked: true, likeCount: 3 })]);
+		expect(queryClient.getQueryData(queryKeys.posts.detail("target"))).toEqual(
+			listed("target", { isLiked: true, likeCount: 3 }),
+		);
+		expect(queryClient.getQueryData(queryKeys.posts.detail("missing"))).toBeNull();
+		expect(fetches).not.toHaveBeenCalled();
+	});
+
+	it("取り消すと数を 1 減らす。すでにその状態なら数を変えない", () => {
+		const { queryClient } = setup();
+		queryClient.setQueryData(
+			queryKeys.posts.timeline(),
+			pagesOf([listed("liked", { isLiked: true }), listed("plain")]),
+		);
+
+		afterPostLiked(queryClient, "liked", false);
+		afterPostLiked(queryClient, "plain", false);
+
+		expect(
+			queryClient.getQueryData<ReturnType<typeof pagesOf>>(queryKeys.posts.timeline())?.pages[0]
+				?.items,
+		).toEqual([listed("liked", { isLiked: false, likeCount: 1 }), listed("plain")]);
 	});
 });

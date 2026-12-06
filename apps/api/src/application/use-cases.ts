@@ -1,14 +1,19 @@
 import type { AccountId } from "../domain/account";
 import { isSelfFollow } from "../domain/follow";
-import type { PostId } from "../domain/post";
+import { canDeletePost, type PostId } from "../domain/post";
+import { parseProfileImage, profileImageExtension } from "../domain/profile-image";
 import type { User, UserId, UserValues } from "../domain/user";
 import { createPost } from "./create-post";
-import { deletePost } from "./delete-post";
-import { NotFoundError, postNotFoundMessage, ValidationError } from "./errors";
-import { getUserProfile } from "./get-user-profile";
-import { issueProfileImageUpload } from "./issue-profile-image-upload";
+import {
+	ForbiddenError,
+	NotFoundError,
+	postNotFoundMessage,
+	userNotFoundMessage,
+	ValidationError,
+} from "./errors";
 import { parseUserValues } from "./parse-user-values";
 import type {
+	FollowCursor,
 	FollowRepository,
 	LikeRepository,
 	Page,
@@ -16,9 +21,10 @@ import type {
 	PostRepository,
 	ProfileImageStorage,
 	UserRepository,
+	UsernameCursor,
 } from "./ports";
 import { emptyPage, type PostView, viewPost, viewPostsAfter } from "./post-view";
-import { userListLimit, type UserView, viewUsers } from "./user-view";
+import { type UserProfile, type UserView, viewUser, viewUsersAfter } from "./user-view";
 
 export type Ports = {
 	follows: FollowRepository;
@@ -62,16 +68,26 @@ export const createUseCases = (ports: Ports) => {
 				return ports.posts.findByAuthor(input.userId, input.viewerId, paging);
 			});
 		},
-		searchPosts: async (input: Paged<{ keyword: string }>): Promise<Page<PostView>> => {
-			if (!input.keyword.trim()) {
+		searchPosts: async (input: Paged<{ keyword: string | null }>): Promise<Page<PostView>> => {
+			const { keyword } = input;
+			if (keyword === null) {
 				return emptyPage;
 			}
 			return viewPostsAfter(input, (paging) => {
-				return ports.posts.searchTopLevel(input.keyword, input.viewerId, paging);
+				return ports.posts.searchTopLevel(keyword, input.viewerId, paging);
 			});
 		},
 		createPost: createPost(ports),
-		deletePost: deletePost(ports),
+		deletePost: async (input: Acting<{ postId: PostId }>): Promise<void> => {
+			const post = await ports.posts.findById(input.postId);
+			if (!post) {
+				throw new NotFoundError(postNotFoundMessage);
+			}
+			if (!canDeletePost(post, input.loginUserId)) {
+				throw new ForbiddenError("この投稿は削除できません。");
+			}
+			await ports.posts.delete(post.id);
+		},
 		likePost: (input: Acting<{ postId: PostId }>): Promise<void> => {
 			return ports.likes.add({ postId: input.postId, userId: input.loginUserId });
 		},
@@ -88,32 +104,65 @@ export const createUseCases = (ports: Ports) => {
 		unfollowUser: (input: Acting<{ userId: UserId }>): Promise<void> => {
 			return ports.follows.remove({ followerId: input.loginUserId, followeeId: input.userId });
 		},
-		getFollowers: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFollowersOf(input.userId, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+		getFollowers: (
+			input: Viewing<{ userId: UserId; cursor: FollowCursor | null }>,
+		): Promise<Page<UserView, FollowCursor>> => {
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.findFollowersOf(input.userId, paging);
+			});
 		},
-		getFollowees: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFolloweesOf(input.userId, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+		getFollowees: (
+			input: Viewing<{ userId: UserId; cursor: FollowCursor | null }>,
+		): Promise<Page<UserView, FollowCursor>> => {
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.findFolloweesOf(input.userId, paging);
+			});
 		},
-		searchUsers: async (input: Viewing<{ keyword: string }>): Promise<UserView[]> => {
-			if (!input.keyword.trim()) {
-				return [];
+		searchUsers: async (
+			input: Viewing<{ keyword: string | null; cursor: UsernameCursor | null }>,
+		): Promise<Page<UserView, UsernameCursor>> => {
+			const { keyword } = input;
+			if (keyword === null) {
+				return emptyPage;
 			}
-			const users = await ports.users.search(input.keyword, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.search(keyword, paging);
+			});
 		},
 		getLoginUser: (accountId: AccountId): Promise<User | null> => {
 			return ports.users.findByAccountId(accountId);
 		},
-		getUserProfile: getUserProfile(ports),
+		getUserProfile: async (input: Viewing<{ userId: UserId }>): Promise<UserProfile> => {
+			const profile = await ports.users.findProfile(input.userId);
+			if (!profile) {
+				throw new NotFoundError(userNotFoundMessage);
+			}
+			const view = await viewUser(ports, { viewerId: input.viewerId, user: profile.user });
+			return {
+				...view,
+				followerCount: profile.followerCount,
+				followeeCount: profile.followeeCount,
+			};
+		},
 		registerUser: async (input: { accountId: AccountId; values: UserValues }): Promise<User> => {
 			return ports.users.create(input.accountId, parseUserValues(ports.storage, input.values));
 		},
 		updateLoginUser: async (input: Acting<{ values: UserValues }>): Promise<User> => {
 			return ports.users.update(input.loginUserId, parseUserValues(ports.storage, input.values));
 		},
-		issueProfileImageUpload: issueProfileImageUpload(ports),
+		issueProfileImageUpload: async (input: {
+			accountId: AccountId;
+			contentType: string;
+			size: number;
+		}): Promise<{ uploadUrl: string; publicUrl: string }> => {
+			const image = parseProfileImage(input);
+			if (!image.ok) {
+				throw new ValidationError(image.error);
+			}
+			return ports.storage.createUploadTarget(
+				`${input.accountId}/${crypto.randomUUID()}.${profileImageExtension(image.contentType)}`,
+			);
+		},
 	};
 };
 

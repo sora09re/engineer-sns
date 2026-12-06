@@ -48,25 +48,50 @@ export const afterPostCreated = (queryClient: QueryClient, created: PostView) =>
 	if (queryClient.isFetching({ queryKey: timeline }) > 0) {
 		void queryClient.refetchQueries({ queryKey: timeline });
 	}
-	queryClient.setQueryData<InfiniteData<{ items: PostView[]; nextCursor: string | null }>>(
-		timeline,
-		(old) => {
-			const [first, ...rest] = old?.pages ?? [];
-			if (!old || !first) {
-				return old;
-			}
-			if (old.pages.some((page) => page.items.some((item) => item.id === created.id))) {
-				return old;
-			}
-			const index = first.items.findIndex((item) => !isNewer(item, created));
-			const at = index === -1 ? first.items.length : index;
-			const items = [...first.items.slice(0, at), created, ...first.items.slice(at)];
-			return { ...old, pages: [{ ...first, items }, ...rest] };
-		},
-	);
+	queryClient.setQueryData<PostPages>(timeline, (old) => {
+		const [first, ...rest] = old?.pages ?? [];
+		if (!old || !first) {
+			return old;
+		}
+		if (old.pages.some((page) => page.items.some((item) => item.id === created.id))) {
+			return old;
+		}
+		const index = first.items.findIndex((item) => !isNewer(item, created));
+		const at = index === -1 ? first.items.length : index;
+		const items = [...first.items.slice(0, at), created, ...first.items.slice(at)];
+		return { ...old, pages: [{ ...first, items }, ...rest] };
+	});
 	void queryClient.invalidateQueries({
 		queryKey: queryKeys.posts.all,
 		predicate: (query) => !sameKey(query.queryKey, timeline),
+	});
+};
+
+type PostPages = InfiniteData<{ items: PostView[]; nextCursor: string | null }>;
+
+const isPostPages = (data: unknown): data is PostPages => {
+	return typeof data === "object" && data !== null && "pages" in data;
+};
+
+const isPost = (data: unknown): data is PostView => {
+	return typeof data === "object" && data !== null && "id" in data;
+};
+
+export const afterPostLiked = (queryClient: QueryClient, postId: string, like: boolean) => {
+	const patch = (post: PostView): PostView => {
+		if (post.id !== postId || post.isLiked === like) {
+			return post;
+		}
+		return { ...post, isLiked: like, likeCount: post.likeCount + (like ? 1 : -1) };
+	};
+	queryClient.setQueriesData({ queryKey: queryKeys.posts.all }, (data: unknown) => {
+		if (isPostPages(data)) {
+			return {
+				...data,
+				pages: data.pages.map((page) => ({ ...page, items: page.items.map(patch) })),
+			};
+		}
+		return isPost(data) ? patch(data) : data;
 	});
 };
 

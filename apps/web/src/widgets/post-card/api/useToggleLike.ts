@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { afterPostsChanged, api, ensureOk } from "@/shared/api";
+import { afterPostLiked, afterPostsChanged, api, ensureOk } from "@/shared/api";
 
 export const useToggleLike = () => {
 	const queryClient = useQueryClient();
@@ -10,6 +10,7 @@ export const useToggleLike = () => {
 			const args = { param: { postId } };
 			await ensureOk(await (like ? endpoint.$put(args) : endpoint.$delete(args)));
 		},
-		onSettled: () => afterPostsChanged(queryClient),
+		onSuccess: (_, { like, postId }) => afterPostLiked(queryClient, postId, like),
+		onError: () => afterPostsChanged(queryClient),
 	});
 };

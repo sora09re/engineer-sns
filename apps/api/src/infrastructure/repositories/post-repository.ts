@@ -12,7 +12,8 @@ import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { write } from "./write";
+import { cursorTimestamp, toPage } from "./page";
+import { mapConstraintErrors } from "./constraint-errors";
 
 const summaryColumns = (viewerId: UserId | null) => {
 	return {
@@ -33,7 +34,7 @@ const summaryColumns = (viewerId: UserId | null) => {
 	};
 };
 
-const cursorCreatedAt = sql<string>`to_char(${posts.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+const cursorCreatedAt = cursorTimestamp(posts.createdAt);
 
 const after = (cursor: PostCursor | null) => {
 	if (cursor === null) {
@@ -55,14 +56,9 @@ const findPage = async (
 		.where(and(where, after(cursor)))
 		.orderBy(desc(posts.createdAt), desc(posts.id))
 		.limit(limit + 1);
-	const items = rows.slice(0, limit).map(({ cursorCreatedAt, ...summary }) => {
-		return { summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
+	return toPage(rows, limit, ({ cursorCreatedAt, ...summary }) => {
+		return { item: summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
 	});
-	const last = items.at(-1);
-	return {
-		items: items.map((item) => item.summary),
-		nextCursor: rows.length > limit && last ? last.cursor : null,
-	};
 };
 
 const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {
@@ -112,9 +108,9 @@ export const createPostRepository = (db: Db): PostRepository => {
 			);
 		},
 		create: async ({ authorId, content, parentPostId }) => {
-			const [row] = await write(db, (tx) => {
-				return tx.insert(posts).values({ authorId, content, parentPostId }).returning();
-			});
+			const [row] = await mapConstraintErrors(
+				db.insert(posts).values({ authorId, content, parentPostId }).returning(),
+			);
 			const summary = await findSummaryById(db, row!.id, authorId);
 			if (!summary) {
 				throw new Error(`作成した投稿（${row!.id}）が見つかりません。`);
