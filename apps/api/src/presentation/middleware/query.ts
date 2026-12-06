@@ -27,13 +27,15 @@ const queryOf = <Shape extends z.ZodRawShape>(shape: Shape, invalidMessage: stri
 
 const invalidPageMessage = "ページの指定が正しくありません。";
 
-const keyword = z.string().optional();
+const optionalCursor = cursor.optional().transform((value) => value ?? null);
 
-export const pageQuery = queryOf({ cursor: cursor.optional() }, invalidPageMessage);
+const keyword = z
+	.string()
+	.optional()
+	.transform((value) => value?.trim() || null);
 
-export const searchPageQuery = queryOf(
-	{ q: keyword, cursor: cursor.optional() },
-	invalidPageMessage,
-);
+export const pageQuery = queryOf({ cursor: optionalCursor }, invalidPageMessage);
+
+export const searchPageQuery = queryOf({ q: keyword, cursor: optionalCursor }, invalidPageMessage);
 
 export const searchQuery = queryOf({ q: keyword }, "検索の指定が正しくありません。");

@@ -7,6 +7,11 @@ export type UserView = {
 	relation: FollowRelation | null;
 };
 
+export type UserProfile = UserView & {
+	followerCount: number;
+	followeeCount: number;
+};
+
 export const userListLimit = 50;
 
 const relationOf = async (

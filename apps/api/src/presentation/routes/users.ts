@@ -12,7 +12,7 @@ export const usersRoutes = (useCases: UseCases) => {
 		.get("/search", searchQuery, async (c) => {
 			const results = await useCases.searchUsers({
 				viewerId: c.var.viewerId,
-				keyword: c.req.valid("query").q ?? "",
+				keyword: c.req.valid("query").q,
 			});
 			return c.json(results.map(toUserViewResponse));
 		})
@@ -27,7 +27,7 @@ export const usersRoutes = (useCases: UseCases) => {
 			const posts = await useCases.getUserPosts({
 				viewerId: c.var.viewerId,
 				userId: c.req.valid("param").userId,
-				cursor: c.req.valid("query").cursor ?? null,
+				cursor: c.req.valid("query").cursor,
 			});
 			return c.json(toPostPageResponse(posts));
 		})
