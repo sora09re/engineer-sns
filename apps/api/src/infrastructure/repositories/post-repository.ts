@@ -12,6 +12,7 @@ import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
+import { cursorTimestamp, toPage } from "./page";
 import { mapConstraintErrors } from "./constraint-errors";
 
 const summaryColumns = (viewerId: UserId | null) => {
@@ -33,7 +34,7 @@ const summaryColumns = (viewerId: UserId | null) => {
 	};
 };
 
-const cursorCreatedAt = sql<string>`to_char(${posts.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+const cursorCreatedAt = cursorTimestamp(posts.createdAt);
 
 const after = (cursor: PostCursor | null) => {
 	if (cursor === null) {
@@ -55,14 +56,9 @@ const findPage = async (
 		.where(and(where, after(cursor)))
 		.orderBy(desc(posts.createdAt), desc(posts.id))
 		.limit(limit + 1);
-	const items = rows.slice(0, limit).map(({ cursorCreatedAt, ...summary }) => {
-		return { summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
+	return toPage(rows, limit, ({ cursorCreatedAt, ...summary }) => {
+		return { item: summary, cursor: { createdAt: cursorCreatedAt, id: summary.post.id } };
 	});
-	const last = items.at(-1);
-	return {
-		items: items.map((item) => item.summary),
-		nextCursor: rows.length > limit && last ? last.cursor : null,
-	};
 };
 
 const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {

@@ -12,9 +12,13 @@ export type PostSummary = {
 
 export type PostCursor = { createdAt: string; id: PostId };
 
-export type Paging = { cursor: PostCursor | null; limit: number };
+export type FollowCursor = { createdAt: string; username: string };
 
-export type Page<T> = { items: T[]; nextCursor: PostCursor | null };
+export type UsernameCursor = { username: string };
+
+export type Paging<C = PostCursor> = { cursor: C | null; limit: number };
+
+export type Page<T, C = PostCursor> = { items: T[]; nextCursor: C | null };
 
 export type UserProfileRecord = {
 	user: User;
@@ -31,9 +35,15 @@ export type FollowRepository = {
 export type UserRepository = {
 	findByAccountId: (accountId: AccountId) => Promise<User | null>;
 	findProfile: (userId: UserId) => Promise<UserProfileRecord | null>;
-	findFollowersOf: (userId: UserId, limit: number) => Promise<User[]>;
-	findFolloweesOf: (userId: UserId, limit: number) => Promise<User[]>;
-	search: (keyword: string, limit: number) => Promise<User[]>;
+	findFollowersOf: (
+		userId: UserId,
+		paging: Paging<FollowCursor>,
+	) => Promise<Page<User, FollowCursor>>;
+	findFolloweesOf: (
+		userId: UserId,
+		paging: Paging<FollowCursor>,
+	) => Promise<Page<User, FollowCursor>>;
+	search: (keyword: string, paging: Paging<UsernameCursor>) => Promise<Page<User, UsernameCursor>>;
 	create: (accountId: AccountId, values: ValidUserValues) => Promise<User>;
 	update: (userId: UserId, values: ValidUserValues) => Promise<User>;
 };

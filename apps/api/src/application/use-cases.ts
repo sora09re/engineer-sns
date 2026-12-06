@@ -13,6 +13,7 @@ import {
 } from "./errors";
 import { parseUserValues } from "./parse-user-values";
 import type {
+	FollowCursor,
 	FollowRepository,
 	LikeRepository,
 	Page,
@@ -20,9 +21,10 @@ import type {
 	PostRepository,
 	ProfileImageStorage,
 	UserRepository,
+	UsernameCursor,
 } from "./ports";
 import { emptyPage, type PostView, viewPost, viewPostsAfter } from "./post-view";
-import { type UserProfile, userListLimit, type UserView, viewUser, viewUsers } from "./user-view";
+import { type UserProfile, type UserView, viewUser, viewUsersAfter } from "./user-view";
 
 export type Ports = {
 	follows: FollowRepository;
@@ -102,20 +104,30 @@ export const createUseCases = (ports: Ports) => {
 		unfollowUser: (input: Acting<{ userId: UserId }>): Promise<void> => {
 			return ports.follows.remove({ followerId: input.loginUserId, followeeId: input.userId });
 		},
-		getFollowers: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFollowersOf(input.userId, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+		getFollowers: (
+			input: Viewing<{ userId: UserId; cursor: FollowCursor | null }>,
+		): Promise<Page<UserView, FollowCursor>> => {
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.findFollowersOf(input.userId, paging);
+			});
 		},
-		getFollowees: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFolloweesOf(input.userId, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+		getFollowees: (
+			input: Viewing<{ userId: UserId; cursor: FollowCursor | null }>,
+		): Promise<Page<UserView, FollowCursor>> => {
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.findFolloweesOf(input.userId, paging);
+			});
 		},
-		searchUsers: async (input: Viewing<{ keyword: string | null }>): Promise<UserView[]> => {
-			if (input.keyword === null) {
-				return [];
+		searchUsers: async (
+			input: Viewing<{ keyword: string | null; cursor: UsernameCursor | null }>,
+		): Promise<Page<UserView, UsernameCursor>> => {
+			const { keyword } = input;
+			if (keyword === null) {
+				return emptyPage;
 			}
-			const users = await ports.users.search(input.keyword, userListLimit);
-			return viewUsers(ports, { viewerId: input.viewerId, users });
+			return viewUsersAfter(ports, input, (paging) => {
+				return ports.users.search(keyword, paging);
+			});
 		},
 		getLoginUser: (accountId: AccountId): Promise<User | null> => {
 			return ports.users.findByAccountId(accountId);

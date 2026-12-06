@@ -6,7 +6,7 @@ export type PostView = PostSummary & { canDelete: boolean };
 
 const postPageSize = 20;
 
-export const emptyPage: Page<never> = { items: [], nextCursor: null };
+export const emptyPage: Page<never, never> = { items: [], nextCursor: null };
 
 export const viewPost = (viewerId: UserId | null) => {
 	return (summary: PostSummary): PostView => {

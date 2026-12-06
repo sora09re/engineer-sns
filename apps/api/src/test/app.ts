@@ -5,6 +5,7 @@ import type {
 	toLoginUserResponse,
 	toPostPageResponse,
 	toPostResponse,
+	toUserPageResponse,
 	toUserViewResponse,
 } from "../presentation/responses";
 import { createApp } from "../app";
@@ -17,6 +18,8 @@ export type PostResponse = JSONParsed<ReturnType<typeof toPostResponse>>;
 export type PostPageResponse = JSONParsed<ReturnType<typeof toPostPageResponse>>;
 
 export type UserViewResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserView>>>;
+
+export type UserPageResponse = JSONParsed<ReturnType<typeof toUserPageResponse<unknown>>>;
 
 export type ProfileResponse = JSONParsed<ReturnType<typeof toUserViewResponse<UserProfile>>>;
 

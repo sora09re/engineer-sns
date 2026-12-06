@@ -41,3 +41,10 @@ export const toPostPageResponse = (page: Page<PostView>) => {
 export const toUserViewResponse = <View extends UserView>({ user, ...view }: View) => {
 	return { ...toUserResponse(user), ...view };
 };
+
+export const toUserPageResponse = <C>(page: Page<UserView, C>, encode: (cursor: C) => string) => {
+	return {
+		items: page.items.map((view) => toUserViewResponse(view)),
+		nextCursor: page.nextCursor && encode(page.nextCursor),
+	};
+};

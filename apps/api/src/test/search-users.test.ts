@@ -1,4 +1,4 @@
-import type { UserViewResponse } from "./app";
+import type { UserPageResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp, uniqueWord } from "./app";
@@ -10,7 +10,7 @@ const search = (q: string) => {
 };
 
 const usernamesOf = async (res: Response) => {
-	return ((await res.json()) as UserViewResponse[]).map((user) => user.username);
+	return ((await res.json()) as UserPageResponse).items.map((user) => user.username);
 };
 
 describe("GET /api/users/search", () => {
@@ -48,22 +48,25 @@ describe("GET /api/users/search", () => {
 		});
 	});
 
-	test("50 件を超えて一致しても、先頭の 50 件まで返す", async () => {
+	test("50 人ずつのページで返し、続きはカーソルで取れる", async () => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);
 			const me = await createUser(db, "me");
 			const word = uniqueWord();
-			for (let i = 0; i < 51; i++) {
-				await createUser(db, `${word}_${String(i).padStart(2, "0")}`);
+			const expected: string[] = [];
+			for (let i = 0; i < 52; i++) {
+				const username = `${word}_${String(i).padStart(2, "0")}`;
+				await createUser(db, username);
+				expected.push(username);
 			}
 
-			const res = await get(search(word), me.id);
-			const names = await usernamesOf(res);
+			const first = (await (await get(search(word), me.id)).json()) as UserPageResponse;
+			const next = `/api/users/search?${new URLSearchParams({ q: word, cursor: first.nextCursor! })}`;
+			const second = (await (await get(next, me.id)).json()) as UserPageResponse;
 
-			expect(res.status).toBe(200);
-			expect(names).toHaveLength(50);
-			expect(names.at(0)).toBe(`${word}_00`);
-			expect(names.at(-1)).toBe(`${word}_49`);
+			expect(first.items).toHaveLength(50);
+			expect(second.nextCursor).toBeNull();
+			expect([...first.items, ...second.items].map((user) => user.username)).toEqual(expected);
 		});
 	});
 
@@ -91,7 +94,7 @@ describe("GET /api/users/search", () => {
 			const res = await get(search(q), me.id);
 
 			expect(res.status).toBe(200);
-			expect(await res.json()).toEqual([]);
+			expect(await res.json()).toEqual({ items: [], nextCursor: null });
 		});
 	});
 
@@ -116,7 +119,7 @@ describe("検索結果のユーザー", () => {
 			const word = uniqueWord();
 			await createUser(db, `${word}_user`);
 
-			const [user] = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
+			const [user] = ((await (await get(search(word), me.id)).json()) as UserPageResponse).items;
 
 			expect(user).toMatchObject({ username: `${word}_user` });
 			expect(user).not.toHaveProperty("email");
@@ -132,7 +135,7 @@ describe("検索結果のユーザー", () => {
 			await createUser(db, `${word}_stranger`);
 			await follow(db, me.id, followee.id);
 
-			const users = (await (await get(search(word), me.id)).json()) as UserViewResponse[];
+			const users = ((await (await get(search(word), me.id)).json()) as UserPageResponse).items;
 
 			expect(
 				users.map(({ username, relation }) => {

@@ -2,19 +2,23 @@ import { Hono } from "hono";
 
 import type { UseCases } from "../../application/use-cases";
 import { userIdParam } from "../middleware/id-param";
-import { pageQuery, searchQuery } from "../middleware/query";
+import {
+	encodeFollowCursor,
+	encodeUsernameCursor,
+	followPageQuery,
+	pageQuery,
+	userSearchQuery,
+} from "../middleware/query";
 import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
-import { toPostPageResponse, toUserViewResponse } from "../responses";
+import { toPostPageResponse, toUserPageResponse, toUserViewResponse } from "../responses";
 
 export const usersRoutes = (useCases: UseCases) => {
 	return new Hono<AccountEnv>()
-		.get("/search", searchQuery, async (c) => {
-			const results = await useCases.searchUsers({
-				viewerId: c.var.viewerId,
-				keyword: c.req.valid("query").q,
-			});
-			return c.json(results.map(toUserViewResponse));
+		.get("/search", userSearchQuery, async (c) => {
+			const { q, cursor } = c.req.valid("query");
+			const results = await useCases.searchUsers({ viewerId: c.var.viewerId, keyword: q, cursor });
+			return c.json(toUserPageResponse(results, encodeUsernameCursor));
 		})
 		.get("/:userId", userIdParam, async (c) => {
 			const profile = await useCases.getUserProfile({
@@ -45,18 +49,20 @@ export const usersRoutes = (useCases: UseCases) => {
 			});
 			return c.body(null, 204);
 		})
-		.get("/:userId/followers", userIdParam, async (c) => {
+		.get("/:userId/followers", userIdParam, followPageQuery, async (c) => {
 			const followers = await useCases.getFollowers({
 				viewerId: c.var.viewerId,
 				userId: c.req.valid("param").userId,
+				cursor: c.req.valid("query").cursor,
 			});
-			return c.json(followers.map(toUserViewResponse));
+			return c.json(toUserPageResponse(followers, encodeFollowCursor));
 		})
-		.get("/:userId/followees", userIdParam, async (c) => {
+		.get("/:userId/followees", userIdParam, followPageQuery, async (c) => {
 			const followees = await useCases.getFollowees({
 				viewerId: c.var.viewerId,
 				userId: c.req.valid("param").userId,
+				cursor: c.req.valid("query").cursor,
 			});
-			return c.json(followees.map(toUserViewResponse));
+			return c.json(toUserPageResponse(followees, encodeFollowCursor));
 		});
 };

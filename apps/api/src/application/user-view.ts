@@ -1,6 +1,6 @@
 import { type FollowRelation, followRelation } from "../domain/follow";
 import type { User, UserId } from "../domain/user";
-import type { FollowRepository } from "./ports";
+import type { FollowRepository, Page, Paging } from "./ports";
 
 export type UserView = {
 	user: User;
@@ -12,7 +12,7 @@ export type UserProfile = UserView & {
 	followeeCount: number;
 };
 
-export const userListLimit = 50;
+const userPageSize = 50;
 
 const relationOf = async (
 	deps: { follows: FollowRepository },
@@ -51,4 +51,16 @@ export const viewUsers = async (
 	return input.users.map((user) => {
 		return { user, relation: relation(user) };
 	});
+};
+
+export const viewUsersAfter = async <C>(
+	deps: { follows: FollowRepository },
+	input: { viewerId: UserId | null; cursor: C | null },
+	find: (paging: Paging<C>) => Promise<Page<User, C>>,
+): Promise<Page<UserView, C>> => {
+	const page = await find({ cursor: input.cursor, limit: userPageSize });
+	return {
+		items: await viewUsers(deps, { viewerId: input.viewerId, users: page.items }),
+		nextCursor: page.nextCursor,
+	};
 };

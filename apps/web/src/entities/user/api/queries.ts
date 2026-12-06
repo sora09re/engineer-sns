@@ -1,4 +1,4 @@
-import { api, defineDetailQuery, jsonQuery, queryKeys } from "@/shared/api";
+import { api, defineDetailQuery, infiniteJsonQuery, jsonQuery, queryKeys } from "@/shared/api";
 
 export const currentUserQuery = () => {
 	return jsonQuery(queryKeys.users.current(), () => api.api.me.$get());
@@ -10,19 +10,19 @@ export const userProfileDetail = defineDetailQuery({
 });
 
 export const searchUsersQuery = (keyword: string) => {
-	return jsonQuery(queryKeys.users.search(keyword), () => {
-		return api.api.users.search.$get({ query: { q: keyword } });
+	return infiniteJsonQuery(queryKeys.users.search(keyword), (cursor) => {
+		return api.api.users.search.$get({ query: { q: keyword, cursor } });
 	});
 };
 
 export const followersQuery = (userId: string) => {
-	return jsonQuery(queryKeys.follows.followers(userId), () => {
-		return api.api.users[":userId"].followers.$get({ param: { userId } });
+	return infiniteJsonQuery(queryKeys.follows.followers(userId), (cursor) => {
+		return api.api.users[":userId"].followers.$get({ param: { userId }, query: { cursor } });
 	});
 };
 
 export const followeesQuery = (userId: string) => {
-	return jsonQuery(queryKeys.follows.followees(userId), () => {
-		return api.api.users[":userId"].followees.$get({ param: { userId } });
+	return infiniteJsonQuery(queryKeys.follows.followees(userId), (cursor) => {
+		return api.api.users[":userId"].followees.$get({ param: { userId }, query: { cursor } });
 	});
 };

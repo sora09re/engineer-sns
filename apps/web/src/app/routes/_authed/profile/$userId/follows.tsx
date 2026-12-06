@@ -12,8 +12,8 @@ export const Route = createFileRoute("/_authed/profile/$userId/follows")({
 	loader: async ({ context, params }) => {
 		await Promise.all([
 			userProfileDetail.load(context.queryClient, params.userId),
-			context.queryClient.ensureQueryData(followersQuery(params.userId)),
-			context.queryClient.ensureQueryData(followeesQuery(params.userId)),
+			context.queryClient.ensureInfiniteQueryData(followersQuery(params.userId)),
+			context.queryClient.ensureInfiniteQueryData(followeesQuery(params.userId)),
 		]);
 	},
 	component: RouteComponent,

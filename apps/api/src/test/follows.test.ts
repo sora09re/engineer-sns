@@ -1,4 +1,4 @@
-import type { ProfileResponse, UserViewResponse } from "./app";
+import type { ProfileResponse, UserPageResponse } from "./app";
 import { describe, expect, test } from "vite-plus/test";
 
 import { setupApp } from "./app";
@@ -13,11 +13,14 @@ const setup = async (db: Parameters<typeof setupApp>[0]) => {
 		const res = await app.get(`/api/users/${userId}`, accountId);
 		return ((await res.json()) as ProfileResponse).relation === "following";
 	};
-	const usernames = async (path: string) => {
+	const page = async (path: string) => {
 		const res = await app.get(path, me.id);
-		return ((await res.json()) as UserViewResponse[]).map((user) => user.username);
+		return (await res.json()) as UserPageResponse;
 	};
-	return { ...app, me, target, isFollowing, usernames };
+	const usernames = async (path: string) => {
+		return (await page(path)).items.map((user) => user.username);
+	};
+	return { ...app, me, target, isFollowing, page, usernames };
 };
 
 describe("PUT /api/users/:userId/follow", () => {
@@ -136,24 +139,37 @@ describe("一覧の並び順", () => {
 		});
 	});
 
-	test("50 件を超えていても、先頭の 50 件まで返す", async () => {
+	test("50 人ずつのページで返し、続きはカーソルで取れる。同時刻のフォローもページをまたいで漏れも重なりもない", async () => {
 		await withRollback(async (db) => {
-			const { me, target, usernames } = await setup(db);
-			for (let i = 0; i < 51; i++) {
-				const user = await createUser(db, `u_${String(i).padStart(2, "0")}`);
-				await follow(db, user.id, target.id, "2026-01-01T00:00:00Z");
-				await follow(db, me.id, user.id, "2026-01-01T00:00:00Z");
+			const { me, target, page } = await setup(db);
+			const expected: string[] = [];
+			for (let i = 0; i < 52; i++) {
+				const username = `u_${String(i).padStart(2, "0")}`;
+				const user = await createUser(db, username);
+				const createdAt = i < 49 ? "2026-01-01T00:00:00Z" : "2026-01-02T00:00:00Z";
+				await follow(db, user.id, target.id, createdAt);
+				await follow(db, me.id, user.id, createdAt);
+				expected.push(username);
 			}
 
-			const followers = await usernames(`/api/users/${target.id}/followers`);
-			const followees = await usernames(`/api/users/${me.id}/followees`);
+			for (const path of [`/api/users/${target.id}/followers`, `/api/users/${me.id}/followees`]) {
+				const first = await page(path);
+				const second = await page(`${path}?${new URLSearchParams({ cursor: first.nextCursor! })}`);
 
-			expect(followers).toHaveLength(50);
-			expect(followers.at(0)).toBe("u_00");
-			expect(followers.at(-1)).toBe("u_49");
-			expect(followees).toHaveLength(50);
-			expect(followees.at(0)).toBe("u_00");
-			expect(followees.at(-1)).toBe("u_49");
+				expect(first.items).toHaveLength(50);
+				expect(second.nextCursor).toBeNull();
+				expect([...first.items, ...second.items].map((user) => user.username)).toEqual(expected);
+			}
+		});
+	});
+
+	test("形の正しくないカーソルなら 422", async () => {
+		await withRollback(async (db) => {
+			const { get, me, target } = await setup(db);
+
+			const res = await get(`/api/users/${target.id}/followers?cursor=not-a-cursor`, me.id);
+
+			expect(res.status).toBe(422);
 		});
 	});
 });
@@ -165,7 +181,7 @@ describe("一覧のユーザー", () => {
 			await follow(db, me.id, target.id);
 
 			for (const path of [`/api/users/${target.id}/followers`, `/api/users/${me.id}/followees`]) {
-				const [user] = (await (await get(path, me.id)).json()) as UserViewResponse[];
+				const [user] = ((await (await get(path, me.id)).json()) as UserPageResponse).items;
 				expect(user).not.toHaveProperty("email");
 			}
 		});
@@ -182,7 +198,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			await follow(db, stranger.id, me.id);
 
 			const res = await get(`/api/users/${me.id}/followers`, me.id);
-			const followers = (await res.json()) as UserViewResponse[];
+			const followers = ((await res.json()) as UserPageResponse).items;
 
 			expect(
 				followers.map(({ username, relation }) => {
@@ -201,7 +217,7 @@ describe("一覧のユーザーの、ログイン中のユーザーから見た�
 			await follow(db, target.id, me.id);
 
 			const res = await get(`/api/users/${target.id}/followees`, me.id);
-			const [user] = (await res.json()) as UserViewResponse[];
+			const [user] = ((await res.json()) as UserPageResponse).items;
 
 			expect(user).toMatchObject({ id: me.id, relation: "self" });
 		});

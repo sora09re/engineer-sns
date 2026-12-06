@@ -1,7 +1,7 @@
 import { Box, Center, Loader, Tabs, TextInput } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
-import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
 import { searchPostsQuery } from "@/entities/post";
@@ -46,7 +46,7 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 
 	const searching = keyword !== "";
 	const options = { enabled: searching, placeholderData: keepPreviousData };
-	const users = useQuery({ ...searchUsersQuery(keyword), ...options });
+	const users = useInfiniteQuery({ ...searchUsersQuery(keyword), ...options });
 	const posts = useInfiniteQuery({ ...searchPostsQuery(keyword), ...options });
 
 	return (
@@ -87,6 +87,7 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 							{users.data?.map((user) => {
 								return <UserItem key={user.id} user={user} />;
 							})}
+							<NextPageSentinel query={users} />
 						</Results>
 					)}
 				</Tabs.Panel>
