@@ -13,6 +13,7 @@ export { ensureOk, parse } from "./response";
 export {
 	afterPostCreated,
 	afterPostDeleted,
+	afterPostLiked,
 	afterPostsChanged,
 	afterUserRegistered,
 	afterUsersChanged,

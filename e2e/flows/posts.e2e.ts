@@ -243,7 +243,8 @@ test("開いたあとに投稿を取り直して 404 になると、見つから
 	const postId = new URL(await browser.url()).pathname.split("/").at(-1);
 
 	await respondNotFoundFrom(browser, `/api/posts/${postId}`);
-	await postCard(screen, content).getByRole("button", "いいね").click();
+	await screen.getByPlaceholder("コメント").fill("取り直すきっかけのコメント");
+	await screen.getByRole("button", "コメントする").click();
 
 	await expect(screen.getByText("ページが見つかりません。")).toBeVisible();
 });
