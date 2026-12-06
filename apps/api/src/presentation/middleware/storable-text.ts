@@ -14,12 +14,13 @@ const hasUnstorableText = (value: unknown): boolean => {
 	if (typeof value === "string") {
 		return !isStorableText(value);
 	}
-	if (value !== null && typeof value === "object") {
-		return Object.entries(value).some(([key, item]) => {
+	return (
+		value !== null &&
+		typeof value === "object" &&
+		Object.entries(value).some(([key, item]) => {
 			return !isStorableText(key) || hasUnstorableText(item);
-		});
-	}
-	return false;
+		})
+	);
 };
 
 const jsonOf = (req: HonoRequest) => {
