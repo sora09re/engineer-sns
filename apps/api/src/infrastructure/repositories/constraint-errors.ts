@@ -10,7 +10,6 @@ import {
 	usernameTakenMessage,
 	userNotFoundMessage,
 } from "../../application/errors";
-import type { Db } from "../db/client";
 
 const errorsByConstraint: Record<string, () => ApplicationError> = {
 	users_pkey: () => new ConflictError(alreadyRegisteredMessage),
@@ -27,9 +26,9 @@ const toApplicationError = (error: unknown) => {
 	return toError ? toError() : error;
 };
 
-export const write = async <T>(db: Db, query: (tx: Db) => Promise<T>): Promise<T> => {
+export const mapConstraintErrors = async <T>(query: PromiseLike<T>): Promise<T> => {
 	try {
-		return await query(db);
+		return await query;
 	} catch (error) {
 		throw toApplicationError(error);
 	}

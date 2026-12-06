@@ -5,7 +5,7 @@ import { userIdOf } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { write } from "./write";
+import { mapConstraintErrors } from "./constraint-errors";
 
 const outerUserId = sql`${users}.${sql.identifier("id")}`;
 
@@ -70,18 +70,18 @@ export const createUserRepository = (db: Db): UserRepository => {
 			return rows;
 		},
 		create: async (accountId, values) => {
-			const [user] = await write(db, (tx) => {
-				return tx
+			const [user] = await mapConstraintErrors(
+				db
 					.insert(users)
 					.values({ ...values, id: userIdOf(accountId) })
-					.returning();
-			});
+					.returning(),
+			);
 			return user!;
 		},
 		update: async (userId, values) => {
-			const [row] = await write(db, (tx) => {
-				return tx.update(users).set(values).where(eq(users.id, userId)).returning();
-			});
+			const [row] = await mapConstraintErrors(
+				db.update(users).set(values).where(eq(users.id, userId)).returning(),
+			);
 			if (!row) {
 				throw new Error(`ユーザー（${userId}）が見つかりません。`);
 			}

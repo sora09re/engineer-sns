@@ -12,7 +12,7 @@ import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, likes, posts, users } from "../db/schema";
 import { escapeLike } from "./escape-like";
-import { write } from "./write";
+import { mapConstraintErrors } from "./constraint-errors";
 
 const summaryColumns = (viewerId: UserId | null) => {
 	return {
@@ -112,9 +112,9 @@ export const createPostRepository = (db: Db): PostRepository => {
 			);
 		},
 		create: async ({ authorId, content, parentPostId }) => {
-			const [row] = await write(db, (tx) => {
-				return tx.insert(posts).values({ authorId, content, parentPostId }).returning();
-			});
+			const [row] = await mapConstraintErrors(
+				db.insert(posts).values({ authorId, content, parentPostId }).returning(),
+			);
 			const summary = await findSummaryById(db, row!.id, authorId);
 			if (!summary) {
 				throw new Error(`作成した投稿（${row!.id}）が見つかりません。`);
