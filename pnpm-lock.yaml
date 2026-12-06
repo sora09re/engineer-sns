@@ -196,6 +196,9 @@ overrides:
   vitest@*: 5.1.0
   typed-rest-client>qs: ^6.16.1
 
+patchedDependencies:
+  '@tanstack/react-router@1.170.46': 3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b
+
 importers:
 
   .:
@@ -302,7 +305,7 @@ importers:
         version: 5.107.1(@types/react@19.3.0)(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.170.46
-        version: 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.170.46(patch_hash=3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -330,7 +333,7 @@ importers:
         version: 0.0.1(fast-check@4.11.0)(vitest@5.1.0)
       '@tanstack/router-plugin':
         specifier: ^1.169.0
-        version: 1.169.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
+        version: 1.169.0(@tanstack/react-router@1.170.46(patch_hash=3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -4113,7 +4116,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router@1.170.46(patch_hash=3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/history': 1.162.5
       '@tanstack/react-store': 0.11.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4149,7 +4152,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-plugin@1.169.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)':
+  '@tanstack/router-plugin@1.169.0(@tanstack/react-router@1.170.46(patch_hash=3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/template': 7.29.7
@@ -4161,7 +4164,7 @@ snapshots:
       unplugin: 3.7.0(@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)
       zod: 4.6.7
     optionalDependencies:
-      '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-router': 1.170.46(patch_hash=3cefefc68114c8337e7fc189740e79bd12f6cafdb8a9c2f1b4c542ea1bc93f9b)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vite: '@voidzero-dev/vite-plus-core@1.6.0(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
