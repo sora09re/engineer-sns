@@ -55,6 +55,8 @@ for (const [name, language] of Object.entries(registeredLanguages)) {
 	SyntaxHighlighter.registerLanguage(name, language);
 }
 
+const SPACE_FOR_COPY_BUTTON = 48;
+
 type ContentPartProps = {
 	part: ParsedContent;
 };
@@ -67,7 +69,11 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 				<Box style={{ position: "absolute", right: 10, top: 10 }}>
 					<CopyButton value={value} />
 				</Box>
-				<SyntaxHighlighter language={part.language ?? "plaintext"} style={monokaiSublime}>
+				<SyntaxHighlighter
+					language={part.language ?? "plaintext"}
+					style={monokaiSublime}
+					customStyle={{ paddingRight: SPACE_FOR_COPY_BUTTON }}
+				>
 					{value}
 				</SyntaxHighlighter>
 			</Box>
