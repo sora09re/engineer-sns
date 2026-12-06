@@ -18,7 +18,7 @@ import type {
 	UserRepository,
 } from "./ports";
 import { emptyPage, type PostView, viewPost, viewPostsAfter } from "./post-view";
-import { type UserView, viewUsers } from "./user-view";
+import { userListLimit, type UserView, viewUsers } from "./user-view";
 
 export type Ports = {
 	follows: FollowRepository;
@@ -41,9 +41,8 @@ export const createUseCases = (ports: Ports) => {
 			if (viewerId === null) {
 				return emptyPage;
 			}
-			const followeeIds = await ports.follows.findFolloweeIds(viewerId);
 			return viewPostsAfter(input, (paging) => {
-				return ports.posts.findTopLevelByAuthors([viewerId, ...followeeIds], viewerId, paging);
+				return ports.posts.findTimelineFor(viewerId, paging);
 			});
 		},
 		getPost: async (input: Viewing<{ postId: PostId }>): Promise<PostView> => {
@@ -90,18 +89,18 @@ export const createUseCases = (ports: Ports) => {
 			return ports.follows.remove({ followerId: input.loginUserId, followeeId: input.userId });
 		},
 		getFollowers: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFollowersOf(input.userId);
+			const users = await ports.users.findFollowersOf(input.userId, userListLimit);
 			return viewUsers(ports, { viewerId: input.viewerId, users });
 		},
 		getFollowees: async (input: Viewing<{ userId: UserId }>): Promise<UserView[]> => {
-			const users = await ports.users.findFolloweesOf(input.userId);
+			const users = await ports.users.findFolloweesOf(input.userId, userListLimit);
 			return viewUsers(ports, { viewerId: input.viewerId, users });
 		},
 		searchUsers: async (input: Viewing<{ keyword: string }>): Promise<UserView[]> => {
 			if (!input.keyword.trim()) {
 				return [];
 			}
-			const users = await ports.users.search(input.keyword);
+			const users = await ports.users.search(input.keyword, userListLimit);
 			return viewUsers(ports, { viewerId: input.viewerId, users });
 		},
 		getLoginUser: (accountId: AccountId): Promise<User | null> => {

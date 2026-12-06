@@ -48,6 +48,25 @@ describe("GET /api/users/search", () => {
 		});
 	});
 
+	test("50 件を超えて一致しても、先頭の 50 件まで返す", async () => {
+		await withRollback(async (db) => {
+			const { get } = await setupApp(db);
+			const me = await createUser(db, "me");
+			const word = uniqueWord();
+			for (let i = 0; i < 51; i++) {
+				await createUser(db, `${word}_${String(i).padStart(2, "0")}`);
+			}
+
+			const res = await get(search(word), me.id);
+			const names = await usernamesOf(res);
+
+			expect(res.status).toBe(200);
+			expect(names).toHaveLength(50);
+			expect(names.at(0)).toBe(`${word}_00`);
+			expect(names.at(-1)).toBe(`${word}_49`);
+		});
+	});
+
 	test.each(["%", "_"])("%s はワイルドカードではなく文字として扱う", async (symbol) => {
 		await withRollback(async (db) => {
 			const { get } = await setupApp(db);

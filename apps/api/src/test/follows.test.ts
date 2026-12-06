@@ -135,6 +135,27 @@ describe("一覧の並び順", () => {
 			expect(await usernames(`/api/users/${me.id}/followees`)).toEqual(["amy", "zed"]);
 		});
 	});
+
+	test("50 件を超えていても、先頭の 50 件まで返す", async () => {
+		await withRollback(async (db) => {
+			const { me, target, usernames } = await setup(db);
+			for (let i = 0; i < 51; i++) {
+				const user = await createUser(db, `u_${String(i).padStart(2, "0")}`);
+				await follow(db, user.id, target.id, "2026-01-01T00:00:00Z");
+				await follow(db, me.id, user.id, "2026-01-01T00:00:00Z");
+			}
+
+			const followers = await usernames(`/api/users/${target.id}/followers`);
+			const followees = await usernames(`/api/users/${me.id}/followees`);
+
+			expect(followers).toHaveLength(50);
+			expect(followers.at(0)).toBe("u_00");
+			expect(followers.at(-1)).toBe("u_49");
+			expect(followees).toHaveLength(50);
+			expect(followees.at(0)).toBe("u_00");
+			expect(followees.at(-1)).toBe("u_49");
+		});
+	});
 });
 
 describe("一覧のユーザー", () => {

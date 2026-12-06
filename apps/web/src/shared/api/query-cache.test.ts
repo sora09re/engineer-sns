@@ -59,13 +59,18 @@ describe("afterPostsChanged", () => {
 });
 
 const createdPost = (values: Partial<PostView> = {}) => {
-	return { id: "new", parentPostId: null, ...values } as PostView;
+	return {
+		id: "new",
+		parentPostId: null,
+		createdAt: "2026-01-01T00:00:01.000Z",
+		...values,
+	} as PostView;
 };
 
 describe("afterPostCreated", () => {
 	it("作った投稿をタイムラインの 1 ページ目の先頭に入れる", () => {
 		const { queryClient } = setup();
-		const old = { id: "old" } as PostView;
+		const old = { id: "old", createdAt: "2026-01-01T00:00:00.000Z" } as PostView;
 		queryClient.setQueryData(queryKeys.posts.timeline(), {
 			pages: [
 				{ items: [old], nextCursor: "c" },
@@ -132,6 +137,52 @@ describe("afterPostCreated", () => {
 		await inFlight;
 
 		expect(observer.getCurrentResult().data?.pages[0]?.items).toEqual([created, saved[1]]);
+	});
+
+	it("取得し終えたタイムラインに作った投稿がもうあれば、二重に入れない", async () => {
+		const { queryClient } = setup();
+		const saved = [createdPost({ id: "old" as PostView["id"] })];
+		const observer = new InfiniteQueryObserver(queryClient, {
+			queryKey: queryKeys.posts.timeline(),
+			queryFn: async () => ({ items: [...saved], nextCursor: null }),
+			initialPageParam: undefined as string | undefined,
+			getNextPageParam: () => undefined,
+		});
+		unsubscribes.push(observer.subscribe(() => {}));
+		await vi.waitFor(() => expect(observer.getCurrentResult().isSuccess).toBe(true));
+
+		const created = createdPost();
+		saved.unshift(created);
+		await observer.refetch();
+		afterPostCreated(queryClient, created);
+
+		expect(observer.getCurrentResult().data?.pages[0]?.items).toEqual([created, saved[1]]);
+	});
+
+	it("応答が前後しても、作った投稿をサーバーと同じ新しい順に並べる", () => {
+		const { queryClient } = setup();
+		const old = createdPost({ id: "old" as PostView["id"], createdAt: "2026-01-01T00:00:00.000Z" });
+		const first = createdPost({
+			id: "p1" as PostView["id"],
+			createdAt: "2026-01-01T00:00:01.000Z",
+		});
+		const second = createdPost({
+			id: "p2" as PostView["id"],
+			createdAt: "2026-01-01T00:00:02.000Z",
+		});
+		queryClient.setQueryData(queryKeys.posts.timeline(), {
+			pages: [{ items: [old], nextCursor: null }],
+			pageParams: [undefined],
+		});
+
+		afterPostCreated(queryClient, second);
+		afterPostCreated(queryClient, first);
+
+		expect(
+			queryClient
+				.getQueryData<{ pages: { items: PostView[] }[] }>(queryKeys.posts.timeline())
+				?.pages[0]?.items.map((post) => post.id),
+		).toEqual(["p2", "p1", "old"]);
 	});
 
 	it("コメントなら、表示中の投稿のクエリをすべて取り直す", async () => {

@@ -27,6 +27,7 @@ jobs:
       - run: gh actions-lock --verify
 
   check:
+    needs: lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -53,6 +54,7 @@ jobs:
 
   test:
     name: ${{ matrix.name }}
+    needs: lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -61,6 +63,7 @@ jobs:
         include:
           - name: unit
             run: pnpm test
+          - { name: oracles, run: pnpm oracles }
           - { name: e2e 1/4, run: pnpm e2e --shard 1/4 --workers 2, browser: true }
           - { name: e2e 2/4, run: pnpm e2e --shard 2/4 --workers 2, browser: true }
           - { name: e2e 3/4, run: pnpm e2e --shard 3/4 --workers 2, browser: true }
