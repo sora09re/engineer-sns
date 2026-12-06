@@ -1,4 +1,3 @@
-# VRT は macOS で撮ったベースラインと Linux の描画が合わないので、手元だけで流す。
 name: CI
 
 on:
@@ -55,7 +54,8 @@ jobs:
   test:
     name: ${{ matrix.name }}
     needs: lockfile
-    runs-on: ubuntu-latest
+    # VRT の基準はこの OS で撮る。上げると文字の描画が変わるので、上げるときは基準も撮り直す。
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -68,6 +68,7 @@ jobs:
           - { name: e2e 2/4, run: pnpm e2e --shard 2/4 --workers 2, browser: true }
           - { name: e2e 3/4, run: pnpm e2e --shard 3/4 --workers 2, browser: true }
           - { name: e2e 4/4, run: pnpm e2e --shard 4/4 --workers 2, browser: true }
+          - { name: vrt, run: pnpm vrt, browser: true }
     env:
       SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: dummy
       SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: dummy
@@ -114,11 +115,22 @@ jobs:
             echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY"
           } > apps/web/.env.local
 
-      - run: ${{ matrix.run }}
+      - id: run
+        run: ${{ matrix.run }}
       - uses: actions/upload-artifact@v7.0.2
         if: failure() && matrix.browser
         with:
           name: e2e-results-${{ strategy.job-index }}
           path: .e2e/
           include-hidden-files: true
+          retention-days: 7
+
+      - name: VRT の基準を撮り直す
+        if: failure() && steps.run.outcome == 'failure' && matrix.name == 'vrt'
+        run: pnpm vrt:update
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure() && steps.run.outcome == 'failure' && matrix.name == 'vrt'
+        with:
+          name: vrt-snapshots
+          path: e2e/vrt/pages.e2e.ts-snapshots/*-linux.png
           retention-days: 7
