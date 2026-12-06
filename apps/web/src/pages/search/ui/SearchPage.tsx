@@ -1,5 +1,5 @@
 import { Box, Center, Loader, Tabs, TextInput } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
+import { useDebouncedCallback } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
@@ -21,26 +21,52 @@ const Results = ({ isLoading, children }: { isLoading: boolean; children: ReactN
 	return children;
 };
 
-export const SearchPage = () => {
-	const [keyword, setKeyword] = useState("");
-	const [debouncedKeyword] = useDebouncedValue(keyword.trim(), 300);
+export type SearchTab = "post" | "user";
 
-	const searching = debouncedKeyword !== "";
+interface SearchPageProps {
+	keyword: string;
+	tab: SearchTab;
+	onKeywordChange: (keyword: string) => void;
+	onTabChange: (tab: SearchTab) => void;
+}
+
+export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: SearchPageProps) => {
+	const [input, setInput] = useState(keyword);
+	const [shownKeyword, setShownKeyword] = useState(keyword);
+	const commitKeyword = useDebouncedCallback((value: string) => {
+		onKeywordChange(value.trim());
+	}, 300);
+
+	if (keyword !== shownKeyword) {
+		setShownKeyword(keyword);
+		if (keyword !== input.trim()) {
+			setInput(keyword);
+		}
+	}
+
+	const searching = keyword !== "";
 	const options = { enabled: searching, placeholderData: keepPreviousData };
-	const users = useQuery({ ...searchUsersQuery(debouncedKeyword), ...options });
-	const posts = useInfiniteQuery({ ...searchPostsQuery(debouncedKeyword), ...options });
+	const users = useQuery({ ...searchUsersQuery(keyword), ...options });
+	const posts = useInfiniteQuery({ ...searchPostsQuery(keyword), ...options });
 
 	return (
 		<Box p="md">
 			<TextInput
 				leftSection={<IconSearch />}
 				placeholder="キーワード検索"
-				value={keyword}
+				value={input}
 				onChange={(e) => {
-					return setKeyword(e.target.value);
+					setInput(e.target.value);
+					commitKeyword(e.target.value);
 				}}
 			/>
-			<Tabs defaultValue="post" mt="md">
+			<Tabs
+				value={tab}
+				onChange={(value) => {
+					onTabChange(value === "user" ? "user" : "post");
+				}}
+				mt="md"
+			>
 				<Tabs.List grow justify="center">
 					<Tabs.Tab value="post">投稿</Tabs.Tab>
 					<Tabs.Tab value="user">ユーザー</Tabs.Tab>

@@ -1,1 +1,1 @@
-export { SearchPage } from "./ui/SearchPage";
+export { SearchPage, type SearchTab } from "./ui/SearchPage";

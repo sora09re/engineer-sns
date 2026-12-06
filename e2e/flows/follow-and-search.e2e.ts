@@ -81,6 +81,35 @@ test("キーワードで投稿とユーザーを検索できる", async ({
 	await expect(postCard(screen, `検索される投稿 ${keyword}`)).toHaveCount(0);
 });
 
+test("検索のキーワードとタブは URL に残り、結果から戻っても再読み込みしても消えない", async ({
+	app,
+	screen,
+	browser,
+	createUser,
+	signIn,
+}) => {
+	const keyword = `kw${crypto.randomUUID().slice(0, 8)}`;
+	const me = await createUser();
+	const other = await createUser({ name: `検索される人 ${keyword}` });
+	await signIn(me);
+	await app.open("/search");
+	await screen.getByPlaceholder("キーワード検索").fill(keyword);
+	await screen.getByRole("tab", "ユーザー").click();
+	await expect(browser).toHaveURL(new RegExp(`/search\\?q=${keyword}&tab=user$`));
+
+	await screen.getByRole("tabpanel").getByText(`@${other.username}`).click();
+	await expect(browser).toHaveTitle("プロフィール | Engineer-SNS");
+	await browser.back();
+
+	await expect(screen.getByPlaceholder("キーワード検索")).toHaveValue(keyword);
+	await expect(screen.getByRole("tab", "ユーザー")).toHaveAttribute("aria-selected", "true");
+	await expect(screen.getByRole("tabpanel").getByText(`@${other.username}`)).toBeVisible();
+
+	await browser.reload();
+	await expect(screen.getByPlaceholder("キーワード検索")).toHaveValue(keyword);
+	await expect(screen.getByRole("tabpanel").getByText(`@${other.username}`)).toBeVisible();
+});
+
 test("ユーザーのカードでフォローを押してもプロフィールには行かず、カードを押すと行く", async ({
 	app,
 	screen,
