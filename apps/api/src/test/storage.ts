@@ -1,12 +1,7 @@
+import { readEnv } from "../env";
 import type { StorageConfig } from "../infrastructure/storage/profile-image-storage";
 
-const url = process.env.SUPABASE_URL;
-const secretKey = process.env.SUPABASE_SECRET_KEY;
-if (!url || !secretKey) {
-	throw new Error(
-		"SUPABASE_URL と SUPABASE_SECRET_KEY を apps/api/.env.local に設定してください。",
-	);
-}
+const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: secretKey } = readEnv();
 
 export const storageConfig: StorageConfig = { url, secretKey };
 

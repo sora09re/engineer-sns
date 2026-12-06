@@ -4,6 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { setupApp } from "./app";
 import { withRollback } from "./db";
 import { createAccount, createUser, valuesOf } from "./fixtures";
+import { storageConfig } from "./storage";
 
 describe("GET /api/me", () => {
 	test("ログイン中のアカウントのユーザーを返す", async () => {
@@ -50,7 +51,7 @@ const websiteMessage = "ウェブサイトは http:// か https:// で始まる 
 const profileImageUrlMessage =
 	"プロフィール画像は、アップロードした画像か GitHub のアイコンにしてください。";
 
-const storageUrl = `${process.env.SUPABASE_URL}/storage/v1/object`;
+const storageUrl = `${storageConfig.url}/storage/v1/object`;
 
 describe("POST /api/me", () => {
 	test("任意の項目が空なら、どれも null で返る", async () => {
