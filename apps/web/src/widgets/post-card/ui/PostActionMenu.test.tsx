@@ -30,6 +30,19 @@ describe("PostActionMenu", () => {
 		expect(server.requests).toEqual([{ method: "DELETE", path: `/api/posts/${postId}` }]);
 	});
 
+	it("キーボードだけでメニューを開き、削除の確認まで進める", async () => {
+		const { user } = renderWithApp(<PostActionMenu postId={postId} />);
+
+		await user.tab();
+		expect(screen.getByRole("button", { name: "投稿メニュー" })).toHaveFocus();
+		await user.keyboard("{Enter}");
+		await screen.findByRole("menuitem", { name: "削除" });
+		await user.keyboard("{ArrowDown}{Enter}");
+
+		expect(await screen.findByRole("dialog", { name: "投稿を削除しますか？" })).toBeVisible();
+		expect(server.requests).toEqual([]);
+	});
+
 	it("確認で「キャンセル」を押すと消さない", async () => {
 		const onDeleted = vi.fn();
 		const { user } = renderWithApp(<PostActionMenu postId={postId} onDeleted={onDeleted} />);
