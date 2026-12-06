@@ -65,18 +65,24 @@ pnpm oracles    # oracle テスト（@tanstack/oracles）をミュータント�
 pnpm exec e2e-web install chromium  # 初回のみ（無ければ実行時にも入る）
 pnpm e2e         # 動きの確認。合否の判定に使う
 pnpm vrt         # 見た目の確認。e2e/vrt/pages.e2e.ts-snapshots と比べる
-pnpm vrt:update  # 見た目の差分を確認したうえで、基準のスクリーンショットを更新する
+pnpm vrt:update  # 手元の基準を撮り直す
 ```
 
 - 失敗したテストのトレースは `.e2e/results/` に残る（`trace.md` とトレースのページ）
 - テスト用のアカウント（`e2e-*@example.com` / `vrt-*@example.com`）は実行のたびに作り直す。VRT は固定のデータ（`e2e/support/vrt-fixtures.ts`）だけを撮る
 - service role key は `supabase status` から取る。別のディレクトリから起動した Supabase を使うときは `E2E_SUPABASE_WORKDIR=<dir>` を付けるか、`E2E_SUPABASE_SERVICE_ROLE_KEY` で直接渡す
 - ほかのローカル Supabase などで Docker の負荷が高いと、テストが止まることがある。使っていないものは止めてから実行する
-- スクリーンショットはフォントの描画が OS で変わるので、基準は macOS で作っている
+- 文字の描画は OS で変わるので、コミットする基準は CI の Linux で撮った `*-linux.png` だけにする。手元の macOS で撮った `*-darwin.png` は gitignore してあり、手元で前後を比べるのに使う
 
 # CI
 
-GitHub Actions（`.github/workflows/ci.yml`）で、PR ごとに lint・型チェック・単体テスト・E2E を流す。VRT は手元だけで流す。
+GitHub Actions（`.github/workflows/ci.yml`）で、PR ごとに lint・型チェック・単体テスト・E2E・VRT を流す。
+
+VRT の差分は意図した変更なら、CI が撮り直した基準を取り込んでコミットする。VRT が落ちると CI は基準を撮り直し、`vrt-snapshots` というアーティファクトに上げる。差分の画像は `e2e-results-*` のアーティファクト（`*-actual.png` / `*-expected.png` / `*-diff.png`）で見られる。
+
+```sh
+gh run download <run-id> -n vrt-snapshots -D e2e/vrt/pages.e2e.ts-snapshots
+```
 
 ワークフローが使うアクションは `.github/workflows/actions.lock` でコミットに固定している（[workflow dependency lockfiles](https://docs.github.com/ja/actions/concepts/security/workflow-dependency-lockfiles)）。アクションを足したり版を変えたりしたら、ロックファイルを更新してからコミットする。手で編集しない。Dependabot の PR はロックファイルも更新する。
 

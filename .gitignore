@@ -32,3 +32,5 @@ pnpm-debug.log*
 reports/
 
 /.verify/
+
+/e2e/vrt/**/*-darwin.png
