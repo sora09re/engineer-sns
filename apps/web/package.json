@@ -9,7 +9,7 @@
 		"test": "vp test",
 		"typecheck": "tsc -p .",
 		"lint:fsd": "steiger ./src",
-		"oracles": "oracle-gaps --package . --source src/entities/post/lib/parseContent.ts --seed 20261205"
+		"oracles": "oracle-gaps --package . --source src/entities/post/lib/parseContent.ts,src/shared/api/query-cache.ts --seed 20261205"
 	},
 	"dependencies": {
 		"@engineer-sns/shared": "workspace:*",
