@@ -1,0 +1,94 @@
+diff --git a/dist/cjs/lazyRouteComponent.cjs b/dist/cjs/lazyRouteComponent.cjs
+index b2a3d8b8ab098d94c610cfbc00dc025557c13af9..8d96cbd32338d54ccfca97ed38b5996d8c574c32 100644
+--- a/dist/cjs/lazyRouteComponent.cjs
++++ b/dist/cjs/lazyRouteComponent.cjs
+@@ -14,6 +14,9 @@ let _tanstack_router_core_isServer = require("@tanstack/router-core/isServer");
+ * @returns A lazy route component compatible with TanStack Router
+ * @link https://tanstack.com/router/latest/docs/framework/react/api/router/lazyRouteComponentFunction
+ */
++// The document is reloading after a missing chunk. Every later render keeps
++// suspending until it unloads, instead of throwing the recorded error.
++let reloadPending;
+ function lazyRouteComponent(importer, exportName) {
+ 	let loadPromise;
+ 	let comp;
+@@ -36,12 +39,14 @@ function lazyRouteComponent(importer, exportName) {
+ 	};
+ 	const lazyComp = function Lazy(props) {
+ 		if (error) {
++			if (reloadPending) throw reloadPending;
+ 			if ((0, _tanstack_router_core.isModuleNotFoundError)(error) && !(_tanstack_router_core_isServer.isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
+ 				const storageKey = `tanstack_router_reload:${error.message}`;
+ 				if (!sessionStorage.getItem(storageKey)) {
+ 					sessionStorage.setItem(storageKey, "1");
+ 					window.location.reload();
+-					throw new Promise(() => {});
++					reloadPending = new Promise(() => {});
++					throw reloadPending;
+ 				}
+ 			}
+ 			throw error;
+diff --git a/dist/esm/lazyRouteComponent.js b/dist/esm/lazyRouteComponent.js
+index 7788648a35e73af6625769575ec15596b4abe2ee..56a171f20b3ee4ae254d3a3f14e9649ebfc88959 100644
+--- a/dist/esm/lazyRouteComponent.js
++++ b/dist/esm/lazyRouteComponent.js
+@@ -12,6 +12,9 @@ import { isServer } from "@tanstack/router-core/isServer";
+ * @returns A lazy route component compatible with TanStack Router
+ * @link https://tanstack.com/router/latest/docs/framework/react/api/router/lazyRouteComponentFunction
+ */
++// The document is reloading after a missing chunk. Every later render keeps
++// suspending until it unloads, instead of throwing the recorded error.
++let reloadPending;
+ function lazyRouteComponent(importer, exportName) {
+ 	let loadPromise;
+ 	let comp;
+@@ -34,12 +37,14 @@ function lazyRouteComponent(importer, exportName) {
+ 	};
+ 	const lazyComp = function Lazy(props) {
+ 		if (error) {
++			if (reloadPending) throw reloadPending;
+ 			if (isModuleNotFoundError(error) && !(isServer ?? typeof window === "undefined") && typeof sessionStorage !== "undefined") {
+ 				const storageKey = `tanstack_router_reload:${error.message}`;
+ 				if (!sessionStorage.getItem(storageKey)) {
+ 					sessionStorage.setItem(storageKey, "1");
+ 					window.location.reload();
+-					throw new Promise(() => {});
++					reloadPending = new Promise(() => {});
++					throw reloadPending;
+ 				}
+ 			}
+ 			throw error;
+diff --git a/src/lazyRouteComponent.tsx b/src/lazyRouteComponent.tsx
+index a7b58c449914f93cffa02233cb95324efc660309..df859f671fff36f9ada48c9fcc7dedafbb3a35c2 100644
+--- a/src/lazyRouteComponent.tsx
++++ b/src/lazyRouteComponent.tsx
+@@ -13,6 +13,10 @@ import type { AsyncRouteComponent } from './route'
+  * @returns A lazy route component compatible with TanStack Router
+  * @link https://tanstack.com/router/latest/docs/framework/react/api/router/lazyRouteComponentFunction
+  */
++// The document is reloading after a missing chunk. Every later render keeps
++// suspending until it unloads, instead of throwing the recorded error.
++let reloadPending: Promise<never> | undefined
++
+ export function lazyRouteComponent<
+   T extends Record<string, any>,
+   TKey extends keyof T = 'default',
+@@ -51,6 +55,7 @@ export function lazyRouteComponent<
+   }
+   const lazyComp = function Lazy(props: any) {
+     if (error) {
++      if (reloadPending) throw reloadPending
+       // A missing module can mean that a newer deployment replaced the URL.
+       // Reload only for the error that is still current at render time, so a
+       // successful retry cannot leave a stale reload request armed.
+@@ -63,8 +68,8 @@ export function lazyRouteComponent<
+         if (!sessionStorage.getItem(storageKey)) {
+           sessionStorage.setItem(storageKey, '1')
+           window.location.reload()
+-          // Suspend forever while the document reloads.
+-          throw new Promise(() => {})
++          reloadPending = new Promise(() => {})
++          throw reloadPending
+         }
+       }
+       throw error
