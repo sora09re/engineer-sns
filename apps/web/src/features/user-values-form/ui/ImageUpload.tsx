@@ -38,7 +38,7 @@ export const ImageUpload = ({ imageUrl, onSelect }: ImageUploadProps) => {
 
 	return (
 		<label
-			className={`block size-[120px] cursor-pointer overflow-hidden rounded-sm ${dragging ? "outline-2 outline-primary" : ""}`}
+			className={`block size-[120px] cursor-pointer overflow-hidden ${dragging ? "outline-2 outline-primary" : ""}`}
 			onDragOver={(event) => {
 				event.preventDefault();
 				setDragging(true);

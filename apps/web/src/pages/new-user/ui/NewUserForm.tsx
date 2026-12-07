@@ -23,7 +23,7 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 	return (
 		<div className="mx-auto max-w-[400px] p-5">
 			<div className="p-4">
-				<h1 className="text-center text-lg font-bold">ユーザー新規登録</h1>
+				<h1 className="text-center text-lg leading-[1.45] font-bold">ユーザー新規登録</h1>
 				<div className="mt-[15px]">
 					<UserValuesForm
 						initialValues={{
