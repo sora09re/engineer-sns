@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { isValidPostContent } from "@engineer-sns/shared/rules";
+import { createSignal, onSettled } from "solid-js";
 
-import { notifyMutation, useIsMounted } from "@/shared/lib";
+import { notifyMutation } from "@/shared/lib";
 import { Button, Textarea } from "@/shared/ui";
 
 import { useCreatePost } from "../api/useCreatePost";
@@ -26,40 +26,40 @@ interface NewPostFormProps {
 	onPosted?: () => void;
 }
 
-export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
-	const [content, setContent] = useState("");
+export const NewPostForm = (props: NewPostFormProps) => {
+	const [content, setContent] = createSignal("");
 	const createPost = useCreatePost();
-	const isMounted = useIsMounted();
-	const wording = parentPostId === undefined ? wordings.post : wordings.comment;
-	const canSubmit = isValidPostContent(content) && !createPost.isPending;
+	let mounted = true;
+	onSettled(() => {
+		return () => {
+			mounted = false;
+		};
+	});
+	const wording = () => (props.parentPostId === undefined ? wordings.post : wordings.comment);
+	const canSubmit = () => isValidPostContent(content()) && !createPost.isPending;
 
 	const submit = async () => {
-		const variables = { content, parentPostId };
-		const posted = await notifyMutation(createPost, variables, { label: wording.notice });
-		if (posted && isMounted()) {
+		const variables = { content: content(), parentPostId: props.parentPostId };
+		const posted = await notifyMutation(createPost, variables, { label: wording().notice });
+		if (posted && mounted) {
 			setContent("");
-			onPosted?.();
+			props.onPosted?.();
 		}
 	};
 
 	return (
-		<div className="border-b border-border p-4">
+		<div class="border-b border-border p-4">
 			<Textarea
-				placeholder={wording.placeholder}
-				label={wording.label}
+				placeholder={wording().placeholder}
+				label={wording().label}
 				autosize
-				className="max-h-[500px] min-h-[123px]!"
-				value={content}
-				onChange={(e) => {
-					return setContent(e.currentTarget.value);
+				class="max-h-[500px] min-h-[123px]!"
+				value={content()}
+				onInput={(e) => {
+					setContent(e.currentTarget.value);
 				}}
 				onKeyDown={(e) => {
-					if (
-						(e.metaKey || e.ctrlKey) &&
-						e.key === "Enter" &&
-						!e.nativeEvent.isComposing &&
-						canSubmit
-					) {
+					if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.isComposing && canSubmit()) {
 						e.preventDefault();
 						void submit();
 					}
@@ -67,12 +67,12 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 			/>
 			<Button
 				fullWidth
-				className="mt-4"
-				onClick={submit}
+				class="mt-4"
+				onClick={() => void submit()}
 				loading={createPost.isPending}
-				disabled={!canSubmit}
+				disabled={!canSubmit()}
 			>
-				{wording.submit}
+				{wording().submit}
 			</Button>
 		</div>
 	);

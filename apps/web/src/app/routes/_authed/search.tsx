@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { SearchPage, type SearchTab } from "@/pages/search";
 import { pageTitle } from "@/shared/lib";
@@ -15,9 +15,9 @@ export const Route = createFileRoute("/_authed/search")({
 });
 
 function RouteComponent() {
-	const { q = "", tab = "post" } = Route.useSearch();
+	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
-	const search = (next: { keyword?: string; tab?: SearchTab }) => {
+	const update = (next: { keyword?: string; tab?: SearchTab }) => {
 		void navigate({
 			search: (prev) => {
 				const keyword = next.keyword ?? prev.q ?? "";
@@ -32,10 +32,10 @@ function RouteComponent() {
 	};
 	return (
 		<SearchPage
-			keyword={q}
-			tab={tab}
-			onKeywordChange={(keyword) => search({ keyword })}
-			onTabChange={(next) => search({ tab: next })}
+			keyword={search().q ?? ""}
+			tab={search().tab ?? "post"}
+			onKeywordChange={(keyword) => update({ keyword })}
+			onTabChange={(next) => update({ tab: next })}
 		/>
 	);
 }

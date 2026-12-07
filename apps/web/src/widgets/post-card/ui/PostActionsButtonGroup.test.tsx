@@ -3,8 +3,8 @@ import {
 	createRootRoute,
 	createRouter,
 	RouterProvider,
-} from "@tanstack/react-router";
-import { screen, waitFor } from "@testing-library/react";
+} from "@tanstack/solid-router";
+import { screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { PostView } from "@/shared/api";
@@ -41,7 +41,7 @@ const setup = () => {
 		}),
 		history: createMemoryHistory({ initialEntries: ["/"] }),
 	});
-	return renderWithApp(<RouterProvider router={router} />);
+	return renderWithApp(() => <RouterProvider router={router} />);
 };
 
 describe("PostActionsButtonGroup", () => {

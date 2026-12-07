@@ -3,8 +3,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
+import solid from "@solidjs/vite-plugin";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
@@ -12,12 +12,12 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig({
 	plugins: [
 		tanstackRouter({
-			target: "react",
+			target: "solid",
 			autoCodeSplitting: true,
 			routesDirectory: "./src/app/routes",
 			generatedRouteTree: "./src/app/routeTree.gen.ts",
 		}),
-		react(),
+		solid(),
 		tailwindcss(),
 	],
 	resolve: {

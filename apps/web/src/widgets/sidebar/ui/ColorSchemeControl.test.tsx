@@ -1,11 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ColorSchemeControl } from "./ColorSchemeControl";
 
 const renderControl = () => {
-	return render(<ColorSchemeControl />);
+	return render(() => <ColorSchemeControl />);
 };
 
 const appliedColorScheme = () => {

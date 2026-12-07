@@ -1,15 +1,16 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { JSX } from "@solidjs/web";
+import { omit } from "solid-js";
 
-export const ActionIcon = ({
-	className = "",
-	type = "button",
-	...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) => {
+export const ActionIcon = (props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) => {
+	const rest = omit(props, "class", "type");
 	return (
 		<button
-			type={type}
-			className={`inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-gray-7 hover:bg-hover active:translate-y-px dark:text-dark-0 ${className}`}
-			{...props}
+			type={props.type ?? "button"}
+			class={[
+				"inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-gray-7 hover:bg-hover active:translate-y-px dark:text-dark-0",
+				props.class,
+			]}
+			{...rest}
 		/>
 	);
 };

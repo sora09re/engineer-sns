@@ -1,21 +1,17 @@
-import { useEffect, useRef } from "react";
+import { onSettled } from "solid-js";
 
 export const useDebouncedCallback = <A extends unknown[]>(
 	callback: (...args: A) => void,
 	delay: number,
 ) => {
-	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const latest = useRef(callback);
-	useEffect(() => {
-		latest.current = callback;
-	});
-	useEffect(() => {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	onSettled(() => {
 		return () => {
-			clearTimeout(timer.current);
+			clearTimeout(timer);
 		};
-	}, []);
+	});
 	return (...args: A) => {
-		clearTimeout(timer.current);
-		timer.current = setTimeout(() => latest.current(...args), delay);
+		clearTimeout(timer);
+		timer = setTimeout(() => callback(...args), delay);
 	};
 };

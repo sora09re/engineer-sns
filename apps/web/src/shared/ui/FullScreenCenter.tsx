@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
 
-export const FullScreenCenter = ({ children }: { children: ReactNode }) => {
-	return <div className="flex h-screen items-center justify-center">{children}</div>;
+export const FullScreenCenter = (props: { children: JSX.Element }) => {
+	return <div class="flex h-screen items-center justify-center">{props.children}</div>;
 };

@@ -1,4 +1,5 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { UserView } from "@/shared/api";
@@ -10,12 +11,18 @@ vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const userId = "00000000-0000-0000-0000-000000000001" as UserView["id"];
 
-const button = (relation: UserView["relation"]) => {
-	return <FollowButton user={{ id: userId, relation }} />;
-};
-
-const setup = (relation: UserView["relation"]) => {
-	return renderWithApp(button(relation));
+const setup = (initial: UserView["relation"]) => {
+	const [relation, setRelation] = createSignal(initial);
+	const rendered = renderWithApp(() => (
+		<FollowButton user={{ id: userId, relation: relation() }} />
+	));
+	return {
+		...rendered,
+		relate: (next: UserView["relation"]) => {
+			setRelation(next);
+			flush();
+		},
+	};
 };
 
 describe("FollowButton", () => {
@@ -55,14 +62,14 @@ describe("FollowButton", () => {
 	});
 
 	it("ホバーして解除し、ホバーせずにフォローし直すと「フォロー中」を出す", async () => {
-		const { user, rerender } = setup("following");
+		const { user, relate } = setup("following");
 		const following = screen.getByRole("button");
 
 		await user.hover(following);
 		await user.click(following);
-		rerender(button("notFollowing"));
+		relate("notFollowing");
 		await user.unhover(screen.getByRole("button", { name: "フォロー" }));
-		rerender(button("following"));
+		relate("following");
 
 		expect(screen.getByRole("button")).toHaveTextContent("フォロー中");
 	});

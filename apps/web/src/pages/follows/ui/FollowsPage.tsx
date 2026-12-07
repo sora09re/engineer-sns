@@ -1,4 +1,5 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/solid-query";
+import { For, Show } from "solid-js";
 
 import { followeesQuery, followersQuery, userProfileDetail } from "@/entities/user";
 import { NextPageSentinel, Tabs } from "@/shared/ui";
@@ -12,43 +13,41 @@ interface FollowsPageProps {
 	onTabChange: (tab: FollowsTab) => void;
 }
 
-export const FollowsPage = ({ userId, tab, onTabChange }: FollowsPageProps) => {
-	userProfileDetail.useData(userId);
-	const followers = useSuspenseInfiniteQuery(followersQuery(userId));
-	const followees = useSuspenseInfiniteQuery(followeesQuery(userId));
+export const FollowsPage = (props: FollowsPageProps) => {
+	const profile = userProfileDetail.useData(() => props.userId);
+	const followers = useInfiniteQuery(() => followersQuery(props.userId));
+	const followees = useInfiniteQuery(() => followeesQuery(props.userId));
 
 	return (
-		<div className="p-4">
-			<Tabs
-				value={tab}
-				onChange={onTabChange}
-				tabs={[
-					{
-						value: "followers",
-						label: "フォロワー",
-						panel: (
-							<>
-								{followers.data.map((user) => {
-									return <UserItem key={user.id} user={user} />;
-								})}
-								<NextPageSentinel query={followers} />
-							</>
-						),
-					},
-					{
-						value: "followees",
-						label: "フォロー中",
-						panel: (
-							<>
-								{followees.data.map((user) => {
-									return <UserItem key={user.id} user={user} />;
-								})}
-								<NextPageSentinel query={followees} />
-							</>
-						),
-					},
-				]}
-			/>
-		</div>
+		<Show when={profile()}>
+			<div class="p-4">
+				<Tabs
+					value={props.tab}
+					onChange={props.onTabChange}
+					tabs={[
+						{
+							value: "followers",
+							label: "フォロワー",
+							panel: () => (
+								<>
+									<For each={followers.data}>{(user) => <UserItem user={user} />}</For>
+									<NextPageSentinel query={followers} />
+								</>
+							),
+						},
+						{
+							value: "followees",
+							label: "フォロー中",
+							panel: () => (
+								<>
+									<For each={followees.data}>{(user) => <UserItem user={user} />}</For>
+									<NextPageSentinel query={followees} />
+								</>
+							),
+						},
+					]}
+				/>
+			</div>
+		</Show>
 	);
 };

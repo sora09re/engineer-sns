@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { followeesQuery, followersQuery, userProfileDetail } from "@/entities/user";
 import { FollowsPage, type FollowsTab } from "@/pages/follows";
@@ -20,13 +20,13 @@ export const Route = createFileRoute("/_authed/profile/$userId/follows")({
 });
 
 function RouteComponent() {
-	const { userId } = Route.useParams();
-	const { tab } = Route.useSearch();
+	const params = Route.useParams();
+	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	return (
 		<FollowsPage
-			userId={userId}
-			tab={tab}
+			userId={params().userId}
+			tab={search().tab}
 			onTabChange={(next) => {
 				void navigate({ search: { tab: next }, replace: true });
 			}}

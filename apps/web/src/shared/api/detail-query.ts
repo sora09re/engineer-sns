@@ -1,5 +1,6 @@
-import { type QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { notFound, rootRouteId } from "@tanstack/react-router";
+import { type QueryClient, queryOptions, useQuery } from "@tanstack/solid-query";
+import type { Accessor } from "solid-js";
+import { notFound, rootRouteId } from "@tanstack/solid-router";
 
 import { type JsonResponse, parseOrNull } from "./response";
 
@@ -32,9 +33,9 @@ export const defineDetailQuery = <R extends JsonResponse>({
 		load: async (queryClient: QueryClient, id: string): Promise<Data> => {
 			return found(await queryClient.ensureQueryData(query(id)));
 		},
-		useData: (id: string): Data => {
-			const { data } = useSuspenseQuery(query(id));
-			return found(data);
+		useData: (id: Accessor<string>): Accessor<Data> => {
+			const result = useQuery(() => query(id()));
+			return () => found(result.data);
 		},
 	};
 };

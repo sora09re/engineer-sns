@@ -1,5 +1,5 @@
-import { QueryCache, QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { QueryCache, QueryClient } from "@tanstack/solid-query";
+import { createRouter } from "@tanstack/solid-router";
 
 import { errorNotification, notifications } from "@/shared/lib";
 import { CenteredLoader, ErrorView } from "@/shared/ui";
@@ -32,7 +32,7 @@ export const router = createRouter({
 	scrollRestoration: true,
 });
 
-declare module "@tanstack/react-router" {
+declare module "@tanstack/solid-router" {
 	interface Register {
 		router: typeof router;
 	}

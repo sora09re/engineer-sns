@@ -139,7 +139,7 @@ export interface RootRouteChildren {
   AuthSigninRoute: typeof AuthSigninRoute
 }
 
-declare module '@tanstack/react-router' {
+declare module '@tanstack/solid-router' {
   interface FileRoutesByPath {
     '/_authed': {
       id: '/_authed'

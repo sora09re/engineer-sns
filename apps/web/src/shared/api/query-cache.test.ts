@@ -1,4 +1,4 @@
-import { InfiniteQueryObserver, QueryClient, QueryObserver } from "@tanstack/react-query";
+import { InfiniteQueryObserver, QueryClient, QueryObserver } from "@tanstack/solid-query";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import type { PostView } from "./http";

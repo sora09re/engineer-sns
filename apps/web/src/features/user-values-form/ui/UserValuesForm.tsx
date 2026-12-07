@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-
 import { BIO_MAX_LENGTH, findUserValuesError, parseProfileImage } from "@engineer-sns/shared/rules";
+import { createMemo, createSignal, onCleanup, Show } from "solid-js";
 
 import type { UserValues } from "@/shared/api";
 import { Button, Textarea, TextInput } from "@/shared/ui";
@@ -27,38 +26,27 @@ const textFields: readonly TextField[] = [
 	"website",
 ];
 
-const usePreviewUrl = (imageFile: File | null) => {
-	const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-	useEffect(() => {
-		if (!imageFile) {
-			setPreviewUrl(null);
-			return;
+export const UserValuesForm = (props: UserValuesFormProps) => {
+	const [values, setValues] = createSignal<UserValues>(() => ({ ...props.initialValues }));
+	const [touched, setTouched] = createSignal<ReadonlySet<TextField>>(new Set());
+	const [imageFile, setImageFile] = createSignal<File | null>(null);
+	const [imageError, setImageError] = createSignal<string | null>(null);
+	const previewUrl = createMemo(() => {
+		const file = imageFile();
+		if (!file) {
+			return null;
 		}
-		const url = URL.createObjectURL(imageFile);
-		setPreviewUrl(url);
-		return () => {
-			URL.revokeObjectURL(url);
-		};
-	}, [imageFile]);
-	return previewUrl;
-};
-
-export const UserValuesForm = ({
-	initialValues,
-	withEmail,
-	submitLabel,
-	isSubmitting,
-	onSubmit,
-}: UserValuesFormProps) => {
-	const [values, setValues] = useState<UserValues>(initialValues);
-	const [touched, setTouched] = useState<ReadonlySet<TextField>>(new Set());
-	const [imageFile, setImageFile] = useState<File | null>(null);
-	const [imageError, setImageError] = useState<string | null>(null);
-	const previewUrl = usePreviewUrl(imageFile);
-	const valuesError = findUserValuesError(values);
-	const touchedError = findUserValuesError(
-		Object.fromEntries([...touched].map((field) => [field, values[field]])),
-	);
+		const url = URL.createObjectURL(file);
+		onCleanup(() => URL.revokeObjectURL(url));
+		return url;
+	});
+	const valuesError = () => findUserValuesError(values());
+	const touchedError = () => {
+		const current = values();
+		return findUserValuesError(
+			Object.fromEntries([...touched()].map((field) => [field, current[field]])),
+		);
+	};
 
 	const touch = (field: TextField) => {
 		setTouched((prev) => {
@@ -78,11 +66,13 @@ export const UserValuesForm = ({
 
 	const bind = (field: TextField) => {
 		return {
-			value: values[field] ?? "",
+			get value() {
+				return values()[field] ?? "";
+			},
 			onBlur: () => {
 				touch(field);
 			},
-			onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+			onInput: (event: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => {
 				const value = event.currentTarget.value;
 				touch(field);
 				setValues((prev) => {
@@ -96,8 +86,8 @@ export const UserValuesForm = ({
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (valuesError === null) {
-					onSubmit({ imageFile, values });
+				if (valuesError() === null) {
+					props.onSubmit({ imageFile: imageFile(), values: values() });
 				}
 			}}
 			onKeyDown={(event) => {
@@ -106,15 +96,15 @@ export const UserValuesForm = ({
 				}
 			}}
 		>
-			<div className="flex justify-center">
-				<ImageUpload onSelect={selectImage} imageUrl={previewUrl || values.profileImageUrl} />
+			<div class="flex justify-center">
+				<ImageUpload onSelect={selectImage} imageUrl={previewUrl() || values().profileImageUrl} />
 			</div>
-			{imageError && (
-				<p role="alert" className="mt-1.5 text-center text-sm text-danger">
-					{imageError}
+			<Show when={imageError()}>
+				<p role="alert" class="mt-1.5 text-center text-sm text-danger">
+					{imageError()}
 				</p>
-			)}
-			<div className="mt-[5px] flex flex-col gap-[21px]">
+			</Show>
+			<div class="mt-[5px] flex flex-col gap-[21px]">
 				<TextInput label="名前" placeholder="Your name" withAsterisk {...bind("name")} />
 				<TextInput
 					label="ユーザーネーム"
@@ -122,31 +112,31 @@ export const UserValuesForm = ({
 					withAsterisk
 					{...bind("username")}
 				/>
-				{withEmail && (
+				<Show when={props.withEmail}>
 					<TextInput
 						label="メールアドレス"
 						placeholder="Your email"
 						withAsterisk
 						{...bind("email")}
 					/>
-				)}
+				</Show>
 				<Textarea
 					label="自己紹介"
 					placeholder="Your bio"
-					maxLength={BIO_MAX_LENGTH}
+					maxlength={BIO_MAX_LENGTH}
 					{...bind("bio")}
 				/>
 				<TextInput label="場所" placeholder="Your location" {...bind("location")} />
 				<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
 			</div>
-			{touchedError && (
-				<p role="alert" className="mt-[15px] text-sm text-danger">
-					{touchedError}
+			<Show when={touchedError()}>
+				<p role="alert" class="mt-[15px] text-sm text-danger">
+					{touchedError()}
 				</p>
-			)}
-			<div className="mt-[15px] flex justify-end">
-				<Button type="submit" loading={isSubmitting} disabled={valuesError !== null}>
-					{submitLabel}
+			</Show>
+			<div class="mt-[15px] flex justify-end">
+				<Button type="submit" loading={props.isSubmitting} disabled={valuesError() !== null}>
+					{props.submitLabel}
 				</Button>
 			</div>
 		</form>

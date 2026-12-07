@@ -1,4 +1,5 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/solid-query";
+import { For } from "solid-js";
 
 import { commentsQuery, postDetail } from "@/entities/post";
 import { NewPostForm } from "@/features/create-post";
@@ -10,20 +11,18 @@ interface PostDetailPageProps {
 	postId: string;
 }
 
-export const PostDetailPage = ({ postId }: PostDetailPageProps) => {
-	const post = postDetail.useData(postId);
-	const comments = useSuspenseInfiniteQuery(commentsQuery(postId));
+export const PostDetailPage = (props: PostDetailPageProps) => {
+	const post = postDetail.useData(() => props.postId);
+	const comments = useInfiniteQuery(() => commentsQuery(props.postId));
 	const goBack = useGoBack();
 
 	return (
 		<>
 			<PreviousPageHeader />
-			<Post post={post} onDeleted={goBack} />
-			<div className="h-4" />
-			<NewPostForm parentPostId={postId} />
-			{comments.data.map((comment) => {
-				return <Post key={comment.id} post={comment} />;
-			})}
+			<Post post={post()} onDeleted={goBack} />
+			<div class="h-4" />
+			<NewPostForm parentPostId={props.postId} />
+			<For each={comments.data}>{(comment) => <Post post={comment} />}</For>
 			<NextPageSentinel query={comments} />
 		</>
 	);

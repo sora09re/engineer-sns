@@ -1,4 +1,5 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/solid-query";
+import { For, Show } from "solid-js";
 
 import { FollowButton } from "@/features/toggle-follow";
 import { userPostsQuery } from "@/entities/post";
@@ -12,27 +13,23 @@ interface ProfilePageProps {
 	userId: string;
 }
 
-export const ProfilePage = ({ userId }: ProfilePageProps) => {
+export const ProfilePage = (props: ProfilePageProps) => {
 	const currentUser = useCurrentUser();
-	const profile = userProfileDetail.useData(userId);
-	const posts = useSuspenseInfiniteQuery(userPostsQuery(userId));
+	const profile = userProfileDetail.useData(() => props.userId);
+	const posts = useInfiniteQuery(() => userPostsQuery(props.userId));
 
 	return (
 		<>
-			<div className="w-full border-b border-border p-6">
-				<ProfileHeader user={profile} />
-				<ProfileStats user={profile} />
-				<div className="flex justify-center">
-					{profile.relation === "self" ? (
-						<EditProfileButton currentUser={currentUser} />
-					) : (
-						<FollowButton user={profile} />
-					)}
+			<div class="w-full border-b border-border p-6">
+				<ProfileHeader user={profile()} />
+				<ProfileStats user={profile()} />
+				<div class="flex justify-center">
+					<Show when={profile().relation === "self"} fallback={<FollowButton user={profile()} />}>
+						<EditProfileButton currentUser={currentUser()} />
+					</Show>
 				</div>
 			</div>
-			{posts.data.map((post) => {
-				return <Post key={post.id} post={post} />;
-			})}
+			<For each={posts.data}>{(post) => <Post post={post} />}</For>
 			<NextPageSentinel query={posts} />
 		</>
 	);

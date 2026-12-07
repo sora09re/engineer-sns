@@ -1,6 +1,6 @@
-import { IconArrowLeft } from "@tabler/icons-react";
-
 import { useGoBack } from "@/shared/lib";
+
+import { IconArrowLeft } from "./icons";
 
 export const PreviousPageHeader = () => {
 	const goBack = useGoBack();
@@ -8,11 +8,11 @@ export const PreviousPageHeader = () => {
 	return (
 		<button
 			type="button"
-			className="flex w-full cursor-pointer items-center gap-3 border-b border-border p-4"
+			class="flex w-full cursor-pointer items-center gap-3 border-b border-border p-4"
 			onClick={goBack}
 		>
 			<IconArrowLeft size="1.5rem" />
-			<span className="font-bold">戻る</span>
+			<span class="font-bold">戻る</span>
 		</button>
 	);
 };

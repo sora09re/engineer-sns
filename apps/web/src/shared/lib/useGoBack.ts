@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/solid-router";
 
 export const useGoBack = () => {
 	const router = useRouter();
