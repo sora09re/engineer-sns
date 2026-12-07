@@ -1,11 +1,10 @@
-import { Button, Modal, Paper } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
 import { useState } from "react";
 
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useUpdateCurrentUser } from "../api/useUpdateCurrentUser";
 import { notifyMutation } from "@/shared/lib";
 import type { LoginUser } from "@/shared/api";
+import { Button, Modal } from "@/shared/ui";
 
 interface EditProfileButtonProps {
 	currentUser: LoginUser;
@@ -13,28 +12,28 @@ interface EditProfileButtonProps {
 
 export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 	const updateUser = useUpdateCurrentUser();
-	const [opened, modal] = useDisclosure(false);
+	const [opened, setOpened] = useState(false);
 	const [openCount, setOpenCount] = useState(0);
 	const { id: _id, ...initialValues } = currentUser;
 
 	const open = () => {
 		setOpenCount(openCount + 1);
-		modal.open();
+		setOpened(true);
 	};
 
 	const editProfile = async (submission: UserValuesSubmission) => {
 		if (await notifyMutation(updateUser, submission, { label: "更新" })) {
-			modal.close();
+			setOpened(false);
 		}
 	};
 
 	return (
 		<>
-			<Button variant="outline" color="dark" onClick={open}>
+			<Button variant="dark-outline" onClick={open}>
 				プロフィールを編集
 			</Button>
-			<Modal opened={opened} onClose={modal.close} title="プロフィールを編集" withCloseButton>
-				<Paper p="md">
+			<Modal opened={opened} onClose={() => setOpened(false)} title="プロフィールを編集">
+				<div className="p-4">
 					<UserValuesForm
 						key={openCount}
 						initialValues={initialValues}
@@ -45,7 +44,7 @@ export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 							void editProfile(submission);
 						}}
 					/>
-				</Paper>
+				</div>
 			</Modal>
 		</>
 	);

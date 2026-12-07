@@ -1,6 +1,7 @@
-import { notifications as store } from "@mantine/notifications";
 import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach } from "vite-plus/test";
+
+import { notifications as store } from "@/shared/lib";
 
 afterEach(() => {
 	act(() => {

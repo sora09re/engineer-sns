@@ -1,5 +1,4 @@
-import { Center, Group, Image } from "@mantine/core";
-import { Dropzone } from "@mantine/dropzone";
+import { useState } from "react";
 
 import { PROFILE_IMAGE_MIME_TYPES } from "@engineer-sns/shared/rules";
 
@@ -28,50 +27,46 @@ const PlaceholderIcon = () => {
 	);
 };
 
-export const ImageUpload: React.FC<ImageUploadProps> = ({ imageUrl, onSelect }) => {
+export const ImageUpload = ({ imageUrl, onSelect }: ImageUploadProps) => {
+	const [dragging, setDragging] = useState(false);
+	const select = (files: FileList | null) => {
+		const file = files?.[0];
+		if (file) {
+			onSelect(file);
+		}
+	};
+
 	return (
-		<Dropzone
-			onDropAny={(files, rejections) => {
-				const file = files[0] ?? rejections[0]?.file;
-				if (file) {
-					onSelect(file);
-				}
+		<label
+			className={`block size-[120px] cursor-pointer overflow-hidden rounded-sm ${dragging ? "outline-2 outline-primary" : ""}`}
+			onDragOver={(event) => {
+				event.preventDefault();
+				setDragging(true);
 			}}
-			onDrop={() => {}}
-			accept={[...PROFILE_IMAGE_MIME_TYPES]}
-			style={{ border: 0, height: 120, padding: 0, width: 120 }}
+			onDragLeave={() => setDragging(false)}
+			onDrop={(event) => {
+				event.preventDefault();
+				setDragging(false);
+				select(event.dataTransfer.files);
+			}}
 		>
-			<Group
-				justify="center"
-				gap="xl"
-				style={{
-					height: 120,
-					pointerEvents: "none",
-					width: 120,
+			<input
+				type="file"
+				accept={PROFILE_IMAGE_MIME_TYPES.join(",")}
+				aria-label="プロフィール画像を選ぶ"
+				className="sr-only"
+				onChange={(event) => {
+					select(event.currentTarget.files);
+					event.currentTarget.value = "";
 				}}
-			>
-				<Dropzone.Idle>
-					{imageUrl ? (
-						<Image
-							src={imageUrl}
-							h={120}
-							w={120}
-							alt="Profile image"
-							style={{ cursor: "pointer" }}
-						/>
-					) : (
-						<Center
-							h={120}
-							w={120}
-							bg="var(--app-color-placeholder)"
-							c="dimmed"
-							style={{ cursor: "pointer" }}
-						>
-							<PlaceholderIcon />
-						</Center>
-					)}
-				</Dropzone.Idle>
-			</Group>
-		</Dropzone>
+			/>
+			{imageUrl ? (
+				<img src={imageUrl} alt="Profile image" className="size-full object-cover" />
+			) : (
+				<span className="flex size-full items-center justify-center bg-placeholder text-dimmed">
+					<PlaceholderIcon />
+				</span>
+			)}
+		</label>
 	);
 };

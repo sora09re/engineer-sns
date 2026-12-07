@@ -1,11 +1,9 @@
-import { Box, Group, Text, ThemeIcon } from "@mantine/core";
 import { IconHome2, IconSearch, IconUserCircle } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-
-import classes from "./MainLinks.module.css";
+import type { ReactNode } from "react";
 
 interface MainLinkContentProps {
-	icon: React.ReactNode;
+	icon: ReactNode;
 	label: string;
 }
 
@@ -13,31 +11,25 @@ interface MainLinksProps {
 	currentUserId: string;
 }
 
-const linkStyle = { color: "inherit", display: "block", textDecoration: "none" } as const;
-
 const MainLinkContent = ({ icon, label }: MainLinkContentProps) => {
 	return (
-		<Box className={classes.link}>
-			<Group>
-				<ThemeIcon size={26} bg="var(--mantine-color-body)" c="bright">
-					{icon}
-				</ThemeIcon>
-				<Text size="lg">{label}</Text>
-			</Group>
-		</Box>
+		<span className="flex w-full items-center gap-4 rounded-sm p-2.5 text-bright hover:bg-hover">
+			<span className="flex size-[26px] items-center justify-center">{icon}</span>
+			<span className="text-lg">{label}</span>
+		</span>
 	);
 };
 
 export const MainLinks = ({ currentUserId }: MainLinksProps) => {
 	return (
 		<div>
-			<Link to="/" style={linkStyle}>
+			<Link to="/" className="block">
 				<MainLinkContent icon={<IconHome2 size="2.0rem" stroke={1.5} />} label="ホーム" />
 			</Link>
-			<Link to="/search" style={linkStyle}>
+			<Link to="/search" className="block">
 				<MainLinkContent icon={<IconSearch size="2.0rem" stroke={1.5} />} label="検索" />
 			</Link>
-			<Link to="/profile/$userId" params={{ userId: currentUserId }} style={linkStyle}>
+			<Link to="/profile/$userId" params={{ userId: currentUserId }} className="block">
 				<MainLinkContent
 					icon={<IconUserCircle size="2.0rem" stroke={1.5} />}
 					label="プロフィール"

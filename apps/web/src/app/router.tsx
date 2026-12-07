@@ -1,8 +1,7 @@
-import { notifications } from "@mantine/notifications";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 
-import { errorNotification } from "@/shared/lib";
+import { errorNotification, notifications } from "@/shared/lib";
 import { CenteredLoader, ErrorView } from "@/shared/ui";
 
 import { routeTree } from "./routeTree.gen";

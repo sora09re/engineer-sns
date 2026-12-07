@@ -1,4 +1,3 @@
-import { Space } from "@mantine/core";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { commentsQuery, postDetail } from "@/entities/post";
@@ -20,7 +19,7 @@ export const PostDetailPage = ({ postId }: PostDetailPageProps) => {
 		<>
 			<PreviousPageHeader />
 			<Post post={post} onDeleted={goBack} />
-			<Space h="md" />
+			<div className="h-4" />
 			<NewPostForm parentPostId={postId} />
 			{comments.data.map((comment) => {
 				return <Post key={comment.id} post={comment} />;

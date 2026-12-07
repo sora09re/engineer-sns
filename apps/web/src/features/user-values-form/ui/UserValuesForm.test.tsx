@@ -1,4 +1,3 @@
-import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
@@ -27,15 +26,13 @@ const setup = (
 ) => {
 	const onSubmit = vi.fn();
 	render(
-		<MantineProvider>
-			<UserValuesForm
-				initialValues={props.initialValues ?? blank}
-				withEmail={props.withEmail ?? true}
-				submitLabel="送信"
-				isSubmitting={false}
-				onSubmit={onSubmit}
-			/>
-		</MantineProvider>,
+		<UserValuesForm
+			initialValues={props.initialValues ?? blank}
+			withEmail={props.withEmail ?? true}
+			submitLabel="送信"
+			isSubmitting={false}
+			onSubmit={onSubmit}
+		/>,
 	);
 	return {
 		onSubmit,

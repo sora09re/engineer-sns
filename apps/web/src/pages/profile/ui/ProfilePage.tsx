@@ -1,4 +1,3 @@
-import { Box, Center } from "@mantine/core";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { FollowButton } from "@/features/toggle-follow";
@@ -20,23 +19,17 @@ export const ProfilePage = ({ userId }: ProfilePageProps) => {
 
 	return (
 		<>
-			<Box
-				p="xl"
-				w="100%"
-				style={{
-					borderBottom: "var(--app-border)",
-				}}
-			>
+			<div className="w-full border-b border-border p-6">
 				<ProfileHeader user={profile} />
 				<ProfileStats user={profile} />
-				<Center>
+				<div className="flex justify-center">
 					{profile.relation === "self" ? (
 						<EditProfileButton currentUser={currentUser} />
 					) : (
 						<FollowButton user={profile} />
 					)}
-				</Center>
-			</Box>
+				</div>
+			</div>
 			{posts.data.map((post) => {
 				return <Post key={post.id} post={post} />;
 			})}

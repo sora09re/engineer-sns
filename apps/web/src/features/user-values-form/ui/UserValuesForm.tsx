@@ -1,9 +1,9 @@
-import { Button, Flex, Grid, Group, Text, TextInput, Textarea } from "@mantine/core";
 import { useEffect, useState } from "react";
 
 import { BIO_MAX_LENGTH, findUserValuesError, parseProfileImage } from "@engineer-sns/shared/rules";
 
 import type { UserValues } from "@/shared/api";
+import { Button, Textarea, TextInput } from "@/shared/ui";
 
 import type { UserValuesSubmission } from "../api/submission";
 import { ImageUpload } from "./ImageUpload";
@@ -106,61 +106,49 @@ export const UserValuesForm = ({
 				}
 			}}
 		>
-			<Flex justify="center">
+			<div className="flex justify-center">
 				<ImageUpload onSelect={selectImage} imageUrl={previewUrl || values.profileImageUrl} />
-			</Flex>
+			</div>
 			{imageError && (
-				<Text c="red" size="sm" role="alert" ta="center" mt={5}>
+				<p role="alert" className="mt-1.5 text-center text-sm text-danger">
 					{imageError}
-				</Text>
+				</p>
 			)}
-			<Grid>
-				<Grid.Col style={{ marginTop: 5 }}>
-					<TextInput label="名前" placeholder="Your name" withAsterisk {...bind("name")} />
-				</Grid.Col>
-				<Grid.Col style={{ marginTop: 5 }}>
-					<TextInput
-						label="ユーザーネーム"
-						placeholder="Your username"
-						withAsterisk
-						{...bind("username")}
-					/>
-				</Grid.Col>
+			<div className="mt-[13px] flex flex-col gap-[21px]">
+				<TextInput label="名前" placeholder="Your name" withAsterisk {...bind("name")} />
+				<TextInput
+					label="ユーザーネーム"
+					placeholder="Your username"
+					withAsterisk
+					{...bind("username")}
+				/>
 				{withEmail && (
-					<Grid.Col style={{ marginTop: 5 }}>
-						<TextInput
-							label="メールアドレス"
-							placeholder="Your email"
-							withAsterisk
-							{...bind("email")}
-						/>
-					</Grid.Col>
-				)}
-				<Grid.Col style={{ marginTop: 5 }}>
-					<Textarea
-						label="自己紹介"
-						placeholder="Your bio"
-						maxLength={BIO_MAX_LENGTH}
-						{...bind("bio")}
+					<TextInput
+						label="メールアドレス"
+						placeholder="Your email"
+						withAsterisk
+						{...bind("email")}
 					/>
-				</Grid.Col>
-				<Grid.Col style={{ marginTop: 5 }}>
-					<TextInput label="場所" placeholder="Your location" {...bind("location")} />
-				</Grid.Col>
-				<Grid.Col style={{ marginTop: 5 }}>
-					<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
-				</Grid.Col>
-			</Grid>
+				)}
+				<Textarea
+					label="自己紹介"
+					placeholder="Your bio"
+					maxLength={BIO_MAX_LENGTH}
+					{...bind("bio")}
+				/>
+				<TextInput label="場所" placeholder="Your location" {...bind("location")} />
+				<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
+			</div>
 			{touchedError && (
-				<Text c="red" size="sm" role="alert" style={{ marginTop: 15 }}>
+				<p role="alert" className="mt-4 text-sm text-danger">
 					{touchedError}
-				</Text>
+				</p>
 			)}
-			<Group justify="flex-end" style={{ marginTop: 15 }}>
-				<Button type="submit" color="blue" loading={isSubmitting} disabled={valuesError !== null}>
+			<div className="mt-4 flex justify-end">
+				<Button type="submit" loading={isSubmitting} disabled={valuesError !== null}>
 					{submitLabel}
 				</Button>
-			</Group>
+			</div>
 		</form>
 	);
 };

@@ -1,4 +1,3 @@
-import { Box, Container, Paper, Title } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
@@ -22,12 +21,10 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 	};
 
 	return (
-		<Container size={400} p={20}>
-			<Paper p="md">
-				<Title order={4} ta="center">
-					ユーザー新規登録
-				</Title>
-				<Box style={{ marginTop: 15 }}>
+		<div className="mx-auto max-w-[400px] p-5">
+			<div className="p-4">
+				<h1 className="text-center text-lg font-bold">ユーザー新規登録</h1>
+				<div className="mt-[15px]">
 					<UserValuesForm
 						initialValues={{
 							bio: null,
@@ -45,8 +42,8 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 							void handleSubmit(submission);
 						}}
 					/>
-				</Box>
-			</Paper>
-		</Container>
+				</div>
+			</div>
+		</div>
 	);
 };

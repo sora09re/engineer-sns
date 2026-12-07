@@ -1,4 +1,3 @@
-import { Box } from "@mantine/core";
 import { useNavigate } from "@tanstack/react-router";
 
 import { isCardClick } from "@/shared/lib";
@@ -16,15 +15,8 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 	const navigate = useNavigate();
 
 	return (
-		<Box
-			component="article"
-			p="md"
-			w="100%"
-			style={{
-				borderBottom: "var(--app-border)",
-				cursor: "pointer",
-				position: "relative",
-			}}
+		<article
+			className="relative w-full cursor-pointer border-b border-border p-4"
 			onClick={(event) => {
 				if (isCardClick(event)) {
 					void navigate({ to: "/posts/$postId", params: { postId: post.id } });
@@ -33,6 +25,6 @@ export const Post = ({ post, onDeleted }: PostProps) => {
 		>
 			{post.canDelete && <PostActionMenu postId={post.id} onDeleted={onDeleted} />}
 			<PostBody post={post} footer={<PostActionsButtonGroup post={post} />} />
-		</Box>
+		</article>
 	);
 };

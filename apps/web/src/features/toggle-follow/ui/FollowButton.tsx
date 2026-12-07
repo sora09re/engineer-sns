@@ -1,20 +1,17 @@
-import { Button } from "@mantine/core";
-import { useHover } from "@mantine/hooks";
+import { useState } from "react";
 
 import type { UserView } from "@/shared/api";
-
 import { notifyMutation } from "@/shared/lib";
+import { Button } from "@/shared/ui";
 
 import { useToggleFollow } from "../api/useToggleFollow";
-
-import classes from "./FollowButton.module.css";
 
 interface FollowButtonProps {
 	user: Pick<UserView, "id" | "relation">;
 }
 
 export const FollowButton = ({ user }: FollowButtonProps) => {
-	const { hovered, ref } = useHover<HTMLButtonElement>();
+	const [hovered, setHovered] = useState(false);
 	const toggleFollow = useToggleFollow();
 
 	if (user.relation !== "following" && user.relation !== "notFollowing") {
@@ -26,11 +23,15 @@ export const FollowButton = ({ user }: FollowButtonProps) => {
 
 	return (
 		<Button
-			ref={ref}
-			variant={follow ? "filled" : "outline"}
-			color={follow ? undefined : "dark"}
-			className={follow ? undefined : classes.unfollow}
+			variant={follow ? "filled" : "dark-outline"}
+			className={
+				follow
+					? undefined
+					: "hover:not-disabled:border-danger hover:not-disabled:bg-body hover:not-disabled:text-danger"
+			}
 			loading={toggleFollow.isPending}
+			onMouseEnter={() => setHovered(true)}
+			onMouseLeave={() => setHovered(false)}
 			onClick={() => {
 				void notifyMutation(
 					toggleFollow,

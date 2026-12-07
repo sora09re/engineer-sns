@@ -1,7 +1,7 @@
-import { Avatar, Center, Flex, Space, Text } from "@mantine/core";
 import { IconLink, IconMapPinPin } from "@tabler/icons-react";
 
 import type { UserProfile } from "@/shared/api";
+import { Avatar } from "@/shared/ui";
 
 interface ProfileHeaderProps {
 	user: UserProfile;
@@ -10,37 +10,25 @@ interface ProfileHeaderProps {
 export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
 	return (
 		<>
-			<Center>
+			<div className="flex justify-center">
 				<Avatar src={user.profileImageUrl} alt="プロフィール画像" size={120} />
-			</Center>
-			<Text size="xl" fw="bold" ta="center" mt="md">
-				{user.name}
-			</Text>
-			<Text c="dimmed" ta="center">
-				@{user.username}
-			</Text>
-			{user.bio && (
-				<Text ta="center" mt="md">
-					{user.bio}
-				</Text>
-			)}
+			</div>
+			<p className="mt-4 text-center text-xl font-bold">{user.name}</p>
+			<p className="text-center text-dimmed">@{user.username}</p>
+			{user.bio && <p className="mt-4 text-center">{user.bio}</p>}
 			{user.location && (
-				<Flex justify="center" align="center" mt="sm">
+				<div className="mt-3 flex items-center justify-center gap-2.5">
 					<IconMapPinPin size="1.2rem" />
-					<Space w={10} />
-					<Text c="dimmed" ta="center">
-						{user.location}
-					</Text>
-				</Flex>
+					<span className="text-dimmed">{user.location}</span>
+				</div>
 			)}
 			{user.website && (
-				<Flex justify="center" align="center" mt="sm">
+				<div className="mt-3 flex items-center justify-center gap-2.5">
 					<IconLink size="1.2rem" />
-					<Space w={10} />
-					<a href={user.website} style={{ color: "var(--app-color-link)" }}>
+					<a href={user.website} className="text-link underline">
 						{user.website}
 					</a>
-				</Flex>
+				</div>
 			)}
 		</>
 	);

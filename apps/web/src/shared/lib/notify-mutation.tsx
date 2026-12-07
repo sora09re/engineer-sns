@@ -1,8 +1,8 @@
-import { notifications } from "@mantine/notifications";
 import { IconCheck } from "@tabler/icons-react";
 
 import { ApiError } from "../api/response";
 import { errorNotification } from "./error-notification";
+import { notifications } from "./notifications";
 
 export interface MutationNotice {
 	label: string;
@@ -27,7 +27,7 @@ export const notifyMutation = async <V,>(
 	if (report === "all") {
 		notifications.promise(result, {
 			loading: {
-				loaderProps: { role: "progressbar", "aria-label": `${label}中` },
+				loading: { label: `${label}中` },
 				message: "しばらくお待ちください。",
 				title: `${label}中...`,
 				withCloseButton: false,

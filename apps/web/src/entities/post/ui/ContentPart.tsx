@@ -1,4 +1,3 @@
-import { Box, Text } from "@mantine/core";
 import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/light";
 import bash from "react-syntax-highlighter/dist/esm/languages/hljs/bash";
 import c from "react-syntax-highlighter/dist/esm/languages/hljs/c";
@@ -63,16 +62,16 @@ export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
 	if (part.type === "code") {
 		const value = part.content.replace(/^(?:[ \t]*\r?\n)+/, "").replace(/\s+$/, "");
 		return (
-			<Box style={{ cursor: "auto", position: "relative" }}>
-				<Box style={{ position: "absolute", right: 10, top: 10 }}>
+			<div className="relative my-4 cursor-auto">
+				<div className="absolute top-2.5 right-2.5">
 					<CopyButton value={value} />
-				</Box>
+				</div>
 				<SyntaxHighlighter language={part.language ?? "plaintext"} style={monokaiSublime}>
 					{value}
 				</SyntaxHighlighter>
-			</Box>
+			</div>
 		);
 	}
 
-	return <Text style={{ whiteSpace: "pre-wrap" }}>{part.content.trim()}</Text>;
+	return <p style={{ whiteSpace: "pre-wrap" }}>{part.content.trim()}</p>;
 };
