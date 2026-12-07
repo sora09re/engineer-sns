@@ -1,25 +1,25 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/testing-library";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import { createSignal, flush } from "solid-js";
 
 import { Notifications } from "@/shared/lib";
 
-export const renderWithApp = (ui: ReactNode) => {
+export const renderWithApp = (ui: () => JSX.Element) => {
 	const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-	const withApp = (node: ReactNode) => {
-		return (
-			<>
-				<Notifications />
-				<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
-			</>
-		);
-	};
-	const { rerender } = render(withApp(ui));
+	const [current, setCurrent] = createSignal(() => ui);
+	render(() => (
+		<>
+			<Notifications />
+			<QueryClientProvider client={queryClient}>{current()()}</QueryClientProvider>
+		</>
+	));
 	return {
 		user: userEvent.setup(),
-		rerender: (next: ReactNode) => {
-			rerender(withApp(next));
+		rerender: (next: () => JSX.Element) => {
+			setCurrent(() => next);
+			flush();
 		},
 	};
 };

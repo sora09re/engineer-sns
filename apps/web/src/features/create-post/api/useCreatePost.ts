@@ -3,7 +3,7 @@ import {
 	useMutation,
 	useMutationState,
 	useQueryClient,
-} from "@tanstack/react-query";
+} from "@tanstack/solid-query";
 
 import { afterPostCreated, api, parse } from "@/shared/api";
 
@@ -20,7 +20,7 @@ const newPostOf = (mutation: Mutation): NewPost => {
 
 export const useCreatePost = () => {
 	const queryClient = useQueryClient();
-	return useMutation({
+	return useMutation(() => ({
 		mutationKey,
 		mutationFn: async ({ content, parentPostId }: NewPost) => {
 			const response =
@@ -33,11 +33,11 @@ export const useCreatePost = () => {
 			return parse(response);
 		},
 		onSuccess: (created) => afterPostCreated(queryClient, created),
-	});
+	}));
 };
 
 export const usePendingPosts = () => {
-	return useMutationState({
+	const pending = useMutationState(() => ({
 		filters: {
 			mutationKey,
 			status: "pending",
@@ -52,5 +52,6 @@ export const usePendingPosts = () => {
 				submittedAt: mutation.state.submittedAt,
 			};
 		},
-	}).reverse();
+	}));
+	return () => [...pending()].reverse();
 };

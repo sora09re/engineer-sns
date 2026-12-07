@@ -5,12 +5,12 @@ interface DateFormatProps {
 	date: string;
 }
 
-export const DateFormat = ({ date: value }: DateFormatProps) => {
-	const date = new Date(value);
+export const DateFormat = (props: DateFormatProps) => {
+	const date = () => new Date(props.date);
 
 	return (
-		<time dateTime={date.toISOString()}>
-			{format(date, "yyyy年MM月dd日 HH:mm", { locale: ja })}
+		<time datetime={date().toISOString()}>
+			{format(date(), "yyyy年MM月dd日 HH:mm", { locale: ja })}
 		</time>
 	);
 };

@@ -1,4 +1,5 @@
-import type { HTMLAttributes } from "react";
+import type { JSX } from "@solidjs/web";
+import { omit } from "solid-js";
 
 const sizes = {
 	sm: "size-[18px] border-2",
@@ -6,15 +7,20 @@ const sizes = {
 	md: "size-9 border-4",
 } as const;
 
-interface LoaderProps extends HTMLAttributes<HTMLSpanElement> {
+interface LoaderProps extends JSX.HTMLAttributes<HTMLSpanElement> {
 	size?: keyof typeof sizes;
 }
 
-export const Loader = ({ size = "md", className = "", ...props }: LoaderProps) => {
+export const Loader = (props: LoaderProps) => {
+	const rest = omit(props, "size", "class");
 	return (
 		<span
-			className={`inline-block animate-spin rounded-full border-current border-r-transparent text-primary ${sizes[size]} ${className}`}
-			{...props}
+			class={[
+				"inline-block animate-spin rounded-full border-current border-r-transparent text-primary",
+				sizes[props.size ?? "md"],
+				props.class,
+			]}
+			{...rest}
 		/>
 	);
 };

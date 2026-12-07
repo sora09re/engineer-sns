@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@solidjs/testing-library";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
 import {
 	createMemoryHistory,
 	createRootRouteWithContext,
@@ -6,8 +7,8 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
-} from "@tanstack/react-router";
-import { act, render, screen } from "@testing-library/react";
+} from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 
 import { defineDetailQuery } from "./detail-query";
@@ -18,9 +19,9 @@ const response = (status: number, body: unknown) => {
 
 type ItemDetail = ReturnType<typeof defineDetailQuery<ReturnType<typeof response>>>;
 
-const DataPage = ({ id, itemDetail }: { id: string; itemDetail: ItemDetail }) => {
-	const item = itemDetail.useData(id);
-	return <p>{item.name}</p>;
+const DataPage = (props: { id: Accessor<string>; itemDetail: ItemDetail }) => {
+	const item = props.itemDetail.useData(props.id);
+	return <p>{item().name}</p>;
 };
 
 const setup = (initial: Record<string, { name: string } | undefined>) => {
@@ -43,15 +44,11 @@ const setup = (initial: Record<string, { name: string } | undefined>) => {
 		),
 		notFoundComponent: () => <p>見つかりません</p>,
 	});
-	const ItemPage = () => {
-		const { id } = itemRoute.useParams();
-		return <DataPage id={id} itemDetail={itemDetail} />;
-	};
 	const itemRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/items/$id",
 		loader: ({ context, params }) => itemDetail.load(context.queryClient, params.id),
-		component: ItemPage,
+		component: () => <DataPage id={() => "1"} itemDetail={itemDetail} />,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([itemRoute]),
@@ -60,11 +57,11 @@ const setup = (initial: Record<string, { name: string } | undefined>) => {
 		history: createMemoryHistory({ initialEntries: ["/items/1"] }),
 	});
 
-	render(
+	render(() => (
 		<QueryClientProvider client={queryClient}>
 			<RouterProvider router={router} />
-		</QueryClientProvider>,
-	);
+		</QueryClientProvider>
+	));
 
 	return { items, queryClient, itemDetail };
 };
@@ -87,7 +84,7 @@ describe("defineDetailQuery", () => {
 		await screen.findByText("item 1");
 
 		delete items["1"];
-		await act(() => queryClient.refetchQueries());
+		await queryClient.refetchQueries();
 
 		expect(await screen.findByText("見つかりません")).toBeInTheDocument();
 	});

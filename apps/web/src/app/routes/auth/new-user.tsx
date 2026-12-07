@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { NewUserForm } from "@/pages/new-user";
 import { pageTitle } from "@/shared/lib";
@@ -15,6 +15,6 @@ export const Route = createFileRoute("/auth/new-user")({
 });
 
 function RouteComponent() {
-	const { account } = Route.useRouteContext();
-	return <NewUserForm account={account} />;
+	const context = Route.useRouteContext();
+	return <NewUserForm account={context().account} />;
 }

@@ -7,6 +7,7 @@ export { DateFormat } from "./DateFormat";
 export { ErrorView } from "./ErrorView";
 export { Textarea, TextInput } from "./Field";
 export { FullScreenCenter } from "./FullScreenCenter";
+export * from "./icons";
 export { Loader } from "./Loader";
 export { Menu } from "./Menu";
 export { Modal } from "./Modal";

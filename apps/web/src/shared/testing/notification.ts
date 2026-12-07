@@ -1,12 +1,12 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 import { afterEach } from "vite-plus/test";
 
 import { notifications as store } from "@/shared/lib";
 
 afterEach(() => {
-	act(() => {
-		store.clean();
-	});
+	store.clean();
+	flush();
 });
 
 const notifications = (text: string) => {

@@ -1,5 +1,5 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/solid-query";
+import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/solid-router";
 
 import { NotFoundView } from "@/shared/ui";
 

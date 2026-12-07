@@ -1,8 +1,7 @@
-import { IconLogout } from "@tabler/icons-react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
 
 import { errorNotification, notifications } from "@/shared/lib";
-import { Button } from "@/shared/ui";
+import { Button, IconLogout } from "@/shared/ui";
 
 import { signOut } from "../api/signOut";
 
@@ -22,9 +21,9 @@ export const LogoutButton = () => {
 	};
 
 	return (
-		<Button className="text-base! font-bold!" onClick={handleLogout}>
+		<Button class="text-base! font-bold!" onClick={() => void handleLogout()}>
 			<IconLogout size="1.5rem" stroke={1.5} />
-			<span className="-ml-2">ログアウト</span>
+			<span class="-ml-2">ログアウト</span>
 		</Button>
 	);
 };

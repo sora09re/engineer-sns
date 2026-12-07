@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@tanstack/solid-router";
 
 import { buttonClass } from "./Button";
 import { FullScreenCenter } from "./FullScreenCenter";
@@ -6,9 +6,9 @@ import { FullScreenCenter } from "./FullScreenCenter";
 export const NotFoundView = () => {
 	return (
 		<FullScreenCenter>
-			<div className="flex flex-col items-center gap-4">
+			<div class="flex flex-col items-center gap-4">
 				<p>ページが見つかりません。</p>
-				<Link to="/" className={buttonClass({ variant: "outline" })}>
+				<Link to="/" class={buttonClass({ variant: "outline" })}>
 					ホームへ戻る
 				</Link>
 			</div>

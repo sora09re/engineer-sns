@@ -1,22 +1,22 @@
-import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+import { type ErrorComponentProps, useRouter } from "@tanstack/solid-router";
 
 import { Button } from "./Button";
 import { FullScreenCenter } from "./FullScreenCenter";
 
-export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
+export const ErrorView = (props: ErrorComponentProps) => {
 	const router = useRouter();
 
 	return (
 		<FullScreenCenter>
-			<div className="flex flex-col items-center gap-4">
+			<div class="flex flex-col items-center gap-4">
 				<p>エラーが発生しました。</p>
-				<p className="text-sm text-dimmed">
-					{error instanceof Error ? error.message : String(error)}
+				<p class="text-sm text-dimmed">
+					{props.error instanceof Error ? props.error.message : String(props.error)}
 				</p>
 				<Button
 					variant="outline"
 					onClick={() => {
-						reset();
+						props.reset();
 						void router.invalidate();
 					}}
 				>

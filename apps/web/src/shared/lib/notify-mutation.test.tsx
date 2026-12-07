@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@solidjs/testing-library";
 import { describe, expect, it } from "vite-plus/test";
 
 import { findNotification } from "@/shared/testing";
@@ -22,7 +22,7 @@ const mutationOf = (result: Promise<void>) => {
 	return {
 		calls,
 		mutation: {
-			mutateAsync: (variables: string) => {
+			mutate: (variables: string) => {
 				calls.push(variables);
 				return result;
 			},
@@ -31,28 +31,23 @@ const mutationOf = (result: Promise<void>) => {
 };
 
 const setup = () => {
-	render(<Notifications />);
+	render(() => <Notifications />);
 };
 
 describe("notifyMutation", () => {
-	it("mutateAsync に値を渡し、送信中から成功に変えて true を返す", async () => {
+	it("mutate に値を渡し、送信中から成功に変えて true を返す", async () => {
 		setup();
 		const { promise, resolve } = deferred();
 		const { calls, mutation } = mutationOf(promise);
 
-		let result: Promise<boolean> | undefined;
-		act(() => {
-			result = notifyMutation(mutation, "本文", { label: "投稿" });
-		});
+		const result = notifyMutation(mutation, "本文", { label: "投稿" });
 		expect(calls).toEqual(["本文"]);
 		const pending = await findNotification("投稿中...");
 		expect(pending).toHaveTextContent("しばらくお待ちください。");
 		expect(within(pending).queryByRole("button")).toBeNull();
 
-		await act(async () => {
-			resolve();
-			await result;
-		});
+		resolve();
+		await result;
 		expect(await result).toBe(true);
 		const done = await findNotification("投稿に成功しました！");
 		expect(within(done).getByText("成功")).toBeVisible();
@@ -64,17 +59,12 @@ describe("notifyMutation", () => {
 		const { promise, resolve } = deferred();
 		const { mutation } = mutationOf(promise);
 
-		let result: Promise<boolean> | undefined;
-		act(() => {
-			result = notifyMutation(mutation, "本文", { label: "投稿" });
-		});
+		const result = notifyMutation(mutation, "本文", { label: "投稿" });
 		const pending = await findNotification("投稿中...");
 		expect(within(pending).getByRole("progressbar", { name: "投稿中" })).toBeVisible();
 
-		await act(async () => {
-			resolve();
-			await result;
-		});
+		resolve();
+		await result;
 		const done = await findNotification("投稿に成功しました！");
 		expect(within(done).queryByRole("progressbar")).toBeNull();
 	});
@@ -84,22 +74,15 @@ describe("notifyMutation", () => {
 		const { promise, reject } = deferred();
 		const { mutation } = mutationOf(promise);
 
-		let result: Promise<boolean> | undefined;
-		act(() => {
-			result = notifyMutation(mutation, "本文", { label: "投稿" });
-		});
+		const result = notifyMutation(mutation, "本文", { label: "投稿" });
 		expect(await findNotification("投稿中...")).toBeInTheDocument();
-		act(() => {
-			notifications.clean();
-		});
+		notifications.clean();
 		await waitFor(() => {
 			expect(screen.queryByText("投稿中...")).not.toBeInTheDocument();
 		});
 
-		await act(async () => {
-			reject(new ApiError(422, "本文を入力してください。"));
-			await result;
-		});
+		reject(new ApiError(422, "本文を入力してください。"));
+		await result;
 		expect(await findNotification("本文を入力してください。")).toBeInTheDocument();
 	});
 
@@ -107,9 +90,7 @@ describe("notifyMutation", () => {
 		setup();
 		const { mutation } = mutationOf(Promise.resolve());
 
-		await act(async () => {
-			await notifyMutation(mutation, "id", { label: "削除", success: "削除しました。" });
-		});
+		await notifyMutation(mutation, "id", { label: "削除", success: "削除しました。" });
 		expect(await findNotification("削除しました。")).toBeInTheDocument();
 	});
 
@@ -119,10 +100,7 @@ describe("notifyMutation", () => {
 			Promise.reject(new ApiError(409, "そのユーザー名はすでに使われています。")),
 		);
 
-		let result = true;
-		await act(async () => {
-			result = await notifyMutation(mutation, "値", { label: "更新" });
-		});
+		const result = await notifyMutation(mutation, "値", { label: "更新" });
 		expect(result).toBe(false);
 		const failed = await findNotification("そのユーザー名はすでに使われています。");
 		expect(within(failed).getByText("エラー")).toBeVisible();
@@ -133,9 +111,7 @@ describe("notifyMutation", () => {
 		setup();
 		const { mutation } = mutationOf(Promise.reject(new TypeError("Failed to fetch")));
 
-		await act(async () => {
-			await notifyMutation(mutation, "値", { label: "コメント" });
-		});
+		await notifyMutation(mutation, "値", { label: "コメント" });
 		expect(await findNotification("コメントに失敗しました。")).toBeInTheDocument();
 		expect(screen.queryByText("Failed to fetch")).not.toBeInTheDocument();
 	});
@@ -144,10 +120,7 @@ describe("notifyMutation", () => {
 		setup();
 		const { mutation } = mutationOf(Promise.resolve());
 
-		let result = false;
-		await act(async () => {
-			result = await notifyMutation(mutation, "値", { label: "いいね", report: "failure" });
-		});
+		const result = await notifyMutation(mutation, "値", { label: "いいね", report: "failure" });
 		expect(result).toBe(true);
 		expect(screen.queryByText("いいね中...")).not.toBeInTheDocument();
 		expect(screen.queryByText("いいねに成功しました！")).not.toBeInTheDocument();
@@ -159,9 +132,7 @@ describe("notifyMutation", () => {
 			Promise.reject(new ApiError(403, "先にユーザー登録をしてください。")),
 		);
 
-		await act(async () => {
-			await notifyMutation(mutation, "値", { label: "フォロー", report: "failure" });
-		});
+		await notifyMutation(mutation, "値", { label: "フォロー", report: "failure" });
 		expect(await findNotification("先にユーザー登録をしてください。")).toBeInTheDocument();
 	});
 });

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { timelinePostsQuery } from "@/entities/post";
 import { TimelinePage } from "@/pages/timeline";
