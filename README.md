@@ -22,7 +22,7 @@ https://engineer-sns.vercel.app/
 - React + Vite (Vite+)
 - TanStack Router / TanStack Query
 - TypeScript
-- Mantine
+- Tailwind CSS
 - Hono（API サーバー） / Drizzle ORM
 - Supabase (PostgreSQL, Auth, Storage, RLS)
 

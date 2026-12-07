@@ -1,8 +1,8 @@
-import { Box, Button, Space, Textarea } from "@mantine/core";
 import { useState } from "react";
 import { isValidPostContent } from "@engineer-sns/shared/rules";
 
 import { notifyMutation, useIsMounted } from "@/shared/lib";
+import { Button, Textarea } from "@/shared/ui";
 
 import { useCreatePost } from "../api/useCreatePost";
 
@@ -43,13 +43,12 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 	};
 
 	return (
-		<Box p="md" style={{ borderBottom: "var(--app-border)" }}>
+		<div className="border-b border-border p-4">
 			<Textarea
 				placeholder={wording.placeholder}
 				label={wording.label}
 				autosize
-				minRows={5}
-				maxRows={20}
+				className="max-h-[500px] min-h-[123px]!"
 				value={content}
 				onChange={(e) => {
 					return setContent(e.currentTarget.value);
@@ -66,10 +65,15 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 					}
 				}}
 			/>
-			<Space h="md" />
-			<Button fullWidth onClick={submit} loading={createPost.isPending} disabled={!canSubmit}>
+			<Button
+				fullWidth
+				className="mt-4"
+				onClick={submit}
+				loading={createPost.isPending}
+				disabled={!canSubmit}
+			>
 				{wording.submit}
 			</Button>
-		</Box>
+		</div>
 	);
 };

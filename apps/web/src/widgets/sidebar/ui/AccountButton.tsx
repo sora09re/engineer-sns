@@ -1,6 +1,5 @@
-import { Avatar, Group, Popover, Text, UnstyledButton } from "@mantine/core";
-
 import type { LoginUser } from "@/shared/api";
+import { Avatar, Popover } from "@/shared/ui";
 
 import { ColorSchemeControl } from "./ColorSchemeControl";
 
@@ -10,26 +9,20 @@ interface AccountButtonProps {
 
 export const AccountButton = ({ currentUser }: AccountButtonProps) => {
 	return (
-		<Popover position="top-start" width={240} shadow="md" withinPortal>
-			<Popover.Target>
-				<UnstyledButton aria-label="アカウントメニュー">
-					<Group>
-						<Avatar src={currentUser.profileImageUrl} size={40} />
-						<div>
-							<Text>{currentUser.name}</Text>
-							<Text size="xs" c="dimmed">
-								@{currentUser.username}
-							</Text>
-						</div>
-					</Group>
-				</UnstyledButton>
-			</Popover.Target>
-			<Popover.Dropdown>
-				<Text size="xs" c="dimmed" mb="xs">
-					テーマ
-				</Text>
-				<ColorSchemeControl />
-			</Popover.Dropdown>
+		<Popover
+			label="アカウントメニュー"
+			trigger={
+				<span className="flex items-center gap-4">
+					<Avatar src={currentUser.profileImageUrl} size={40} />
+					<span>
+						<span className="block">{currentUser.name}</span>
+						<span className="block text-xs text-dimmed">@{currentUser.username}</span>
+					</span>
+				</span>
+			}
+		>
+			<p className="mb-2.5 text-xs text-dimmed">テーマ</p>
+			<ColorSchemeControl />
 		</Popover>
 	);
 };

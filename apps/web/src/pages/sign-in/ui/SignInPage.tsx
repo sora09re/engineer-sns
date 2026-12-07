@@ -1,7 +1,5 @@
-import { Box, Button, Paper, Text, Title } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { errorNotification } from "@/shared/lib";
-import { FullScreenCenter } from "@/shared/ui";
+import { errorNotification, notifications } from "@/shared/lib";
+import { Button, FullScreenCenter } from "@/shared/ui";
 
 import { signInWithGitHub } from "../api/signInWithGitHub";
 
@@ -19,26 +17,26 @@ export const SignInPage = () => {
 
 	return (
 		<FullScreenCenter>
-			<Paper p="xl" style={{ maxWidth: 600 }}>
-				<Title order={2} ta="center" style={{ marginBottom: 40 }}>
+			<div className="max-w-[600px] p-6">
+				<h1 className="mb-10 text-center text-[1.625rem] leading-[1.35] font-bold">
 					ログインページ
-				</Title>
-				<Box style={{ marginBottom: 40 }}>
-					<Text>このアプリはエンジニア向けのSNSアプリです。</Text>
-					<Text>そのため、ログイン方法はGithub でのログインのみになります。</Text>
-				</Box>
-				<Text style={{ marginBottom: 20 }}>
+				</h1>
+				<div className="mb-10">
+					<p>このアプリはエンジニア向けのSNSアプリです。</p>
+					<p>そのため、ログイン方法はGithub でのログインのみになります。</p>
+				</div>
+				<p className="mb-5">
 					採用担当の方は「Githubでログイン」ボタン押下後に表示されるGithubログイン画面にて下記の情報をご入力ください。
-				</Text>
-				<Box style={{ marginBottom: 20 }}>
-					<Text>【ログイン情報 (採用担当者用)】</Text>
-					<Text>ユーザー名：Engineer-1234</Text>
-					<Text>パスワード：EngineerTestUser1234</Text>
-				</Box>
-				<Button fullWidth variant="outline" color="dark" onClick={handleSignIn}>
+				</p>
+				<div className="mb-5">
+					<p>【ログイン情報 (採用担当者用)】</p>
+					<p>ユーザー名：Engineer-1234</p>
+					<p>パスワード：EngineerTestUser1234</p>
+				</div>
+				<Button fullWidth variant="dark-outline" onClick={handleSignIn}>
 					Githubでログイン
 				</Button>
-			</Paper>
+			</div>
 		</FullScreenCenter>
 	);
 };

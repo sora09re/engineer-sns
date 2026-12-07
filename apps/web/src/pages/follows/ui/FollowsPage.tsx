@@ -1,8 +1,7 @@
-import { Box, Tabs } from "@mantine/core";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { followeesQuery, followersQuery, userProfileDetail } from "@/entities/user";
-import { NextPageSentinel } from "@/shared/ui";
+import { NextPageSentinel, Tabs } from "@/shared/ui";
 import { UserItem } from "@/widgets/user-card";
 
 export type FollowsTab = "followers" | "followees";
@@ -19,31 +18,37 @@ export const FollowsPage = ({ userId, tab, onTabChange }: FollowsPageProps) => {
 	const followees = useSuspenseInfiniteQuery(followeesQuery(userId));
 
 	return (
-		<Box p="md">
+		<div className="p-4">
 			<Tabs
 				value={tab}
-				onChange={(value) => {
-					onTabChange(value === "followees" ? "followees" : "followers");
-				}}
-				mt="md"
-			>
-				<Tabs.List grow justify="center">
-					<Tabs.Tab value="followers">フォロワー</Tabs.Tab>
-					<Tabs.Tab value="followees">フォロー中</Tabs.Tab>
-				</Tabs.List>
-				<Tabs.Panel value="followers">
-					{followers.data.map((user) => {
-						return <UserItem key={user.id} user={user} />;
-					})}
-					<NextPageSentinel query={followers} />
-				</Tabs.Panel>
-				<Tabs.Panel value="followees">
-					{followees.data.map((user) => {
-						return <UserItem key={user.id} user={user} />;
-					})}
-					<NextPageSentinel query={followees} />
-				</Tabs.Panel>
-			</Tabs>
-		</Box>
+				onChange={onTabChange}
+				tabs={[
+					{
+						value: "followers",
+						label: "フォロワー",
+						panel: (
+							<>
+								{followers.data.map((user) => {
+									return <UserItem key={user.id} user={user} />;
+								})}
+								<NextPageSentinel query={followers} />
+							</>
+						),
+					},
+					{
+						value: "followees",
+						label: "フォロー中",
+						panel: (
+							<>
+								{followees.data.map((user) => {
+									return <UserItem key={user.id} user={user} />;
+								})}
+								<NextPageSentinel query={followees} />
+							</>
+						),
+					},
+				]}
+			/>
+		</div>
 	);
 };

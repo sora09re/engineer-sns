@@ -1,4 +1,3 @@
-import { Box, Flex } from "@mantine/core";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { requireSession } from "../session";
@@ -13,11 +12,11 @@ export const Route = createFileRoute("/_authed")({
 
 function AuthedLayout() {
 	return (
-		<Flex>
+		<div className="flex">
 			<Sidebar />
-			<Box component="main" w="100%" ml={sideBarWidthBase}>
+			<main className="w-full" style={{ marginLeft: sideBarWidthBase }}>
 				<Outlet />
-			</Box>
-		</Flex>
+			</main>
+		</div>
 	);
 }

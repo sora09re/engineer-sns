@@ -1,21 +1,20 @@
-import { Box, Center, Loader, Tabs, TextInput } from "@mantine/core";
-import { useDebouncedCallback } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
 import { searchPostsQuery } from "@/entities/post";
 import { searchUsersQuery } from "@/entities/user";
-import { NextPageSentinel } from "@/shared/ui";
+import { useDebouncedCallback } from "@/shared/lib";
+import { Loader, NextPageSentinel, Tabs, TextInput } from "@/shared/ui";
 import { Post } from "@/widgets/post-card";
 import { UserItem } from "@/widgets/user-card";
 
 const Results = ({ isLoading, children }: { isLoading: boolean; children: ReactNode }) => {
 	if (isLoading) {
 		return (
-			<Center mt={300}>
+			<div className="mt-[300px] flex justify-center">
 				<Loader />
-			</Center>
+			</div>
 		);
 	}
 	return children;
@@ -50,7 +49,7 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 	const posts = useInfiniteQuery({ ...searchPostsQuery(keyword), ...options });
 
 	return (
-		<Box p="md">
+		<div className="p-4">
 			<TextInput
 				leftSection={<IconSearch />}
 				placeholder="キーワード検索"
@@ -62,36 +61,34 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 			/>
 			<Tabs
 				value={tab}
-				onChange={(value) => {
-					onTabChange(value === "user" ? "user" : "post");
-				}}
-				mt="md"
-			>
-				<Tabs.List grow justify="center">
-					<Tabs.Tab value="post">投稿</Tabs.Tab>
-					<Tabs.Tab value="user">ユーザー</Tabs.Tab>
-				</Tabs.List>
-				<Tabs.Panel value="post">
-					{searching && (
-						<Results isLoading={posts.isLoading}>
-							{posts.data?.map((post) => {
-								return <Post key={post.id} post={post} />;
-							})}
-							<NextPageSentinel query={posts} />
-						</Results>
-					)}
-				</Tabs.Panel>
-				<Tabs.Panel value="user">
-					{searching && (
-						<Results isLoading={users.isLoading}>
-							{users.data?.map((user) => {
-								return <UserItem key={user.id} user={user} />;
-							})}
-							<NextPageSentinel query={users} />
-						</Results>
-					)}
-				</Tabs.Panel>
-			</Tabs>
-		</Box>
+				onChange={onTabChange}
+				tabs={[
+					{
+						value: "post",
+						label: "投稿",
+						panel: searching && (
+							<Results isLoading={posts.isLoading}>
+								{posts.data?.map((post) => {
+									return <Post key={post.id} post={post} />;
+								})}
+								<NextPageSentinel query={posts} />
+							</Results>
+						),
+					},
+					{
+						value: "user",
+						label: "ユーザー",
+						panel: searching && (
+							<Results isLoading={users.isLoading}>
+								{users.data?.map((user) => {
+									return <UserItem key={user.id} user={user} />;
+								})}
+								<NextPageSentinel query={users} />
+							</Results>
+						),
+					},
+				]}
+			/>
+		</div>
 	);
 };

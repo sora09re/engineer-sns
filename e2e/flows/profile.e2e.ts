@@ -131,7 +131,7 @@ test("プロフィール画像をアップロードできる", async ({
 
 	await screen.getByRole("button", "プロフィールを編集").click();
 	const dialog = screen.getByRole("dialog", "プロフィールを編集");
-	await browser.locator('[role="dialog"] input[type="file"]').setInputFiles({
+	await browser.locator('dialog[open] input[type="file"]').setInputFiles({
 		name: "avatar.png",
 		mimeType: "image/png",
 		buffer: solidPng(32, [255, 99, 71]),

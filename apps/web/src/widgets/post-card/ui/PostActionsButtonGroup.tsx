@@ -1,13 +1,11 @@
-import { Group, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import { IconMessageCircle2, IconThumbUp } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
 
-import { useToggleLike } from "../api/useToggleLike";
 import type { PostView } from "@/shared/api";
-
 import { notifyMutation } from "@/shared/lib";
+import { Tooltip } from "@/shared/ui";
 
-import classes from "./PostActionsButtonGroup.module.css";
+import { useToggleLike } from "../api/useToggleLike";
 
 interface PostActionsButtonGroupProps {
 	post: PostView;
@@ -31,37 +29,30 @@ export const PostActionsButtonGroup = ({ post }: PostActionsButtonGroupProps) =>
 	};
 
 	return (
-		<Group align="center" gap={40}>
-			<UnstyledButton
-				renderRoot={(props) => {
-					return <Link {...props} to="/posts/$postId" params={{ postId: post.id }} />;
-				}}
-				aria-label="コメント"
-			>
-				<Tooltip label="コメント" position="bottom" withArrow>
-					<Group align="center" gap="sm" className={`${classes.action} ${classes.comments}`}>
-						<IconMessageCircle2 size="1.2rem" />
-						<Text>{post.commentCount}</Text>
-					</Group>
-				</Tooltip>
-			</UnstyledButton>
-			<UnstyledButton
-				aria-label={likeLabel}
-				aria-pressed={isLikedByCurrentUser}
-				onClick={handleLikeClick}
-			>
-				<Tooltip label={likeLabel} position="bottom" withArrow>
-					<Group
-						align="center"
-						gap="sm"
-						className={`${classes.action} ${classes.likes}`}
-						data-liked={isLikedByCurrentUser || undefined}
-					>
-						<IconThumbUp size="1.2rem" />
-						<Text>{likeCount}</Text>
-					</Group>
-				</Tooltip>
-			</UnstyledButton>
-		</Group>
+		<div className="flex items-center gap-10">
+			<Tooltip label="コメント" position="bottom">
+				<Link
+					to="/posts/$postId"
+					params={{ postId: post.id }}
+					aria-label="コメント"
+					className="flex items-center gap-3 text-bright hover:text-blue-6"
+				>
+					<IconMessageCircle2 size="1.2rem" />
+					<span>{post.commentCount}</span>
+				</Link>
+			</Tooltip>
+			<Tooltip label={likeLabel} position="bottom">
+				<button
+					type="button"
+					aria-label={likeLabel}
+					aria-pressed={isLikedByCurrentUser}
+					className={`flex cursor-pointer items-center gap-3 hover:text-green-7 ${isLikedByCurrentUser ? "text-green-7" : "text-bright"}`}
+					onClick={handleLikeClick}
+				>
+					<IconThumbUp size="1.2rem" />
+					<span>{likeCount}</span>
+				</button>
+			</Tooltip>
+		</div>
 	);
 };

@@ -1,9 +1,9 @@
-import { Avatar, Box, Flex, Space, Text } from "@mantine/core";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { FollowButton } from "@/features/toggle-follow";
 import type { UserView } from "@/shared/api";
 import { isCardClick } from "@/shared/lib";
+import { Avatar } from "@/shared/ui";
 
 type UserItemProps = {
 	user: UserView;
@@ -13,40 +13,31 @@ export const UserItem = ({ user }: UserItemProps) => {
 	const navigate = useNavigate();
 
 	return (
-		<Box
-			p="md"
-			w="100%"
-			style={{ borderBottom: "var(--app-border)", cursor: "pointer" }}
+		<div
+			className="w-full cursor-pointer border-b border-border p-4"
 			onClick={(event) => {
 				if (isCardClick(event)) {
 					void navigate({ to: "/profile/$userId", params: { userId: user.id } });
 				}
 			}}
 		>
-			<Flex>
-				<Link to="/profile/$userId" params={{ userId: user.id }}>
+			<div className="flex gap-4">
+				<Link to="/profile/$userId" params={{ userId: user.id }} className="flex self-start">
 					<Avatar src={user.profileImageUrl} alt="プロフィール画像" />
 				</Link>
-				<Space w="1rem" />
-				<Box w="100%">
-					<Flex justify="space-between">
-						<Box>
-							<Link
-								to="/profile/$userId"
-								params={{ userId: user.id }}
-								style={{ textDecoration: "none" }}
-							>
-								<Text fw={700} c="bright">
-									{user.name}
-								</Text>
+				<div className="w-full">
+					<div className="flex justify-between">
+						<div>
+							<Link to="/profile/$userId" params={{ userId: user.id }}>
+								<span className="block font-bold text-bright">{user.name}</span>
 							</Link>
-							<Text c="dimmed">@{user.username}</Text>
-						</Box>
+							<p className="text-dimmed">@{user.username}</p>
+						</div>
 						<FollowButton user={user} />
-					</Flex>
-					<Text variant="h5">{user.bio}</Text>
-				</Box>
-			</Flex>
-		</Box>
+					</div>
+					<p>{user.bio}</p>
+				</div>
+			</div>
+		</div>
 	);
 };

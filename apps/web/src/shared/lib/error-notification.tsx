@@ -1,5 +1,6 @@
-import type { NotificationData } from "@mantine/notifications";
 import { IconX } from "@tabler/icons-react";
+
+import type { NotificationData } from "./notifications";
 
 export const errorNotification = (message: string) => {
 	return {

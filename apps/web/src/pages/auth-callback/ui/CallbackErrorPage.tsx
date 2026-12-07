@@ -1,6 +1,6 @@
-import { Button, Stack, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
-import { FullScreenCenter } from "@/shared/ui";
+
+import { buttonClass, FullScreenCenter } from "@/shared/ui";
 
 interface CallbackErrorPageProps {
 	errorDescription?: string;
@@ -9,17 +9,13 @@ interface CallbackErrorPageProps {
 export const CallbackErrorPage = ({ errorDescription }: CallbackErrorPageProps) => {
 	return (
 		<FullScreenCenter>
-			<Stack align="center">
-				<Text>ログインに失敗しました。</Text>
-				{errorDescription && (
-					<Text size="sm" c="dimmed">
-						{errorDescription}
-					</Text>
-				)}
-				<Button component={Link} to="/auth/signin" variant="outline">
+			<div className="flex flex-col items-center gap-4">
+				<p>ログインに失敗しました。</p>
+				{errorDescription && <p className="text-sm text-dimmed">{errorDescription}</p>}
+				<Link to="/auth/signin" className={buttonClass({ variant: "outline" })}>
 					ログインページへ戻る
-				</Button>
-			</Stack>
+				</Link>
+			</div>
 		</FullScreenCenter>
 	);
 };

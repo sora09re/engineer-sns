@@ -1,11 +1,10 @@
-import { MantineProvider } from "@mantine/core";
-import { Notifications, notifications } from "@mantine/notifications";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { findNotification } from "@/shared/testing";
 
 import { ApiError } from "../api/response";
+import { Notifications, notifications } from "./notifications";
 import { notifyMutation } from "./notify-mutation";
 
 const deferred = () => {
@@ -32,11 +31,7 @@ const mutationOf = (result: Promise<void>) => {
 };
 
 const setup = () => {
-	render(
-		<MantineProvider>
-			<Notifications />
-		</MantineProvider>,
-	);
+	render(<Notifications />);
 };
 
 describe("notifyMutation", () => {

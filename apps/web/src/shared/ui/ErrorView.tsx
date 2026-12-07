@@ -1,5 +1,6 @@
-import { Button, Stack, Text } from "@mantine/core";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+
+import { Button } from "./Button";
 import { FullScreenCenter } from "./FullScreenCenter";
 
 export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
@@ -7,11 +8,11 @@ export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
 
 	return (
 		<FullScreenCenter>
-			<Stack align="center">
-				<Text>エラーが発生しました。</Text>
-				<Text size="sm" c="dimmed">
+			<div className="flex flex-col items-center gap-4">
+				<p>エラーが発生しました。</p>
+				<p className="text-sm text-dimmed">
 					{error instanceof Error ? error.message : String(error)}
-				</Text>
+				</p>
 				<Button
 					variant="outline"
 					onClick={() => {
@@ -21,7 +22,7 @@ export const ErrorView = ({ error, reset }: ErrorComponentProps) => {
 				>
 					再読み込み
 				</Button>
-			</Stack>
+			</div>
 		</FullScreenCenter>
 	);
 };

@@ -1,4 +1,3 @@
-import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -6,15 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { ColorSchemeControl } from "./ColorSchemeControl";
 
 const renderControl = () => {
-	return render(
-		<MantineProvider defaultColorScheme="auto">
-			<ColorSchemeControl />
-		</MantineProvider>,
-	);
+	return render(<ColorSchemeControl />);
 };
 
 const appliedColorScheme = () => {
-	return document.documentElement.getAttribute("data-mantine-color-scheme");
+	return document.documentElement.getAttribute("data-color-scheme");
 };
 
 afterEach(() => {

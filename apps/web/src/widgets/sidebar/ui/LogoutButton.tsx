@@ -1,9 +1,8 @@
-import { Button, Text } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { IconLogout } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 
-import { errorNotification } from "@/shared/lib";
+import { errorNotification, notifications } from "@/shared/lib";
+import { Button } from "@/shared/ui";
 
 import { signOut } from "../api/signOut";
 
@@ -23,9 +22,9 @@ export const LogoutButton = () => {
 	};
 
 	return (
-		<Button style={{ fontSize: "1.0rem", fontWeight: "bold" }} onClick={handleLogout}>
+		<Button className="text-base! font-bold!" onClick={handleLogout}>
 			<IconLogout size="1.5rem" stroke={1.5} />
-			<Text fw="bold">ログアウト</Text>
+			<span className="-ml-2">ログアウト</span>
 		</Button>
 	);
 };

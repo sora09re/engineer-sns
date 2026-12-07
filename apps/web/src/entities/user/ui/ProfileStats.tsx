@@ -1,4 +1,3 @@
-import { Group, Text } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 
 import type { UserProfile } from "@/shared/api";
@@ -14,7 +13,7 @@ export const ProfileStats = ({ user }: ProfileStatsProps) => {
 	] as const;
 
 	return (
-		<Group my="md" justify="center" gap={30}>
+		<div className="my-4 flex justify-center gap-[30px]">
 			{stats.map((stat) => {
 				return (
 					<Link
@@ -22,17 +21,13 @@ export const ProfileStats = ({ user }: ProfileStatsProps) => {
 						to="/profile/$userId/follows"
 						params={{ userId: user.id }}
 						search={{ tab: stat.tab }}
-						style={{ color: "inherit", textDecoration: "none" }}
+						className="text-center"
 					>
-						<Text ta="center" fz="lg" fw={500}>
-							{stat.value}
-						</Text>
-						<Text ta="center" fz="sm" c="dimmed">
-							{stat.label}
-						</Text>
+						<span className="block text-lg leading-[1.55] font-medium">{stat.value}</span>
+						<span className="block text-sm leading-[1.55] text-dimmed">{stat.label}</span>
 					</Link>
 				);
 			})}
-		</Group>
+		</div>
 	);
 };

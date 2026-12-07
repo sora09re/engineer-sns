@@ -1,9 +1,8 @@
-import { ActionIcon, Button, Group, Menu, Modal, Text } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
 import { IconDots, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { notifyMutation } from "@/shared/lib";
+import { Button, Menu, Modal } from "@/shared/ui";
 
 import { useDeletePost } from "../api/useDeletePost";
 
@@ -13,12 +12,11 @@ interface PostActionMenuProps {
 }
 
 export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
-	const [opened, setOpened] = useState(false);
-	const [confirming, confirm] = useDisclosure(false);
+	const [confirming, setConfirming] = useState(false);
 	const removePost = useDeletePost();
 
 	const deletePost = async () => {
-		confirm.close();
+		setConfirming(false);
 		if (await notifyMutation(removePost, postId, { label: "削除", success: "削除しました。" })) {
 			onDeleted?.();
 		}
@@ -26,45 +24,39 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 
 	return (
 		<>
-			<Menu opened={opened} onChange={setOpened} shadow="md" width={200}>
-				<Menu.Target>
-					<ActionIcon
-						aria-label="投稿メニュー"
-						style={{ position: "absolute", right: 20, top: 10 }}
-					>
-						<IconDots />
-					</ActionIcon>
-				</Menu.Target>
-
-				<Menu.Dropdown>
-					<Menu.Item
-						color="red"
-						leftSection={<IconTrash size={14} />}
-						fw="bold"
-						onClick={() => {
-							confirm.open();
-						}}
-					>
-						削除
-					</Menu.Item>
-				</Menu.Dropdown>
-			</Menu>
-
-			<Modal opened={confirming} onClose={confirm.close} title="投稿を削除しますか？" centered>
-				<Text size="sm">削除した投稿は元に戻せません。</Text>
-				<Group justify="flex-end" mt="md">
-					<Button variant="default" onClick={confirm.close}>
+			<Menu
+				label="投稿メニュー"
+				className="absolute top-2.5 right-5"
+				trigger={<IconDots />}
+				items={[
+					{
+						label: "削除",
+						icon: <IconTrash size={14} />,
+						danger: true,
+						onClick: () => setConfirming(true),
+					},
+				]}
+			/>
+			<Modal
+				opened={confirming}
+				onClose={() => setConfirming(false)}
+				title="投稿を削除しますか？"
+				centered
+			>
+				<p className="text-sm">削除した投稿は元に戻せません。</p>
+				<div className="mt-4 flex justify-end gap-4">
+					<Button variant="default" onClick={() => setConfirming(false)}>
 						キャンセル
 					</Button>
 					<Button
-						color="red"
+						variant="danger"
 						onClick={() => {
 							void deletePost();
 						}}
 					>
 						削除する
 					</Button>
-				</Group>
+				</div>
 			</Modal>
 		</>
 	);

@@ -1,49 +1,37 @@
-import { Box, Button, Modal, Space } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { useState } from "react";
 
+import { useCurrentUser } from "@/entities/user";
+import { NewPostForm } from "@/features/create-post";
+import { Button, Modal } from "@/shared/ui";
+
+import { sideBarWidthBase } from "../config/sideBarWidth";
 import { AccountButton } from "./AccountButton";
 import { LogoutButton } from "./LogoutButton";
 import { MainLinks } from "./MainLinks";
-import { NewPostForm } from "@/features/create-post";
-import { useCurrentUser } from "@/entities/user";
-import { sideBarWidthBase } from "../config/sideBarWidth";
 
 export const Sidebar = () => {
 	const currentUser = useCurrentUser();
-	const [isPostModalOpened, postModal] = useDisclosure(false);
+	const [isPostModalOpened, setPostModalOpened] = useState(false);
+	const closePostModal = () => setPostModalOpened(false);
 
 	return (
-		<Box
-			component="nav"
-			p="xl"
-			style={{
-				backgroundColor: "var(--mantine-color-body)",
-				borderRight: "var(--app-border)",
-				display: "flex",
-				flexDirection: "column",
-				bottom: 0,
-				height: "100vh",
-				left: 0,
-				position: "fixed",
-				width: sideBarWidthBase,
-				zIndex: 1,
-			}}
+		<nav
+			className="fixed top-0 bottom-0 left-0 z-[1] flex h-screen flex-col border-r border-border bg-body p-6"
+			style={{ width: sideBarWidthBase }}
 		>
-			<Box mt="md" px="20px" style={{ flex: 1 }}>
+			<div className="mt-4 flex flex-1 flex-col items-start px-5">
 				<MainLinks currentUserId={currentUser.id} />
-				<Space h="xl" />
-				<Button style={{ fontSize: "1.0rem", fontWeight: "bold" }} onClick={postModal.open}>
+				<Button className="mt-6 text-base! font-bold!" onClick={() => setPostModalOpened(true)}>
 					投稿する
 				</Button>
-				<Modal size={800} opened={isPostModalOpened} onClose={postModal.close} withCloseButton>
-					<NewPostForm onPosted={postModal.close} />
+				<Modal size={800} opened={isPostModalOpened} onClose={closePostModal}>
+					<NewPostForm onPosted={closePostModal} />
 				</Modal>
-				<Space h="md" />
-				<LogoutButton />
-			</Box>
-			<Box>
-				<AccountButton currentUser={currentUser} />
-			</Box>
-		</Box>
+				<div className="mt-4">
+					<LogoutButton />
+				</div>
+			</div>
+			<AccountButton currentUser={currentUser} />
+		</nav>
 	);
 };

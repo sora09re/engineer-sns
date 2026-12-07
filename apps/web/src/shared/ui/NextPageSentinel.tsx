@@ -1,6 +1,7 @@
-import { Button, Center, Loader } from "@mantine/core";
-import { useIntersection } from "@mantine/hooks";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+
+import { Button } from "./Button";
+import { Loader } from "./Loader";
 
 interface NextPageSentinelProps {
 	query: {
@@ -11,11 +12,29 @@ interface NextPageSentinelProps {
 	};
 }
 
+const useIsIntersecting = () => {
+	const [element, setElement] = useState<HTMLDivElement | null>(null);
+	const [intersecting, setIntersecting] = useState(false);
+	useEffect(() => {
+		if (!element) {
+			setIntersecting(false);
+			return;
+		}
+		const observer = new IntersectionObserver(([entry]) => {
+			setIntersecting(entry?.isIntersecting ?? false);
+		});
+		observer.observe(element);
+		return () => {
+			observer.disconnect();
+		};
+	}, [element]);
+	return { ref: setElement, intersecting };
+};
+
 export const NextPageSentinel = ({ query }: NextPageSentinelProps) => {
-	const { ref, entry } = useIntersection<HTMLDivElement>();
+	const { ref, intersecting } = useIsIntersecting();
 	const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
-	const shouldFetch =
-		(entry?.isIntersecting ?? false) && hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
+	const shouldFetch = intersecting && hasNextPage && !isFetchingNextPage && !isFetchNextPageError;
 
 	useEffect(() => {
 		if (shouldFetch) {
@@ -27,7 +46,7 @@ export const NextPageSentinel = ({ query }: NextPageSentinelProps) => {
 		return null;
 	}
 	return (
-		<Center ref={ref} py="md">
+		<div ref={ref} className="flex justify-center py-4">
 			{isFetchNextPageError ? (
 				<Button variant="subtle" onClick={() => fetchNextPage()}>
 					続きを読み込む
@@ -35,6 +54,6 @@ export const NextPageSentinel = ({ query }: NextPageSentinelProps) => {
 			) : (
 				<Loader />
 			)}
-		</Center>
+		</div>
 	);
 };
