@@ -59,7 +59,7 @@ export const Menu = ({ label, trigger, items, className = "relative" }: MenuProp
 				aria-haspopup="menu"
 				aria-expanded={opened}
 				aria-controls={opened ? menuId : undefined}
-				className="inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-bright hover:bg-hover active:translate-y-px aria-expanded:bg-hover"
+				className="inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-bright hover:bg-hover dark:text-gray-0 active:translate-y-px aria-expanded:bg-hover"
 				onClick={() => setOpened((prev) => !prev)}
 			>
 				{trigger}

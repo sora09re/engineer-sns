@@ -31,7 +31,11 @@ export const Tabs = <V extends string>({ value, onChange, tabs }: TabsProps<V>) 
 
 	return (
 		<div className="mt-4">
-			<div role="tablist" className="flex border-b-2 border-border" onKeyDown={onKeyDown}>
+			<div
+				role="tablist"
+				className="relative flex before:absolute before:inset-x-0 before:bottom-0 before:border-b-2 before:border-border"
+				onKeyDown={onKeyDown}
+			>
 				{tabs.map((tab) => {
 					const selected = tab.value === value;
 					return (
@@ -43,7 +47,7 @@ export const Tabs = <V extends string>({ value, onChange, tabs }: TabsProps<V>) 
 							aria-selected={selected}
 							aria-controls={panelId(tab.value)}
 							tabIndex={selected ? 0 : -1}
-							className={`-mb-0.5 flex-1 cursor-pointer border-b-2 px-4 py-2.5 text-center text-sm hover:bg-hover ${selected ? "border-primary" : "border-transparent hover:border-border"}`}
+							className={`relative flex-1 cursor-pointer rounded-t-sm border-b-2 px-4 py-2.5 text-center text-sm leading-none hover:bg-hover ${selected ? "border-primary" : "border-transparent hover:border-border"}`}
 							onClick={() => onChange(tab.value)}
 						>
 							{tab.label}

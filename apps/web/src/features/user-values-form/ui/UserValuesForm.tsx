@@ -114,7 +114,7 @@ export const UserValuesForm = ({
 					{imageError}
 				</p>
 			)}
-			<div className="mt-[13px] flex flex-col gap-[21px]">
+			<div className="mt-[5px] flex flex-col gap-[21px]">
 				<TextInput label="名前" placeholder="Your name" withAsterisk {...bind("name")} />
 				<TextInput
 					label="ユーザーネーム"
@@ -140,11 +140,11 @@ export const UserValuesForm = ({
 				<TextInput label="ウェブサイト" placeholder="Your website" {...bind("website")} />
 			</div>
 			{touchedError && (
-				<p role="alert" className="mt-4 text-sm text-danger">
+				<p role="alert" className="mt-[15px] text-sm text-danger">
 					{touchedError}
 				</p>
 			)}
-			<div className="mt-4 flex justify-end">
+			<div className="mt-[15px] flex justify-end">
 				<Button type="submit" loading={isSubmitting} disabled={valuesError !== null}>
 					{submitLabel}
 				</Button>

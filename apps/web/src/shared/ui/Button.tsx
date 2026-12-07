@@ -10,17 +10,17 @@ interface ButtonStyle {
 }
 
 const variants: Record<Variant, string> = {
-	filled: "bg-primary text-white hover:bg-primary-hover",
-	danger: "bg-danger text-white hover:bg-danger-hover",
-	outline: "border border-primary text-primary hover:bg-primary/5",
-	"dark-outline": "border border-outline text-outline hover:bg-outline-hover",
-	subtle: "text-primary hover:bg-hover",
-	default: "border border-input-border bg-surface text-text hover:bg-hover",
+	filled: "border-transparent bg-primary text-white hover:bg-primary-hover",
+	danger: "border-transparent bg-danger text-white hover:bg-danger-hover",
+	outline: "border-primary text-primary hover:bg-primary/5",
+	"dark-outline": "border-outline text-outline hover:bg-outline-hover",
+	subtle: "border-transparent text-primary hover:bg-hover",
+	default: "border-input-border bg-surface text-text hover:bg-hover",
 };
 
 export const buttonClass = ({ variant = "filled", fullWidth = false }: ButtonStyle = {}) => {
 	return [
-		"relative inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-sm px-[18px] text-sm font-semibold no-underline select-none active:translate-y-px",
+		"relative inline-flex h-9 cursor-pointer items-center border justify-center gap-2 rounded-sm px-[18px] text-sm leading-none font-semibold no-underline select-none active:translate-y-px",
 		"disabled:cursor-not-allowed disabled:active:translate-y-0 [&:disabled:not([data-loading])]:border-transparent [&:disabled:not([data-loading])]:bg-disabled [&:disabled:not([data-loading])]:text-disabled-text",
 		variants[variant],
 		fullWidth ? "w-full" : "",

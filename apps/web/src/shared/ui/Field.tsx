@@ -18,10 +18,10 @@ const Label = ({ id, label, withAsterisk }: FieldProps & { id: string }) => {
 		return null;
 	}
 	return (
-		<label htmlFor={id} className="mb-0.5 block text-sm leading-[1.55] font-medium text-label">
+		<label htmlFor={id} className="inline-block text-sm leading-[1.55] font-medium text-label">
 			{label}
 			{withAsterisk && (
-				<span className="ml-1 text-danger" aria-hidden>
+				<span className="pl-1 text-danger" aria-hidden>
 					*
 				</span>
 			)}
@@ -79,7 +79,7 @@ export const Textarea = ({
 			<textarea
 				id={id}
 				aria-required={withAsterisk || undefined}
-				className={`${control} min-h-15 resize-none py-[7px] leading-[1.55] ${autosize ? "field-sizing-content" : ""} ${className}`}
+				className={`${control} resize-none py-[5.5px] leading-[1.55] ${autosize ? "field-sizing-content" : ""} ${className}`}
 				{...props}
 			/>
 		</div>

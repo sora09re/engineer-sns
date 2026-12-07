@@ -29,7 +29,7 @@ export const UserItem = ({ user }: UserItemProps) => {
 					<div className="flex justify-between">
 						<div>
 							<Link to="/profile/$userId" params={{ userId: user.id }}>
-								<span className="font-bold text-bright">{user.name}</span>
+								<span className="block font-bold text-bright">{user.name}</span>
 							</Link>
 							<p className="text-dimmed">@{user.username}</p>
 						</div>

@@ -22,7 +22,7 @@ export const ColorSchemeControl = () => {
 					<label
 						key={value}
 						title={label}
-						className="flex flex-1 cursor-pointer items-center justify-center rounded-sm py-1 text-gray-7 has-checked:bg-surface has-checked:text-bright has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-primary dark:text-dark-1 dark:has-checked:bg-dark-5"
+						className="flex flex-1 cursor-pointer items-center justify-center rounded-sm py-[3px] text-gray-7 has-checked:bg-surface has-checked:text-bright has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-primary dark:text-dark-1 dark:has-checked:bg-dark-5"
 					>
 						<input
 							type="radio"

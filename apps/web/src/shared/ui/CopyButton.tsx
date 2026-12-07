@@ -26,7 +26,7 @@ export const CopyButton = ({ value }: CopyButtonProps) => {
 		<Tooltip label={label} position="right">
 			<ActionIcon
 				aria-label={label}
-				className={copied ? "text-teal-6!" : "text-gray-6! dark:text-dark-2!"}
+				className={copied ? "text-teal-6!" : "text-gray-6! dark:text-gray-0!"}
 				onClick={() => {
 					void navigator.clipboard.writeText(value).then(() => setCopied(true));
 				}}

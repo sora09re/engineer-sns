@@ -23,8 +23,8 @@ export const ProfileStats = ({ user }: ProfileStatsProps) => {
 						search={{ tab: stat.tab }}
 						className="text-center"
 					>
-						<span className="block text-lg font-medium">{stat.value}</span>
-						<span className="block text-sm text-dimmed">{stat.label}</span>
+						<span className="block text-lg leading-[1.55] font-medium">{stat.value}</span>
+						<span className="block text-sm leading-[1.55] text-dimmed">{stat.label}</span>
 					</Link>
 				);
 			})}

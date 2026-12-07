@@ -21,7 +21,7 @@ export const PostBody = ({ post, footer }: PostBodyProps) => {
 			<div className="min-w-0">
 				<div className="flex flex-wrap items-center gap-2.5">
 					<Link to="/profile/$userId" params={{ userId: post.author.id }}>
-						<span className="font-bold text-bright">{post.author.name}</span>
+						<span className="block font-bold text-bright">{post.author.name}</span>
 					</Link>
 					<span className="text-dimmed">@{post.author.username}</span>
 					<span className="text-dimmed">

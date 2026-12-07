@@ -32,7 +32,7 @@ export const Popover = ({ label, trigger, children }: PopoverProps) => {
 			{opened && (
 				<div
 					id={id}
-					className="absolute bottom-full left-0 z-10 mb-2 w-60 rounded-sm border border-border bg-surface px-4 py-2 shadow-md"
+					className="absolute bottom-full left-0 z-10 mb-2 w-60 rounded-sm border border-border bg-surface px-4 py-3 shadow-md"
 				>
 					{children}
 				</div>

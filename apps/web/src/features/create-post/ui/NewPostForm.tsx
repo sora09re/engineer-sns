@@ -48,7 +48,7 @@ export const NewPostForm = ({ parentPostId, onPosted }: NewPostFormProps) => {
 				placeholder={wording.placeholder}
 				label={wording.label}
 				autosize
-				className="max-h-[500px] min-h-[122px]"
+				className="max-h-[500px] min-h-[123px]!"
 				value={content}
 				onChange={(e) => {
 					return setContent(e.currentTarget.value);

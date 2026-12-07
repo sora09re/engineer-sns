@@ -14,7 +14,7 @@ interface MainLinksProps {
 const MainLinkContent = ({ icon, label }: MainLinkContentProps) => {
 	return (
 		<span className="flex w-full items-center gap-4 rounded-sm p-2.5 text-bright hover:bg-hover">
-			<span className="flex size-[26px] items-center justify-center">{icon}</span>
+			<span className="flex size-[26px] items-center justify-center [&>svg]:w-6">{icon}</span>
 			<span className="text-lg">{label}</span>
 		</span>
 	);
