@@ -30,11 +30,11 @@ export const test = base.extend<Fixtures, {}, typeof config>({
 			const session = await services.supabase.session(account);
 			await app.open("/auth/signin");
 			await browser.evaluate(
-				([key, value]) => {
+				({ key, value }) => {
 					localStorage.setItem(key, value);
 					return null;
 				},
-				[services.supabase.storageKey, session],
+				{ key: services.supabase.storageKey, value: session },
 			);
 		});
 	},

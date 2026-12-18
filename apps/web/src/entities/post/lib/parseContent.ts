@@ -20,7 +20,7 @@ export const parseContent = (content: string): ParsedContent[] => {
 		return {
 			type: "code",
 			content: match ? part.replace(match[0], "") : part,
-			language: match ? match[1] : null,
+			language: match?.[1] ?? null,
 			offset: partOffset,
 		};
 	});
