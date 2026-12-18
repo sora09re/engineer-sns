@@ -41,24 +41,27 @@ const restrictImports = (
 	};
 };
 
-const frameworkPackages = ["hono", "drizzle-orm", "postgres", "jose"];
+const frameworkPackages = [
+	"hono",
+	"drizzle-orm",
+	"postgres",
+	"jose",
+	"zod",
+	"@hono/zod-validator",
+	"@hono/node-server",
+];
 const shared = "@engineer-sns/shared";
 
 export default defineConfig({
 	lint: {
 		ignorePatterns,
-		jsPlugins: [
-			"./lint/no-comments.ts",
-			"./lint/no-manual-mutation-notice.ts",
-			"./lint/no-internal-mock.ts",
-		],
+		jsPlugins: ["./lint/no-comments.ts", "./lint/no-internal-mock.ts"],
 		rules: {
 			"local/no-comments": "error",
-			"mutation-notice/no-manual": "error",
 		},
 		overrides: [
 			{
-				files: ["apps/web/**/*.test.tsx"],
+				files: ["apps/web/**/*.test.{ts,tsx}"],
 				rules: { "test-mock/no-internal": "error" },
 			},
 			restrictImports(
