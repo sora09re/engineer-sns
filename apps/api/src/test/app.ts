@@ -1,4 +1,6 @@
+import { DrizzleQueryError, sql } from "drizzle-orm";
 import type { JSONParsed } from "hono/utils/types";
+import { PostgresError } from "postgres";
 
 import type { UserProfile, UserView } from "../application/user-view";
 import type {
@@ -31,6 +33,21 @@ class FailedResponse extends Error {
 	}
 }
 
+const inFailedTransaction = "25P02";
+
+const isAborted = async (tx: Db) => {
+	try {
+		await tx.execute(sql`select 1`);
+		return false;
+	} catch (error) {
+		const cause = error instanceof DrizzleQueryError ? error.cause : error;
+		if (cause instanceof PostgresError && cause.code === inFailedTransaction) {
+			return true;
+		}
+		throw error;
+	}
+};
+
 export const setupApp = async (db: Db) => {
 	const keys = await createTestKeys();
 	const appOn = (on: Db) => {
@@ -41,7 +58,7 @@ export const setupApp = async (db: Db) => {
 		try {
 			return await db.transaction(async (savepoint) => {
 				const res = await appOn(savepoint).request(path, init);
-				if (!res.ok) {
+				if (await isAborted(savepoint)) {
 					throw new FailedResponse(res);
 				}
 				return res;

@@ -3,6 +3,10 @@ import { findUserValuesError, type UserValues, type ValidUserValues } from "../d
 import { ValidationError } from "./errors";
 import type { ProfileImageStorage } from "./ports";
 
+const optionalText = (value: string | null) => {
+	return value?.trim() || null;
+};
+
 export const parseUserValues = (
 	storage: ProfileImageStorage,
 	values: UserValues,
@@ -11,11 +15,20 @@ export const parseUserValues = (
 	if (error) {
 		throw new ValidationError(error);
 	}
-	const url = values.profileImageUrl;
+	const normalized: UserValues = {
+		name: values.name.trim(),
+		username: values.username.trim(),
+		email: values.email.trim(),
+		bio: optionalText(values.bio),
+		location: optionalText(values.location),
+		website: optionalText(values.website),
+		profileImageUrl: optionalText(values.profileImageUrl),
+	};
+	const url = normalized.profileImageUrl;
 	if (url && !storage.isPublicUrl(url) && !isGitHubAvatarUrl(url)) {
 		throw new ValidationError(
 			"プロフィール画像は、アップロードした画像か GitHub のアイコンにしてください。",
 		);
 	}
-	return values as ValidUserValues;
+	return normalized as ValidUserValues;
 };
