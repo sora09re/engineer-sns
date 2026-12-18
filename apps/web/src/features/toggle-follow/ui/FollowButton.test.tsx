@@ -10,6 +10,10 @@ vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
 const userId = "00000000-0000-0000-0000-000000000001" as UserView["id"];
 
+const noContent = () => {
+	return new Response(null, { status: 204 });
+};
+
 const button = (relation: UserView["relation"]) => {
 	return <FollowButton user={{ id: userId, relation }} />;
 };
@@ -20,6 +24,7 @@ const setup = (relation: UserView["relation"]) => {
 
 describe("FollowButton", () => {
 	it("フォローしていなければ、何も問い合わせずに「フォロー」を出し、押すとフォローを送る", async () => {
+		server.respond = noContent;
 		const { user } = setup("notFollowing");
 
 		const follow = screen.getByRole("button", { name: "フォロー" });
@@ -34,6 +39,7 @@ describe("FollowButton", () => {
 	});
 
 	it("フォローしていれば「フォロー中」を出し、押すとフォローの解除を送る", async () => {
+		server.respond = noContent;
 		const { user } = setup("following");
 
 		await user.click(screen.getByRole("button", { name: "フォロー中" }));
@@ -55,6 +61,7 @@ describe("FollowButton", () => {
 	});
 
 	it("ホバーして解除し、ホバーせずにフォローし直すと「フォロー中」を出す", async () => {
+		server.respond = noContent;
 		const { user, rerender } = setup("following");
 		const following = screen.getByRole("button");
 

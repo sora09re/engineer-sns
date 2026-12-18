@@ -8,18 +8,18 @@ export interface ReceivedRequest {
 	body?: unknown;
 }
 
-const ok = () => {
-	return Response.json({}, { status: 200 });
+const unconfigured = (request: ReceivedRequest): never => {
+	throw new Error(`server.respond is not set for ${request.method} ${request.path}`);
 };
 
 export const server = {
 	requests: [] as ReceivedRequest[],
-	respond: ok as (request: ReceivedRequest) => Response | Promise<Response>,
+	respond: unconfigured as (request: ReceivedRequest) => Response | Promise<Response>,
 };
 
 beforeEach(() => {
 	server.requests.length = 0;
-	server.respond = ok;
+	server.respond = unconfigured;
 });
 
 const receive = async (request: Request): Promise<ReceivedRequest> => {

@@ -17,6 +17,7 @@ const openConfirm = async (user: ReturnType<typeof renderWithApp>["user"]) => {
 
 describe("PostActionMenu", () => {
 	it("メニューの「削除」だけでは消さず、確認で「削除する」を押すと消す", async () => {
+		server.respond = () => new Response(null, { status: 204 });
 		const onDeleted = vi.fn();
 		const { user } = renderWithApp(<PostActionMenu postId={postId} onDeleted={onDeleted} />);
 
