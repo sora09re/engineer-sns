@@ -6,9 +6,18 @@ const storageKey = "mantine-color-scheme-value";
 const darkQuery = "(prefers-color-scheme: dark)";
 const listeners = new Set<() => void>();
 
+let unsaved: ColorScheme | null = null;
+
 const stored = (): ColorScheme => {
-	const value = window.localStorage.getItem(storageKey);
-	return value === "light" || value === "dark" ? value : "auto";
+	if (unsaved !== null) {
+		return unsaved;
+	}
+	try {
+		const value = window.localStorage.getItem(storageKey);
+		return value === "light" || value === "dark" ? value : "auto";
+	} catch {
+		return "auto";
+	}
 };
 
 const apply = (scheme: ColorScheme) => {
@@ -17,7 +26,12 @@ const apply = (scheme: ColorScheme) => {
 };
 
 export const setColorScheme = (scheme: ColorScheme) => {
-	window.localStorage.setItem(storageKey, scheme);
+	try {
+		window.localStorage.setItem(storageKey, scheme);
+		unsaved = null;
+	} catch {
+		unsaved = scheme;
+	}
 	apply(scheme);
 	listeners.forEach((listener) => listener());
 };

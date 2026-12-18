@@ -13,7 +13,10 @@ export const queryClient = new QueryClient({
 		},
 	},
 	queryCache: new QueryCache({
-		onError: () => {
+		onError: (_error, query) => {
+			if (query.state.data === undefined && query.meta?.notifyOnError !== true) {
+				return;
+			}
 			notifications.show({
 				id: "query-error",
 				...errorNotification("データの取得に失敗しました。"),

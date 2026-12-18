@@ -304,6 +304,24 @@ describe("afterPostLiked", () => {
 		expect(fetches).not.toHaveBeenCalled();
 	});
 
+	it("一覧でも詳細でもない形のデータは、投稿のキーの下にあっても書き換えない", () => {
+		const { queryClient } = setup();
+		const lookalike = listed("target");
+		const brokenPages = { pages: "not-array" };
+		const pagesWithoutItems = { pages: [{ cursor: null }] };
+		queryClient.setQueryData(["posts", "stats", "target"], lookalike);
+		queryClient.setQueryData(queryKeys.posts.search("a"), brokenPages);
+		queryClient.setQueryData(queryKeys.posts.user("u1"), pagesWithoutItems);
+		queryClient.setQueryData(queryKeys.posts.detail("other"), listed("other"));
+
+		afterPostLiked(queryClient, "target", true);
+
+		expect(queryClient.getQueryData(["posts", "stats", "target"])).toBe(lookalike);
+		expect(queryClient.getQueryData(queryKeys.posts.search("a"))).toBe(brokenPages);
+		expect(queryClient.getQueryData(queryKeys.posts.user("u1"))).toBe(pagesWithoutItems);
+		expect(queryClient.getQueryData(queryKeys.posts.detail("other"))).toEqual(listed("other"));
+	});
+
 	it("取り消すと数を 1 減らす。すでにその状態なら数を変えない", () => {
 		const { queryClient } = setup();
 		queryClient.setQueryData(

@@ -44,7 +44,11 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 	}
 
 	const searching = keyword !== "";
-	const options = { enabled: searching, placeholderData: keepPreviousData };
+	const options = {
+		enabled: searching,
+		placeholderData: keepPreviousData,
+		meta: { notifyOnError: true },
+	};
 	const users = useInfiniteQuery({ ...searchUsersQuery(keyword), ...options });
 	const posts = useInfiniteQuery({ ...searchPostsQuery(keyword), ...options });
 
