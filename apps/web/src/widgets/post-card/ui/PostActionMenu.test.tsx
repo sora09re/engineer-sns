@@ -68,4 +68,43 @@ describe("PostActionMenu", () => {
 		expect(server.requests).toHaveLength(1);
 		expect(onDeleted).not.toHaveBeenCalled();
 	});
+
+	it("消しているあいだは確認を開いたままにし、もう一度は消せず、閉じられない", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = renderWithApp(<PostActionMenu postId={postId} />);
+
+		const dialog = await openConfirm(user);
+		const confirm = within(dialog).getByRole("button", { name: "削除する" });
+		await user.click(confirm);
+
+		await waitFor(() => expect(confirm).toBeDisabled());
+		expect(within(dialog).getByRole("button", { name: "キャンセル" })).toBeDisabled();
+		await user.click(confirm);
+		await user.click(within(dialog).getByRole("button", { name: "閉じる" }));
+		await user.keyboard("{Escape}");
+		expect(screen.getByRole("dialog", { name: "投稿を削除しますか？" })).toBeVisible();
+		expect(server.requests).toHaveLength(1);
+	});
+
+	it("消しているあいだに外れたら、消せても onDeleted を呼ばない", async () => {
+		let respond: (response: Response) => void = () => {};
+		server.respond = () => {
+			return new Promise((resolve) => {
+				respond = resolve;
+			});
+		};
+		const onDeleted = vi.fn();
+		const { user, rerender } = renderWithApp(
+			<PostActionMenu postId={postId} onDeleted={onDeleted} />,
+		);
+
+		const dialog = await openConfirm(user);
+		await user.click(within(dialog).getByRole("button", { name: "削除する" }));
+		await waitFor(() => expect(server.requests).toHaveLength(1));
+		rerender(null);
+		respond(new Response(null, { status: 204 }));
+
+		expect(await findNotification("削除しました。")).toBeVisible();
+		expect(onDeleted).not.toHaveBeenCalled();
+	});
 });
