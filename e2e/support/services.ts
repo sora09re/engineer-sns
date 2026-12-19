@@ -6,6 +6,7 @@ import { setTimeout } from "node:timers/promises";
 import { defineService } from "e2e";
 
 import {
+	type CreateUserOptions,
 	createTestUser,
 	deleteTestAccounts,
 	insertRows,
@@ -26,7 +27,7 @@ export const supabase = defineService({
 			yield {
 				storageKey: sessionStorageKey(),
 				vrt,
-				createUser: (options: { withProfile?: boolean; name?: string }) => {
+				createUser: (options: CreateUserOptions) => {
 					return createTestUser("e2e", options);
 				},
 				insertRows,

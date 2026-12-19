@@ -106,9 +106,15 @@ export interface TestUser extends TestAccount {
 	username: string;
 }
 
+export interface CreateUserOptions {
+	withProfile?: boolean;
+	name?: string;
+	bio?: string;
+}
+
 export const createTestUser = async (
 	prefix: string,
-	{ withProfile = true, name }: { withProfile?: boolean; name?: string } = {},
+	{ withProfile = true, name, bio }: CreateUserOptions = {},
 ): Promise<TestUser> => {
 	const suffix = crypto.randomUUID().slice(0, 8);
 	const account = await createAccount(`${prefix}-${suffix}@example.com`);
@@ -119,7 +125,13 @@ export const createTestUser = async (
 	};
 	if (withProfile) {
 		await insertRows("users", [
-			{ id: user.id, name: user.name, username: user.username, email: user.email },
+			{
+				id: user.id,
+				name: user.name,
+				username: user.username,
+				email: user.email,
+				...(bio === undefined ? {} : { bio }),
+			},
 		]);
 	}
 	return user;
