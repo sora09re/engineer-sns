@@ -146,11 +146,6 @@ const deleteProfileImages = async (userId: string) => {
 	});
 };
 
-const deleteTestAccount = async (userId: string) => {
-	await deleteProfileImages(userId);
-	await request(`/auth/v1/admin/users/${userId}`, { method: "DELETE" });
-};
-
 export const deleteTestAccounts = async () => {
 	const targets: { id: string }[] = [];
 	for (let page = 1; ; page++) {
@@ -170,10 +165,13 @@ export const deleteTestAccounts = async () => {
 	await Promise.all(
 		Array.from({ length: DELETE_CONCURRENCY }, async () => {
 			for (const user of queue) {
-				await deleteTestAccount(user.id);
+				await deleteProfileImages(user.id);
 			}
 		}),
 	);
+	for (const user of targets) {
+		await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
+	}
 };
 
 export const insertRows = async (table: string, rows: Record<string, unknown>[]) => {
