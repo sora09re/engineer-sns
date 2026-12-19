@@ -2,11 +2,10 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { type JsonResponse, parse } from "./response";
 
-export const jsonQuery = <Key extends readonly unknown[], R extends JsonResponse>(
+export const jsonQuery = <Key extends readonly unknown[], Data>(
 	queryKey: Key,
-	request: () => Promise<R>,
+	request: () => Promise<JsonResponse<Data>>,
 ) => {
-	type Data = Awaited<ReturnType<R["json"]>>;
 	return queryOptions({
 		queryKey,
 		queryFn: async (): Promise<Data> => parse(await request()),

@@ -16,7 +16,7 @@ const response = (status: number, body: unknown) => {
 	return { ok: status < 400, status, json: async () => body as { name: string } };
 };
 
-type ItemDetail = ReturnType<typeof defineDetailQuery<ReturnType<typeof response>>>;
+type ItemDetail = ReturnType<typeof defineDetailQuery<{ name: string }>>;
 
 const DataPage = ({ id, itemDetail }: { id: string; itemDetail: ItemDetail }) => {
 	const item = itemDetail.useData(id);
