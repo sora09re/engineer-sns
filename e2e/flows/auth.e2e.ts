@@ -90,3 +90,23 @@ test("ユーザーのないアカウントがログインページを開くと�
 	await app.open("/auth/signin");
 	await expect(browser).toHaveURL(/\/auth\/new-user$/);
 });
+
+test("未ログインで認証コールバックを開くとエラー表示になり、ログインページへ戻れる", async ({
+	app,
+	screen,
+	browser,
+}) => {
+	await app.open("/auth/callback?error_description=Access%20denied");
+
+	await expect(screen.getByText("ログインに失敗しました。")).toBeVisible();
+	await expect(screen.getByText("Access denied")).toBeVisible();
+	await screen.getByRole("link", "ログインページへ戻る").click();
+
+	await expect(browser).toHaveURL(/\/auth\/signin$/);
+	await expect(screen.getByRole("button", "Githubでログイン")).toBeVisible();
+
+	await app.open("/auth/callback");
+
+	await expect(screen.getByText("ログインに失敗しました。")).toBeVisible();
+	await expect(screen.getByRole("link", "ログインページへ戻る")).toBeVisible();
+});
