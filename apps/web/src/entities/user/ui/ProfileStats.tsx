@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/solid-router";
 import { For } from "solid-js";
 
 import type { UserProfile } from "@/shared/api";
@@ -18,15 +17,10 @@ export const ProfileStats = (props: ProfileStatsProps) => {
 			<For each={stats}>
 				{(stat) => {
 					return (
-						<Link
-							to="/profile/$userId/follows"
-							params={{ userId: props.user.id }}
-							search={{ tab: stat.tab }}
-							class="text-center"
-						>
+						<a href={`/profile/${props.user.id}/follows?tab=${stat.tab}`} class="text-center">
 							<span class="block text-lg leading-[1.55] font-medium">{props.user[stat.count]}</span>
 							<span class="block text-sm leading-[1.55] text-dimmed">{stat.label}</span>
-						</Link>
+						</a>
 					);
 				}}
 			</For>

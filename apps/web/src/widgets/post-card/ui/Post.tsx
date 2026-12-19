@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/solid-router";
+import { useNavigate } from "@solidjs/router";
 import { Show } from "solid-js";
 
 import { isCardClick } from "@/shared/lib";
@@ -20,7 +20,7 @@ export const Post = (props: PostProps) => {
 			class="relative w-full cursor-pointer border-b border-border p-4"
 			onClick={(event) => {
 				if (isCardClick(event)) {
-					void navigate({ to: "/posts/$postId", params: { postId: props.post.id } });
+					navigate(`/posts/${props.post.id}`);
 				}
 			}}
 		>

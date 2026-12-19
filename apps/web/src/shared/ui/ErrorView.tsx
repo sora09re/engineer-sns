@@ -1,11 +1,16 @@
-import { type ErrorComponentProps, useRouter } from "@tanstack/solid-router";
+import { useQueryClient } from "@tanstack/solid-query";
 
 import { ApiError } from "../api/response";
 import { Button } from "./Button";
 import { FullScreenCenter } from "./FullScreenCenter";
 
-export const ErrorView = (props: ErrorComponentProps) => {
-	const router = useRouter();
+interface ErrorViewProps {
+	error: unknown;
+	reset: () => void;
+}
+
+export const ErrorView = (props: ErrorViewProps) => {
+	const queryClient = useQueryClient();
 
 	return (
 		<FullScreenCenter>
@@ -19,8 +24,8 @@ export const ErrorView = (props: ErrorComponentProps) => {
 				<Button
 					variant="outline"
 					onClick={() => {
+						void queryClient.resetQueries();
 						props.reset();
-						void router.invalidate();
 					}}
 				>
 					再読み込み

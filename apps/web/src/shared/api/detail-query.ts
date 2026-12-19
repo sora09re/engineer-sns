@@ -1,8 +1,14 @@
 import { type QueryClient, queryOptions, useQuery } from "@tanstack/solid-query";
 import type { Accessor } from "solid-js";
-import { notFound, rootRouteId } from "@tanstack/solid-router";
 
 import { type JsonResponse, parseOrNull } from "./response";
+
+export class NotFoundError extends Error {
+	constructor() {
+		super("ページが見つかりません。");
+		this.name = "NotFoundError";
+	}
+}
 
 interface DetailQueryOptions<Data> {
 	queryKey: (id: string) => readonly unknown[];
@@ -19,14 +25,14 @@ export const defineDetailQuery = <Data>({ queryKey, request }: DetailQueryOption
 
 	const found = (data: Data | null): Data => {
 		if (data === null) {
-			throw notFound({ routeId: rootRouteId });
+			throw new NotFoundError();
 		}
 		return data;
 	};
 
 	return {
-		load: async (queryClient: QueryClient, id: string): Promise<Data> => {
-			return found(await queryClient.ensureQueryData(query(id)));
+		load: async (queryClient: QueryClient, id: string): Promise<void> => {
+			await queryClient.prefetchQuery(query(id));
 		},
 		useData: (id: Accessor<string>): Accessor<Data> => {
 			const result = useQuery(() => query(id()));

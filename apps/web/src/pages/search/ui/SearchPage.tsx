@@ -84,7 +84,7 @@ export const SearchPage = (props: SearchPageProps) => {
 						value: "post",
 						label: "投稿",
 						panel: () => (
-							<Show when={searching()}>
+							<Show when={searching() && !posts.isError}>
 								<Results isLoading={posts.isLoading}>
 									<For each={posts.data}>{(post) => <Post post={post} />}</For>
 									<NextPageSentinel query={posts} />
@@ -96,7 +96,7 @@ export const SearchPage = (props: SearchPageProps) => {
 						value: "user",
 						label: "ユーザー",
 						panel: () => (
-							<Show when={searching()}>
+							<Show when={searching() && !users.isError}>
 								<Results isLoading={users.isLoading}>
 									<For each={users.data}>{(user) => <UserItem user={user} />}</For>
 									<NextPageSentinel query={users} />

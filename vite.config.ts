@@ -1,12 +1,7 @@
 import { defineConfig } from "vite-plus";
 import type { OxlintOverride } from "vite-plus/lint";
 
-const ignorePatterns = [
-	"**/dist/**",
-	"**/node_modules/**",
-	"apps/web/src/app/routeTree.gen.ts",
-	"supabase/.temp/**",
-];
+const ignorePatterns = ["**/dist/**", "**/node_modules/**", "supabase/.temp/**"];
 
 const layers = (...names: string[]) => {
 	return names.flatMap((name) => [`**/${name}`, `**/${name}/**`]);

@@ -1,5 +1,4 @@
 import type { JSX } from "@solidjs/web";
-import { Link } from "@tanstack/solid-router";
 import { For } from "solid-js";
 
 import { ContentPart, parseContent } from "@/entities/post";
@@ -14,14 +13,14 @@ interface PostBodyProps {
 export const PostBody = (props: PostBodyProps) => {
 	return (
 		<div class="flex items-start gap-4">
-			<Link to="/profile/$userId" params={{ userId: props.post.author.id }} class="flex">
+			<a href={`/profile/${props.post.author.id}`} class="flex">
 				<Avatar src={props.post.author.profileImageUrl} alt="投稿したユーザーのプロフィール画像" />
-			</Link>
+			</a>
 			<div class="min-w-0">
 				<div class="flex flex-wrap items-center gap-2.5">
-					<Link to="/profile/$userId" params={{ userId: props.post.author.id }}>
+					<a href={`/profile/${props.post.author.id}`}>
 						<span class="block font-bold text-bright">{props.post.author.name}</span>
-					</Link>
+					</a>
 					<span class="text-dimmed">@{props.post.author.username}</span>
 					<span class="text-dimmed">
 						<DateFormat date={props.post.createdAt} />
