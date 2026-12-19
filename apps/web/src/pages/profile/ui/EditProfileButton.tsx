@@ -13,13 +13,7 @@ interface EditProfileButtonProps {
 export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 	const updateUser = useUpdateCurrentUser();
 	const [opened, setOpened] = useState(false);
-	const [openCount, setOpenCount] = useState(0);
 	const { id: _id, ...initialValues } = currentUser;
-
-	const open = () => {
-		setOpenCount(openCount + 1);
-		setOpened(true);
-	};
 
 	const editProfile = async (submission: UserValuesSubmission) => {
 		if (await notifyMutation(updateUser, submission, { label: "更新" })) {
@@ -29,13 +23,25 @@ export const EditProfileButton = ({ currentUser }: EditProfileButtonProps) => {
 
 	return (
 		<>
-			<Button variant="dark-outline" onClick={open}>
+			<Button
+				variant="dark-outline"
+				onClick={() => {
+					setOpened(true);
+				}}
+			>
 				プロフィールを編集
 			</Button>
-			<Modal opened={opened} onClose={() => setOpened(false)} title="プロフィールを編集">
+			<Modal
+				opened={opened}
+				onClose={() => {
+					if (!updateUser.isPending) {
+						setOpened(false);
+					}
+				}}
+				title="プロフィールを編集"
+			>
 				<div className="p-4">
 					<UserValuesForm
-						key={openCount}
 						initialValues={initialValues}
 						withEmail={false}
 						submitLabel="保存"
