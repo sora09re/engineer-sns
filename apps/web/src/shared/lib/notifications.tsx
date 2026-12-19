@@ -37,6 +37,7 @@ const show = (data: NotificationData) => {
 	const id = data.id ?? `notification-${nextId++}`;
 	const notification = { ...data, id };
 	clearTimeout(timers.get(id));
+	timers.delete(id);
 	const exists = shown.some((item) => item.id === id);
 	publish(
 		exists ? shown.map((item) => (item.id === id ? notification : item)) : [...shown, notification],
@@ -77,6 +78,11 @@ const clean = () => {
 
 export const notifications = { show, hide, promise, clean };
 
+export const publicNotifications: {
+	show: (data: Omit<NotificationData, "loading">) => string;
+	hide: (id: string) => void;
+	clean: () => void;
+} = { show, hide, clean };
 const accents = { red: "bg-danger", green: "bg-green-7" } as const;
 
 const Notification = (props: { notification: Shown }) => {
@@ -84,6 +90,7 @@ const Notification = (props: { notification: Shown }) => {
 	return (
 		<div
 			role="alert"
+			aria-live={props.notification.color === "red" ? "assertive" : "polite"}
 			class="pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-sm border border-border bg-surface py-2.5 pr-2.5 pl-5.5 shadow-md"
 		>
 			<Show

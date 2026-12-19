@@ -17,19 +17,22 @@ const response = (status: number, body: unknown) => {
 	return { ok: status < 400, status, json: async () => body as { name: string } };
 };
 
-type ItemDetail = ReturnType<typeof defineDetailQuery<ReturnType<typeof response>>>;
+type ItemDetail = ReturnType<typeof defineDetailQuery<{ name: string }>>;
 
 const DataPage = (props: { id: Accessor<string>; itemDetail: ItemDetail }) => {
 	const item = props.itemDetail.useData(props.id);
 	return <p>{item().name}</p>;
 };
 
-const setup = (initial: Record<string, { name: string } | undefined>) => {
+const setup = (initial: Record<string, { name: string } | "broken" | undefined>) => {
 	const items = { ...initial };
 	const itemDetail = defineDetailQuery({
 		queryKey: (id) => ["items", id],
 		request: async (id) => {
 			const item = items[id];
+			if (item === "broken") {
+				return response(500, { message: "server error" });
+			}
 			return item ? response(200, item) : response(404, { message: "not found" });
 		},
 	});
@@ -87,5 +90,12 @@ describe("defineDetailQuery", () => {
 		await queryClient.refetchQueries();
 
 		expect(await screen.findByText("見つかりません")).toBeInTheDocument();
+	});
+
+	it("開く前にサーバーのエラーなら、エラーと表示する", async () => {
+		setup({ "1": "broken" });
+
+		expect(await screen.findByText("エラー")).toBeInTheDocument();
+		expect(screen.queryByText("見つかりません")).not.toBeInTheDocument();
 	});
 });

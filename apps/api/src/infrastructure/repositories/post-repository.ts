@@ -7,7 +7,6 @@ import type {
 	PostRepository,
 	PostSummary,
 } from "../../application/ports";
-import type { PostId } from "../../domain/post";
 import type { UserId } from "../../domain/user";
 import type { Db } from "../db/client";
 import { follows, likes, posts, users } from "../db/schema";
@@ -61,23 +60,19 @@ const findPage = async (
 	});
 };
 
-const findSummaryById = async (db: Db, postId: PostId, viewerId: UserId | null) => {
-	const [summary] = await db
-		.select(summaryColumns(viewerId))
-		.from(posts)
-		.innerJoin(users, eq(users.id, posts.authorId))
-		.where(eq(posts.id, postId));
-	return summary ?? null;
-};
-
 export const createPostRepository = (db: Db): PostRepository => {
 	return {
 		findById: async (postId) => {
 			const [post] = await db.select().from(posts).where(eq(posts.id, postId));
 			return post ?? null;
 		},
-		findSummaryById: (postId, viewerId) => {
-			return findSummaryById(db, postId, viewerId);
+		findSummaryById: async (postId, viewerId) => {
+			const [summary] = await db
+				.select(summaryColumns(viewerId))
+				.from(posts)
+				.innerJoin(users, eq(users.id, posts.authorId))
+				.where(eq(posts.id, postId));
+			return summary ?? null;
 		},
 		findTimelineFor: (viewerId, paging) => {
 			return findPage(
@@ -107,15 +102,14 @@ export const createPostRepository = (db: Db): PostRepository => {
 				paging,
 			);
 		},
-		create: async ({ authorId, content, parentPostId }) => {
-			const [row] = await mapConstraintErrors(
-				db.insert(posts).values({ authorId, content, parentPostId }).returning(),
+		create: async ({ author, content, parentPostId }) => {
+			const [post] = await mapConstraintErrors(
+				db.insert(posts).values({ authorId: author.id, content, parentPostId }).returning(),
 			);
-			const summary = await findSummaryById(db, row!.id, authorId);
-			if (!summary) {
-				throw new Error(`作成した投稿（${row!.id}）が見つかりません。`);
+			if (!post) {
+				throw new Error("作成した投稿が INSERT ... RETURNING で返りません。");
 			}
-			return summary;
+			return { post, author, commentCount: 0, likeCount: 0, isLiked: false };
 		},
 		delete: async (postId) => {
 			await db.delete(posts).where(eq(posts.id, postId));

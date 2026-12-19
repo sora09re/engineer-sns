@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onFlush, Show } from "solid-js";
 
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useUpdateCurrentUser } from "../api/useUpdateCurrentUser";
@@ -18,7 +18,7 @@ export const EditProfileButton = (props: EditProfileButtonProps) => {
 
 	const editProfile = async (submission: UserValuesSubmission) => {
 		if (await notifyMutation(updateUser, submission, { label: "更新" })) {
-			setEditing(null);
+			onFlush(() => setEditing(null));
 		}
 	};
 
@@ -29,7 +29,11 @@ export const EditProfileButton = (props: EditProfileButtonProps) => {
 			</Button>
 			<Modal
 				opened={editing() !== null}
-				onClose={() => setEditing(null)}
+				onClose={() => {
+					if (!updateUser.isPending) {
+						setEditing(null);
+					}
+				}}
 				title="プロフィールを編集"
 			>
 				<Show when={editing()}>

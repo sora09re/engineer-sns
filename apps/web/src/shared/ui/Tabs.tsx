@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createUniqueId, For, Show } from "solid-js";
+import { createUniqueId, For, onCleanup, Show } from "solid-js";
 
 interface Tab<V extends string> {
 	value: V;
@@ -15,6 +15,7 @@ interface TabsProps<V extends string> {
 
 export const Tabs = <V extends string>(props: TabsProps<V>) => {
 	const id = createUniqueId();
+	const tabRefs = new Map<V, HTMLButtonElement>();
 	const tabId = (tab: V) => `${id}-tab-${tab}`;
 	const panelId = (tab: V) => `${id}-panel-${tab}`;
 	const active = () => props.tabs.find((tab) => tab.value === props.value) ?? props.tabs[0];
@@ -24,11 +25,15 @@ export const Tabs = <V extends string>(props: TabsProps<V>) => {
 		if (step === 0) {
 			return;
 		}
+		event.preventDefault();
 		const tabs = props.tabs;
 		const index = tabs.findIndex((tab) => tab.value === props.value);
 		const next = tabs[(index + step + tabs.length) % tabs.length];
+		if (!next) {
+			return;
+		}
 		props.onChange(next.value);
-		document.getElementById(tabId(next.value))?.focus();
+		tabRefs.get(next.value)?.focus();
 	};
 
 	return (
@@ -41,13 +46,19 @@ export const Tabs = <V extends string>(props: TabsProps<V>) => {
 				<For each={props.tabs}>
 					{(tab) => {
 						const selected = () => tab.value === props.value;
+						onCleanup(() => {
+							tabRefs.delete(tab.value);
+						});
 						return (
 							<button
+								ref={(node) => {
+									tabRefs.set(tab.value, node);
+								}}
 								id={tabId(tab.value)}
 								type="button"
 								role="tab"
 								aria-selected={selected() ? "true" : "false"}
-								aria-controls={panelId(tab.value)}
+								aria-controls={selected() ? panelId(tab.value) : undefined}
 								tabindex={selected() ? 0 : -1}
 								class={[
 									"relative flex-1 cursor-pointer rounded-t-sm border-b-2 px-4 py-2.5 text-center text-sm leading-none hover:bg-hover",

@@ -1,12 +1,13 @@
-export class ApplicationError extends Error {}
+export type ApplicationErrorKind = "validation" | "notFound" | "forbidden" | "conflict";
 
-export class ValidationError extends ApplicationError {}
+export class ApplicationError extends Error {
+	readonly kind: ApplicationErrorKind;
 
-export class NotFoundError extends ApplicationError {}
-
-export class ForbiddenError extends ApplicationError {}
-
-export class ConflictError extends ApplicationError {}
+	constructor(kind: ApplicationErrorKind, message: string) {
+		super(message);
+		this.kind = kind;
+	}
+}
 
 export const postNotFoundMessage = "投稿が見つかりません。";
 

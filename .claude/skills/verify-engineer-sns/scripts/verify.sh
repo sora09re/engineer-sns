@@ -54,6 +54,7 @@ start_group() {
 	shift
 	perl -e 'setpgrp(0,0); exec @ARGV or die "exec: $!"' -- "$@" >"$STATE_DIR/$name.log" 2>&1 &
 	echo $! >"$STATE_DIR/$name.pid"
+	STARTED_GROUPS+=("$name")
 }
 
 stop_group() {
@@ -68,6 +69,28 @@ stop_group() {
 		log "$name (pgid $pid) を止めた"
 	fi
 	rm -f "$pidfile"
+}
+
+STARTED_GROUPS=()
+STARTED_SUPABASE=0
+SUPABASE_WORKDIR=""
+
+abort_up() {
+	local status=$?
+	trap - EXIT
+	if [[ $status != 0 ]]; then
+		log "起動に失敗したので、起動したプロセスを止める"
+		local name
+		for name in ${STARTED_GROUPS[@]+"${STARTED_GROUPS[@]}"}; do stop_group "$name" || true; done
+		if [[ $STARTED_SUPABASE == 1 ]]; then
+			pnpm exec supabase stop --workdir "$SUPABASE_WORKDIR" || true
+		fi
+		if [[ -f "$STATE_DIR/created-signing-keys" ]]; then
+			rm -f supabase/signing_keys.json "$STATE_DIR/created-signing-keys"
+		fi
+		rm -f "$STATE" "$STATE.tmp"
+	fi
+	exit "$status"
 }
 
 cmd_up() {
@@ -95,8 +118,12 @@ cmd_up() {
 	done
 
 	[[ -d node_modules ]] || pnpm install --frozen-lockfile
+	rm -f "$STATE"
+	trap abort_up EXIT
 
-	local workdir started_supabase=0
+	local workdir
+	STARTED_SUPABASE=0
+	SUPABASE_WORKDIR=""
 	workdir="$(running_supabase_workdir)"
 	if [[ -z "$workdir" ]]; then
 		log "ローカルの Supabase が動いていないので、このチェックアウトから起動する"
@@ -109,7 +136,8 @@ cmd_up() {
 			SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET="${SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET:-dummy}" \
 			pnpm exec supabase start -x "$SUPABASE_SKIP"
 		workdir="$ROOT"
-		started_supabase=1
+		SUPABASE_WORKDIR="$workdir"
+		STARTED_SUPABASE=1
 	else
 		[[ -d "$workdir" ]] || workdir="$ROOT"
 		log "動いている Supabase を共有する (workdir: $workdir)"
@@ -118,19 +146,6 @@ cmd_up() {
 	local env_out
 	env_out="$(supabase_env "$workdir")" || { log "supabase status が失敗した (workdir: $workdir)"; exit 1; }
 	eval "$env_out"
-	{
-		echo "VERIFY_WEB_URL=http://localhost:$WEB_PORT"
-		echo "VERIFY_API_URL=http://localhost:$API_PORT"
-		echo "VERIFY_SUPABASE_WORKDIR=$workdir"
-		echo "VERIFY_STARTED_SUPABASE=$started_supabase"
-		echo "VERIFY_SUPABASE_URL=$API_URL"
-		echo "VERIFY_DB_URL=$DB_URL"
-		echo "VERIFY_ANON_KEY=$ANON_KEY"
-		echo "VERIFY_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-		echo "VERIFY_GIT_HEAD=$(git rev-parse HEAD)"
-		echo "VERIFY_SLOW=$slow"
-	} >"$STATE"
-
 	wait_for "$API_URL/auth/v1/health" "Supabase Auth" 60
 
 	local api_db_url="$DB_URL" web_api_port="$API_PORT"
@@ -152,6 +167,22 @@ cmd_up() {
 	wait_for "http://localhost:$API_PORT/api/posts/timeline" "API" 90 401 || { tail -20 "$STATE_DIR/api.log" >&2; exit 1; }
 	wait_for "http://localhost:$WEB_PORT/" "web" || { tail -20 "$STATE_DIR/web.log" >&2; exit 1; }
 	wait_for "http://localhost:$WEB_PORT/api/posts/timeline" "web 経由の API プロキシ" 10 401
+	{
+		echo "VERIFY_WEB_PORT=$WEB_PORT"
+		echo "VERIFY_API_PORT=$API_PORT"
+		echo "VERIFY_WEB_URL=http://localhost:$WEB_PORT"
+		echo "VERIFY_API_URL=http://localhost:$API_PORT"
+		echo "VERIFY_SUPABASE_WORKDIR=$workdir"
+		echo "VERIFY_STARTED_SUPABASE=$STARTED_SUPABASE"
+		echo "VERIFY_SUPABASE_URL=$API_URL"
+		echo "VERIFY_DB_URL=$DB_URL"
+		echo "VERIFY_ANON_KEY=$ANON_KEY"
+		echo "VERIFY_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+		echo "VERIFY_GIT_HEAD=$(git rev-parse HEAD)"
+		echo "VERIFY_SLOW=$slow"
+	} >"$STATE.tmp"
+	mv "$STATE.tmp" "$STATE"
+	trap - EXIT
 	log "準備完了: web http://localhost:$WEB_PORT  API http://localhost:$API_PORT"
 }
 
@@ -166,8 +197,8 @@ cmd_doctor() {
 	source "$STATE"
 	check "API のプロセス (pgid $(cat "$STATE_DIR/api.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/api.pid" 2>/dev/null)" 2>/dev/null'
 	check "web のプロセス (pgid $(cat "$STATE_DIR/web.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/web.pid" 2>/dev/null)" 2>/dev/null'
-	check "ポート $API_PORT を持つのはこの run の API" 'descends_from "$(port_owner "$API_PORT")" "$(cat "$STATE_DIR/api.pid" 2>/dev/null)"'
-	check "ポート $WEB_PORT を持つのはこの run の web" 'descends_from "$(port_owner "$WEB_PORT")" "$(cat "$STATE_DIR/web.pid" 2>/dev/null)"'
+	check "ポート $VERIFY_API_PORT を持つのはこの run の API" 'descends_from "$(port_owner "$VERIFY_API_PORT")" "$(cat "$STATE_DIR/api.pid" 2>/dev/null)"'
+	check "ポート $VERIFY_WEB_PORT を持つのはこの run の web" 'descends_from "$(port_owner "$VERIFY_WEB_PORT")" "$(cat "$STATE_DIR/web.pid" 2>/dev/null)"'
 	if [[ "${VERIFY_SLOW:-0}" == 1 ]]; then
 		check "web→API の遅延プロキシ (pgid $(cat "$STATE_DIR/api-delay.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/api-delay.pid" 2>/dev/null)" 2>/dev/null'
 		check "API→DB の遅延プロキシ (pgid $(cat "$STATE_DIR/db-delay.pid" 2>/dev/null)) が生きている" 'kill -0 "$(cat "$STATE_DIR/db-delay.pid" 2>/dev/null)" 2>/dev/null'

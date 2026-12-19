@@ -86,12 +86,16 @@ export const UserValuesForm = (props: UserValuesFormProps) => {
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (valuesError() === null) {
+				if (valuesError() === null && !props.isSubmitting) {
 					props.onSubmit({ imageFile: imageFile(), values: values() });
 				}
 			}}
 			onKeyDown={(event) => {
-				if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+				if (
+					event.key === "Enter" &&
+					!event.isComposing &&
+					event.target instanceof HTMLInputElement
+				) {
 					setTouched(new Set(textFields));
 				}
 			}}

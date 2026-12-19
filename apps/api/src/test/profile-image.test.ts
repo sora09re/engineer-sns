@@ -103,34 +103,42 @@ describe("POST /api/me/profile-image", () => {
 		});
 	});
 
-	test.each([{ contentType: "image/png" }, { contentType: "image/png", size: "100" }])(
-		"項目が足りないか型が違えば 422（%j）",
-		async (body) => {
-			await withRollback(async (db) => {
-				const { send } = await setupApp(db);
-				const accountId = await createAccount(db, "new@example.com");
+	test.each([
+		{ contentType: "image/png" },
+		{ contentType: "image/png", size: "100" },
+		{ contentType: "image/png", size: -1 },
+		{ contentType: "image/png", size: 1.5 },
+	])("項目が足りないか型が違えば 422（%j）", async (body) => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
 
-				const res = await send("POST", "/api/me/profile-image", accountId, body);
+			const res = await send("POST", "/api/me/profile-image", accountId, body);
 
-				expect(res.status).toBe(422);
-				expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
-			});
-		},
-	);
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
+		});
+	});
 });
 
 describe("Storage の profile_image バケット", () => {
 	test("サイズの上限と画像形式が、共有している入力のルールと同じ", async () => {
 		await withRollback(async (db) => {
-			const [bucket] = await db.execute<{
+			const buckets = await db.execute<{
 				file_size_limit: number;
 				allowed_mime_types: string[];
 			}>(sql`
 				select file_size_limit::int as file_size_limit, allowed_mime_types from storage.buckets where id = 'profile_image'
 			`);
 
-			expect(bucket.file_size_limit).toBe(PROFILE_IMAGE_MAX_SIZE);
-			expect([...bucket.allowed_mime_types].sort()).toEqual([...PROFILE_IMAGE_MIME_TYPES].sort());
+			expect(
+				buckets.map((bucket) => ({
+					fileSizeLimit: bucket.file_size_limit,
+					mimeTypes: [...bucket.allowed_mime_types].sort(),
+				})),
+			).toEqual([
+				{ fileSizeLimit: PROFILE_IMAGE_MAX_SIZE, mimeTypes: [...PROFILE_IMAGE_MIME_TYPES].sort() },
+			]);
 		});
 	});
 });

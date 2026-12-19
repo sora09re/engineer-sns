@@ -16,17 +16,17 @@ const CloseIcon = () => {
 	);
 };
 
-interface ModalProps {
+type ModalProps = {
 	opened: boolean;
 	onClose: () => void;
-	title?: string;
 	size?: number;
 	centered?: boolean;
 	children: JSX.Element;
-}
+} & ({ title: string; ariaLabel?: never } | { ariaLabel: string; title?: never });
 
 export const Modal = (props: ModalProps) => {
 	let dialog!: HTMLDialogElement;
+	let pressedBackdrop = false;
 	const titleId = createUniqueId();
 
 	createEffect(
@@ -45,7 +45,8 @@ export const Modal = (props: ModalProps) => {
 			ref={(element) => {
 				dialog = element;
 			}}
-			aria-labelledby={props.title ? titleId : undefined}
+			aria-labelledby={props.title === undefined ? undefined : titleId}
+			aria-label={props.ariaLabel}
 			class={[
 				"m-auto w-[calc(100%-2rem)] rounded-sm bg-surface text-text shadow-[0_1px_3px_rgb(0_0_0/5%),0_36px_28px_-7px_rgb(0_0_0/5%),0_17px_17px_-7px_rgb(0_0_0/4%)] backdrop:bg-black/60",
 				{ "mt-[5dvh]": !props.centered },
@@ -55,15 +56,21 @@ export const Modal = (props: ModalProps) => {
 				event.preventDefault();
 				props.onClose();
 			}}
+			onPointerDown={(event) => {
+				pressedBackdrop = event.target === event.currentTarget;
+			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) {
+				event.stopPropagation();
+				const fromBackdrop = pressedBackdrop;
+				pressedBackdrop = false;
+				if (fromBackdrop && event.target === event.currentTarget) {
 					props.onClose();
 				}
 			}}
 		>
 			<Show when={props.opened}>
 				<div class="flex items-center justify-between gap-4 py-4 pr-[11px] pl-4">
-					<Show when={props.title} fallback={<span />}>
+					<Show when={props.title !== undefined} fallback={<span />}>
 						<h2 id={titleId} class="text-base leading-none font-normal">
 							{props.title}
 						</h2>

@@ -1,28 +1,14 @@
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
 
 import { expect, notification, respondNotFoundFrom, test } from "../support/test";
 
 const solidPng = (size: number, [r, g, b]: [number, number, number]) => {
-	const crcTable = Array.from({ length: 256 }, (_, n) => {
-		let c = n;
-		for (let k = 0; k < 8; k++) {
-			c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-		}
-		return c >>> 0;
-	});
-	const crc = (buf: Buffer) => {
-		let c = 0xffffffff;
-		for (const byte of buf) {
-			c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
-		}
-		return (c ^ 0xffffffff) >>> 0;
-	};
 	const chunk = (type: string, data: Buffer) => {
 		const body = Buffer.concat([Buffer.from(type), data]);
 		const length = Buffer.alloc(4);
 		length.writeUInt32BE(data.length);
 		const checksum = Buffer.alloc(4);
-		checksum.writeUInt32BE(crc(body));
+		checksum.writeUInt32BE(crc32(body));
 		return Buffer.concat([length, body, checksum]);
 	};
 	const header = Buffer.alloc(13);

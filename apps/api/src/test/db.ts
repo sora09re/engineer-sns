@@ -7,7 +7,7 @@ if (hostname !== "127.0.0.1" && hostname !== "localhost") {
 	throw new Error(`API のテストはローカルの DB でのみ実行できます（DATABASE_URL=${url}）。`);
 }
 
-const { db } = connect(url);
+export const { db } = connect(url);
 
 class Rollback extends Error {}
 

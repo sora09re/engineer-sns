@@ -118,3 +118,32 @@ test.describe("ログイン済み（Alice）", () => {
 		await capture("not-found");
 	});
 });
+
+test.describe("ダークモード（Alice）", () => {
+	test.beforeEach(async ({ browser, services, signIn }) => {
+		await browser.emulateMedia({ colorScheme: "dark" });
+		await signIn(services.supabase.vrt.alice);
+	});
+
+	test("ホーム", async ({ app, screen, browser, capture }) => {
+		await app.open("/");
+		await expect(postCard(screen, "TypeScript のコードです。")).toBeVisible();
+		await expect(browser.locator("html")).toHaveAttribute("data-color-scheme", "dark");
+		await capture("dark-home");
+	});
+
+	test("投稿のモーダル", async ({ app, screen, capture }) => {
+		await app.open("/");
+		await screen.getByRole("navigation").getByRole("button", "投稿する").click();
+		await expect(screen.getByRole("dialog")).toBeVisible();
+		await capture("dark-modal-post");
+	});
+
+	test("アカウントメニュー", async ({ app, screen, capture }) => {
+		await app.open("/");
+		await screen.getByRole("button", "アカウントメニュー").click();
+		await expect(screen.getByRole("radio", "システム")).toBeChecked();
+		await expect(screen.getByText("テーマ")).toBeVisible();
+		await capture("dark-menu-account");
+	});
+});

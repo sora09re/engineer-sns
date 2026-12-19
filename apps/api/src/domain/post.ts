@@ -1,6 +1,11 @@
+import { isGuid } from "./account";
 import type { UserId } from "./user";
 
 export type PostId = string & { readonly __brand: "PostId" };
+
+export const isPostId = (value: unknown): value is PostId => {
+	return isGuid(value);
+};
 
 export type Post = {
 	id: PostId;

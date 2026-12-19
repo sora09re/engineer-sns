@@ -1,4 +1,4 @@
-import { createSignal, onFlush } from "solid-js";
+import { createSignal, onCleanup, onFlush } from "solid-js";
 
 import { notifyMutation } from "@/shared/lib";
 import { Button, IconDots, IconTrash, Menu, Modal } from "@/shared/ui";
@@ -13,12 +13,23 @@ interface PostActionMenuProps {
 export const PostActionMenu = (props: PostActionMenuProps) => {
 	const [confirming, setConfirming] = createSignal(false);
 	const removePost = useDeletePost();
+	let mounted = true;
+	onCleanup(() => {
+		mounted = false;
+	});
 
 	const deletePost = async () => {
-		onFlush(() => setConfirming(false));
 		const notice = { label: "削除", success: "削除しました。" };
-		if (await notifyMutation(removePost, props.postId, notice)) {
+		const deleted = await notifyMutation(removePost, props.postId, notice);
+		onFlush(() => setConfirming(false));
+		if (deleted && mounted) {
 			props.onDeleted?.();
+		}
+	};
+
+	const cancel = () => {
+		if (!removePost.isPending) {
+			setConfirming(false);
 		}
 	};
 
@@ -37,18 +48,19 @@ export const PostActionMenu = (props: PostActionMenuProps) => {
 					},
 				]}
 			/>
-			<Modal
-				opened={confirming()}
-				onClose={() => setConfirming(false)}
-				title="投稿を削除しますか？"
-				centered
-			>
+			<Modal opened={confirming()} onClose={cancel} title="投稿を削除しますか？" centered>
 				<p class="text-sm">削除した投稿は元に戻せません。</p>
 				<div class="mt-4 flex justify-end gap-4">
-					<Button variant="default" onClick={() => setConfirming(false)}>
+					<Button variant="default" disabled={removePost.isPending} onClick={cancel}>
 						キャンセル
 					</Button>
-					<Button variant="danger" onClick={() => void deletePost()}>
+					<Button
+						variant="danger"
+						loading={removePost.isPending}
+						onClick={() => {
+							void deletePost();
+						}}
+					>
 						削除する
 					</Button>
 				</div>

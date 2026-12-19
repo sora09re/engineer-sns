@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/solid-query";
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 
 import { searchPostsQuery } from "@/entities/post";
 import { searchUsersQuery } from "@/entities/user";
@@ -34,16 +34,33 @@ interface SearchPageProps {
 }
 
 export const SearchPage = (props: SearchPageProps) => {
-	const [input, setInput] = createSignal<string>((prev) => {
-		return prev !== undefined && prev.trim() === props.keyword ? prev : props.keyword;
-	});
-	const commitKeyword = useDebouncedCallback((value: string) => {
+	const { run: commitKeyword, cancel: cancelKeyword } = useDebouncedCallback((value: string) => {
 		props.onKeywordChange(value.trim());
 	}, 300);
+	let shownKeyword = props.keyword;
+	const [input, setInput] = createSignal(props.keyword);
+
+	createEffect(
+		() => props.keyword,
+		(keyword) => {
+			if (keyword !== shownKeyword) {
+				shownKeyword = keyword;
+				if (keyword !== input().trim()) {
+					cancelKeyword();
+					setInput(keyword);
+				}
+			}
+		},
+	);
 
 	const searching = () => props.keyword !== "";
 	const searchQuery = <Q extends object>(query: Q): Q => {
-		return { ...query, enabled: searching(), placeholderData: keepPreviousData };
+		return {
+			...query,
+			enabled: searching(),
+			placeholderData: keepPreviousData,
+			meta: { notifyOnError: true },
+		};
 	};
 	const users = useInfiniteQuery(() => searchQuery(searchUsersQuery(props.keyword)));
 	const posts = useInfiniteQuery(() => searchQuery(searchPostsQuery(props.keyword)));

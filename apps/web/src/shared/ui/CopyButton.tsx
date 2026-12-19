@@ -1,15 +1,24 @@
+import { Dynamic } from "@solidjs/web";
 import { createSignal, onSettled } from "solid-js";
 
 import { ActionIcon } from "./ActionIcon";
-import { IconCheck, IconCopy } from "./icons";
+import { IconCheck, IconCopy, IconX } from "./icons";
 import { Tooltip } from "./Tooltip";
 
 interface CopyButtonProps {
 	value: string;
 }
 
+type Status = "idle" | "copied" | "failed";
+
+const views = {
+	idle: { label: "Copy", class: "text-gray-6! dark:text-gray-0!", icon: IconCopy },
+	copied: { label: "Copied", class: "text-teal-6!", icon: IconCheck },
+	failed: { label: "Copy failed", class: "text-danger!", icon: IconX },
+} as const;
+
 export const CopyButton = (props: CopyButtonProps) => {
-	const [copied, setCopied] = createSignal(false);
+	const [status, setStatus] = createSignal<Status>("idle");
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	onSettled(() => {
 		return () => {
@@ -17,23 +26,26 @@ export const CopyButton = (props: CopyButtonProps) => {
 		};
 	});
 
-	const copy = () => {
-		void navigator.clipboard.writeText(props.value).then(() => {
-			clearTimeout(timer);
-			setCopied(true);
-			timer = setTimeout(() => setCopied(false), 2000);
-		});
+	const settle = (next: Status) => {
+		clearTimeout(timer);
+		setStatus(next);
+		timer = setTimeout(() => setStatus("idle"), 2000);
 	};
 
-	const label = () => (copied() ? "Copied" : "Copy");
+	const view = () => views[status()];
 	return (
-		<Tooltip label={label()} position="right">
+		<Tooltip label={view().label} position="right">
 			<ActionIcon
-				aria-label={label()}
-				class={copied() ? "text-teal-6!" : "text-gray-6! dark:text-gray-0!"}
-				onClick={copy}
+				aria-label={view().label}
+				class={view().class}
+				onClick={() => {
+					navigator.clipboard.writeText(props.value).then(
+						() => settle("copied"),
+						() => settle("failed"),
+					);
+				}}
 			>
-				{copied() ? <IconCheck size="1.5rem" /> : <IconCopy size="1.5rem" />}
+				<Dynamic component={view().icon} size="1.5rem" />
 			</ActionIcon>
 		</Tooltip>
 	);

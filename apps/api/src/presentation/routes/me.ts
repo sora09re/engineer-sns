@@ -7,22 +7,14 @@ import type { AccountEnv } from "../middleware/require-account";
 import { requireLoginUser } from "../middleware/require-login-user";
 import { toLoginUserResponse } from "../responses";
 
-const optionalText = z
-	.string()
-	.trim()
-	.nullable()
-	.transform((value) => {
-		return value || null;
-	});
-
 const userValuesSchema = z.object({
-	name: z.string().trim(),
-	username: z.string().trim(),
-	email: z.string().trim(),
-	bio: optionalText,
-	location: optionalText,
-	website: optionalText,
-	profileImageUrl: optionalText,
+	name: z.string(),
+	username: z.string(),
+	email: z.string(),
+	bio: z.string().nullable(),
+	location: z.string().nullable(),
+	website: z.string().nullable(),
+	profileImageUrl: z.string().nullable(),
 });
 
 const invalidBodyMessage = "入力の形式が正しくありません。";
@@ -30,7 +22,7 @@ const invalidBodyMessage = "入力の形式が正しくありません。";
 const userValuesBody = jsonBody(userValuesSchema, invalidBodyMessage);
 
 const profileImageBody = jsonBody(
-	z.object({ contentType: z.string(), size: z.number() }),
+	z.object({ contentType: z.string(), size: z.number().int().nonnegative() }),
 	invalidBodyMessage,
 );
 
@@ -49,7 +41,7 @@ export const meRoutes = (useCases: UseCases) => {
 		})
 		.put("/", requireLoginUser, userValuesBody, async (c) => {
 			const user = await useCases.updateLoginUser({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				values: c.req.valid("json"),
 			});
 			return c.json(toLoginUserResponse(user));

@@ -37,14 +37,14 @@ export const usersRoutes = (useCases: UseCases) => {
 		})
 		.put("/:userId/follow", requireLoginUser, userIdParam, async (c) => {
 			await useCases.followUser({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				userId: c.req.valid("param").userId,
 			});
 			return c.body(null, 204);
 		})
 		.delete("/:userId/follow", requireLoginUser, userIdParam, async (c) => {
 			await useCases.unfollowUser({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				userId: c.req.valid("param").userId,
 			});
 			return c.body(null, 204);

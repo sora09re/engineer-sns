@@ -5,7 +5,7 @@
 		"prepare": "vp config --hooks --no-agent",
 		"dev": "pnpm -r --parallel dev",
 		"build": "pnpm --filter @engineer-sns/web --filter @engineer-sns/api build",
-		"check": "vp check && pnpm --filter @engineer-sns/web lint:fsd",
+		"check": "vp check --deny-warnings && pnpm --filter @engineer-sns/web lint:fsd",
 		"fix": "vp check --fix",
 		"typecheck": "tsc -p . && pnpm -r typecheck",
 		"test": "pnpm -r test",

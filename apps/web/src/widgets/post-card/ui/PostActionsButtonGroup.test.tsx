@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/solid-query";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -7,37 +8,43 @@ import {
 import { screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { PostView } from "@/shared/api";
-import { renderWithApp, server } from "@/shared/testing";
+import { type PostView, queryKeys } from "@/shared/api";
+import { findNotification, makePost, renderWithApp, server } from "@/shared/testing";
 
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
 
 vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 
-const post: PostView = {
-	id: "00000000-0000-0000-0000-000000000001" as PostView["id"],
-	commentCount: 3,
-	likeCount: 0,
-	isLiked: false,
-	canDelete: false,
-	content: "投稿",
-	createdAt: "2026-01-01T00:00:00Z",
-	parentPostId: null,
-	author: {
-		id: "00000000-0000-0000-0000-000000000002" as PostView["author"]["id"],
-		bio: null,
-		location: null,
-		name: "Alice",
-		profileImageUrl: null,
-		username: "alice",
-		website: null,
-	},
+const post = makePost({ commentCount: 3 });
+
+let fetched = false;
+
+const StalledRefetch = (props: { post: PostView }) => {
+	useQuery(() => ({
+		queryKey: queryKeys.posts.detail(props.post.id),
+		queryFn: () => {
+			if (fetched) {
+				return new Promise<never>(() => {});
+			}
+			fetched = true;
+			return props.post;
+		},
+	}));
+	return null;
 };
 
-const setup = () => {
+const setup = (target: PostView = post) => {
+	fetched = false;
 	const router = createRouter({
 		routeTree: createRootRoute({
-			component: () => <PostActionsButtonGroup post={post} />,
+			component: () => {
+				return (
+					<>
+						<StalledRefetch post={target} />
+						<PostActionsButtonGroup post={target} />
+					</>
+				);
+			},
 		}),
 		history: createMemoryHistory({ initialEntries: ["/"] }),
 	});
@@ -65,5 +72,44 @@ describe("PostActionsButtonGroup", () => {
 		await waitFor(() => {
 			expect(server.requests).toEqual([{ method: "PUT", path: `/api/posts/${post.id}/like` }]);
 		});
+	});
+
+	it("いいねできなかったら、取り直しを待たずに知らせて元に戻す", async () => {
+		server.respond = () => Response.json({ message: "いいねできません。" }, { status: 500 });
+		const { user } = setup();
+
+		await user.click(await screen.findByRole("button", { name: "いいね" }));
+
+		expect(await findNotification("いいねできません。")).toBeVisible();
+		const like = screen.getByRole("button", { name: "いいね" });
+		expect(like).toHaveAttribute("aria-pressed", "false");
+		expect(like.textContent).toBe("0");
+	});
+
+	it("いいね済みで「いいねを取り消す」を押すと、応答を待たずに戻して数を 1 減らし、取り消しを送る", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = setup(makePost({ isLiked: true, likeCount: 1 }));
+
+		await user.click(await screen.findByRole("button", { name: "いいねを取り消す" }));
+
+		const like = await screen.findByRole("button", { name: "いいね" });
+		expect(like).toHaveAttribute("aria-pressed", "false");
+		expect(like.textContent).toBe("0");
+		await waitFor(() => {
+			expect(server.requests).toEqual([{ method: "DELETE", path: `/api/posts/${post.id}/like` }]);
+		});
+	});
+
+	it("送っているあいだにもう一度押しても、送るのは 1 回だけ", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = setup();
+
+		await user.click(await screen.findByRole("button", { name: "いいね" }));
+		await user.click(await screen.findByRole("button", { name: "いいねを取り消す" }));
+
+		await waitFor(() => expect(server.requests).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(server.requests).toEqual([{ method: "PUT", path: `/api/posts/${post.id}/like` }]);
+		expect(screen.getByRole("button", { name: "いいねを取り消す" }).textContent).toBe("1");
 	});
 });

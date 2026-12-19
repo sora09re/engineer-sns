@@ -2,11 +2,11 @@ import { type Browser, test as base } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 import type config from "../../e2e.config";
-import type { TestAccount, TestUser } from "./supabase";
+import type { CreateUserOptions, TestAccount, TestUser } from "./supabase";
 
 interface Fixtures {
 	blockExternalRequests: void;
-	createUser: (options?: { withProfile?: boolean; name?: string }) => Promise<TestUser>;
+	createUser: (options?: CreateUserOptions) => Promise<TestUser>;
 	signIn: (account: TestAccount) => Promise<void>;
 }
 
@@ -30,11 +30,11 @@ export const test = base.extend<Fixtures, {}, typeof config>({
 			const session = await services.supabase.session(account);
 			await app.open("/auth/signin");
 			await browser.evaluate(
-				([key, value]) => {
+				({ key, value }) => {
 					localStorage.setItem(key, value);
 					return null;
 				},
-				[services.supabase.storageKey, session],
+				{ key: services.supabase.storageKey, value: session },
 			);
 		});
 	},

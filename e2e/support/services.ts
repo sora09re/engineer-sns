@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { mkdir, open } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
 
 import { defineService } from "e2e";
 
 import {
+	type CreateUserOptions,
 	createTestUser,
 	deleteTestAccounts,
 	insertRows,
@@ -14,22 +16,28 @@ import {
 } from "./supabase";
 import { createVrtFixtures } from "./vrt-fixtures";
 
+const LOG_DIR = ".e2e/logs";
+
 export const supabase = defineService({
 	async *start() {
 		await deleteTestAccounts();
-		const vrt = await createVrtFixtures();
+		try {
+			const vrt = await createVrtFixtures();
 
-		yield {
-			storageKey: sessionStorageKey(),
-			vrt,
-			createUser: (options: { withProfile?: boolean; name?: string }) => {
-				return createTestUser("e2e", options);
-			},
-			insertRows,
-			session: async (account: TestAccount) => {
-				return JSON.stringify(await signInWithPassword(account));
-			},
-		};
+			yield {
+				storageKey: sessionStorageKey(),
+				vrt,
+				createUser: (options: CreateUserOptions) => {
+					return createTestUser("e2e", options);
+				},
+				insertRows,
+				session: async (account: TestAccount) => {
+					return JSON.stringify(await signInWithPassword(account));
+				},
+			};
+		} finally {
+			await deleteTestAccounts();
+		}
 	},
 });
 
@@ -46,9 +54,11 @@ export const api = (port: number) => {
 			if (await answers()) {
 				throw new Error(`ポート ${port} はすでに使われています。`);
 			}
+			await mkdir(LOG_DIR, { recursive: true });
+			const log = await open(`${LOG_DIR}/api.log`, "w");
 			const child = spawn("pnpm", ["--filter", "@engineer-sns/api", "dev"], {
 				env: { ...process.env, API_PORT: String(port) },
-				stdio: "ignore",
+				stdio: ["ignore", log.fd, log.fd],
 				detached: true,
 			});
 			const exited = once(child, "exit");
@@ -61,10 +71,11 @@ export const api = (port: number) => {
 				}
 				yield { url };
 			} finally {
-				if (child.exitCode === null) {
-					process.kill(-child.pid!, "SIGTERM");
+				if (child.pid !== undefined && child.exitCode === null) {
+					process.kill(-child.pid, "SIGTERM");
 					await exited;
 				}
+				await log.close();
 			}
 		},
 	});

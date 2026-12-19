@@ -1,8 +1,10 @@
-import type { LoginUserResponse } from "./app";
+import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vite-plus/test";
 
-import { setupApp } from "./app";
-import { withRollback } from "./db";
+import type { UserId } from "../domain/user";
+import { users } from "../infrastructure/db/schema";
+import { setupApp, uniqueWord } from "./app";
+import { db, withRollback } from "./db";
 import { createAccount, createUser, valuesOf } from "./fixtures";
 import { storageConfig } from "./storage";
 
@@ -15,7 +17,7 @@ describe("GET /api/me", () => {
 			const res = await get("/api/me", me.id);
 
 			expect(res.status).toBe(200);
-			expect((await res.json()) as LoginUserResponse).toMatchObject({
+			expect(await res.json()).toMatchObject({
 				id: me.id,
 				name: "me",
 				username: "me",
@@ -63,7 +65,7 @@ describe("POST /api/me", () => {
 			const res = await send("POST", "/api/me", accountId, { ...newUser, ...empty });
 
 			expect(res.status).toBe(201);
-			expect((await res.json()) as LoginUserResponse).toMatchObject({
+			expect(await res.json()).toMatchObject({
 				bio: null,
 				location: null,
 				website: null,
@@ -93,9 +95,9 @@ describe("POST /api/me", () => {
 			const res = await send("POST", "/api/me", accountId, newUser);
 
 			expect(res.status).toBe(201);
-			expect((await res.json()) as LoginUserResponse).toMatchObject({ id: accountId, ...newUser });
+			expect(await res.json()).toMatchObject({ id: accountId, ...newUser });
 			const me = await get("/api/me", accountId);
-			expect((await me.json()) as LoginUserResponse).toMatchObject({ id: accountId, ...newUser });
+			expect(await me.json()).toMatchObject({ id: accountId, ...newUser });
 		});
 	});
 
@@ -139,10 +141,8 @@ describe("POST /api/me", () => {
 			const res = await send("POST", "/api/me", accountId, { ...newUser, ...padded });
 
 			expect(res.status).toBe(201);
-			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
-			expect((await (await get("/api/me", accountId)).json()) as LoginUserResponse).toMatchObject(
-				expected,
-			);
+			expect(await res.json()).toMatchObject(expected);
+			expect(await (await get("/api/me", accountId)).json()).toMatchObject(expected);
 		});
 	});
 
@@ -183,7 +183,7 @@ describe("POST /api/me", () => {
 
 			expect(res.status).toBe(409);
 			expect(await res.json()).toEqual({ message: "新規ユーザー登録は済んでいます。" });
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject({
+			expect(await (await get("/api/me", me.id)).json()).toMatchObject({
 				username: "me",
 			});
 		});
@@ -200,10 +200,8 @@ describe("PUT /api/me", () => {
 
 			expect(res.status).toBe(200);
 			const expected = { id: me.id, name: "新しい名前", username: "me" };
-			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
-				expected,
-			);
+			expect(await res.json()).toMatchObject(expected);
+			expect(await (await get("/api/me", me.id)).json()).toMatchObject(expected);
 		});
 	});
 
@@ -234,10 +232,8 @@ describe("PUT /api/me", () => {
 
 			expect(res.status).toBe(200);
 			const expected = { bio: null, location: null, website: null, profileImageUrl: null };
-			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
-				expected,
-			);
+			expect(await res.json()).toMatchObject(expected);
+			expect(await (await get("/api/me", me.id)).json()).toMatchObject(expected);
 		});
 	});
 
@@ -255,10 +251,8 @@ describe("PUT /api/me", () => {
 			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), ...padded });
 
 			expect(res.status).toBe(200);
-			expect((await res.json()) as LoginUserResponse).toMatchObject(expected);
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject(
-				expected,
-			);
+			expect(await res.json()).toMatchObject(expected);
+			expect(await (await get("/api/me", me.id)).json()).toMatchObject(expected);
 		});
 	});
 
@@ -282,7 +276,7 @@ describe("PUT /api/me", () => {
 
 			const res = await send("PUT", "/api/me", me.id, { ...valuesOf(me), location: " 東京 " });
 
-			expect((await res.json()) as LoginUserResponse).toMatchObject({ location: "東京" });
+			expect(await res.json()).toMatchObject({ location: "東京" });
 		});
 	});
 
@@ -291,6 +285,11 @@ describe("PUT /api/me", () => {
 		["username", { username: "" }, "ユーザーネームを入力してください。"],
 		["email", { email: "" }, "メールアドレスを入力してください。"],
 		["bio", { bio: "あ".repeat(161) }, "自己紹介は160文字以内で入力してください。"],
+		[
+			"空白を含めて長すぎる bio",
+			{ bio: ` ${"あ".repeat(160)}` },
+			"自己紹介は160文字以内で入力してください。",
+		],
 		["website", { website: "example.com" }, websiteMessage],
 	])("%s がルールに合わなければ 422。ほかの項目も変えない", async (_, values, message) => {
 		await withRollback(async (db) => {
@@ -305,10 +304,7 @@ describe("PUT /api/me", () => {
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message });
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).not.toHaveProperty(
-				"location",
-				"大阪",
-			);
+			expect(await (await get("/api/me", me.id)).json()).not.toHaveProperty("location", "大阪");
 		});
 	});
 
@@ -389,7 +385,7 @@ describe("プロフィール画像の URL", () => {
 			});
 
 			expect(res.status).toBe(200);
-			expect((await res.json()) as LoginUserResponse).toMatchObject({
+			expect(await res.json()).toMatchObject({
 				profileImageUrl: target.publicUrl,
 			});
 		});
@@ -403,7 +399,7 @@ describe("プロフィール画像の URL", () => {
 			const res = await send("POST", "/api/me", accountId, newUser);
 
 			expect(res.status).toBe(201);
-			expect((await res.json()) as LoginUserResponse).toMatchObject({
+			expect(await res.json()).toMatchObject({
 				profileImageUrl: newUser.profileImageUrl,
 			});
 		});
@@ -425,7 +421,7 @@ describe("プロフィール画像の URL", () => {
 
 			expect(res.status).toBe(422);
 			expect(await res.json()).toEqual({ message: profileImageUrlMessage });
-			expect((await (await get("/api/me", me.id)).json()) as LoginUserResponse).toMatchObject({
+			expect(await (await get("/api/me", me.id)).json()).toMatchObject({
 				profileImageUrl: null,
 			});
 		});
@@ -449,6 +445,46 @@ describe("プロフィール画像の URL", () => {
 });
 
 describe("同時に届いたリクエストの衝突", () => {
+	const withCommittedAccounts = async (
+		body: (input: {
+			send: (method: string, accountId: string, body: unknown) => Promise<Response>;
+			createAccount: () => Promise<UserId>;
+			createUser: () => Promise<typeof users.$inferSelect>;
+		}) => Promise<void>,
+	) => {
+		const { app, sign } = await setupApp(db);
+		const accountIds: UserId[] = [];
+		const send = async (method: string, accountId: string, body: unknown) => {
+			const token = await sign({ sub: accountId });
+			return app.request("/api/me", {
+				method,
+				headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+				body: JSON.stringify(body),
+			});
+		};
+		const account = async () => {
+			const id = await createAccount(db, `${uniqueWord()}@example.com`);
+			accountIds.push(id);
+			return id;
+		};
+		const user = async () => {
+			const id = await account();
+			const username = uniqueWord();
+			const [created] = await db
+				.insert(users)
+				.values({ id, email: `${username}@example.com`, name: username, username })
+				.returning();
+			return created!;
+		};
+		try {
+			await body({ send, createAccount: account, createUser: user });
+		} finally {
+			if (accountIds.length > 0) {
+				await db.execute(sql`delete from auth.users where id in ${accountIds}`);
+			}
+		}
+	};
+
 	const resultsOf = async (requests: Promise<Response>[]) => {
 		const responses = await Promise.all(requests);
 		const results = await Promise.all(
@@ -458,13 +494,12 @@ describe("同時に届いたリクエストの衝突", () => {
 	};
 
 	test("同じアカウントの新規ユーザー登録が 2 つ同時に届いたら、片方は 409", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const accountId = await createAccount(db, "new@example.com");
+		await withCommittedAccounts(async ({ send, createAccount }) => {
+			const accountId = await createAccount();
 
 			const [created, conflict] = await resultsOf([
-				send("POST", "/api/me", accountId, newUser),
-				send("POST", "/api/me", accountId, { ...newUser, username: "other_name" }),
+				send("POST", accountId, { ...newUser, username: uniqueWord() }),
+				send("POST", accountId, { ...newUser, username: uniqueWord() }),
 			]);
 
 			expect(created?.status).toBe(201);
@@ -476,14 +511,13 @@ describe("同時に届いたリクエストの衝突", () => {
 	});
 
 	test("同じユーザーネームの新規ユーザー登録が 2 つ同時に届いたら、片方は 409", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const first = await createAccount(db, "first@example.com");
-			const second = await createAccount(db, "second@example.com");
+		await withCommittedAccounts(async ({ send, createAccount }) => {
+			const [first, second] = [await createAccount(), await createAccount()];
+			const username = uniqueWord();
 
 			const [created, conflict] = await resultsOf([
-				send("POST", "/api/me", first, newUser),
-				send("POST", "/api/me", second, newUser),
+				send("POST", first, { ...newUser, username }),
+				send("POST", second, { ...newUser, username }),
 			]);
 
 			expect(created?.status).toBe(201);
@@ -495,14 +529,13 @@ describe("同時に届いたリクエストの衝突", () => {
 	});
 
 	test("同じユーザーネームへの変更が 2 つ同時に届いたら、片方は 409", async () => {
-		await withRollback(async (db) => {
-			const { send } = await setupApp(db);
-			const first = await createUser(db, "first");
-			const second = await createUser(db, "second");
+		await withCommittedAccounts(async ({ send, createUser }) => {
+			const [first, second] = [await createUser(), await createUser()];
+			const username = uniqueWord();
 
 			const [updated, conflict] = await resultsOf([
-				send("PUT", "/api/me", first.id, { ...valuesOf(first), username: "wanted" }),
-				send("PUT", "/api/me", second.id, { ...valuesOf(second), username: "wanted" }),
+				send("PUT", first.id, { ...valuesOf(first), username }),
+				send("PUT", second.id, { ...valuesOf(second), username }),
 			]);
 
 			expect(updated?.status).toBe(200);

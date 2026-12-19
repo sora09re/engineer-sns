@@ -19,7 +19,7 @@ interface MenuProps {
 
 const moveFocus = (menu: HTMLElement | undefined, step: number) => {
 	const items = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-	const index = items.indexOf(document.activeElement as HTMLElement);
+	const index = items.findIndex((item) => item === document.activeElement);
 	const next = index === -1 ? (step > 0 ? 0 : items.length - 1) : index + step;
 	items.at(next % items.length)?.focus();
 };
@@ -34,22 +34,21 @@ export const Menu = (props: MenuProps) => {
 		opened,
 		() => setOpened(false),
 		() => root,
+		() => trigger,
 	);
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-			event.preventDefault();
-			if (!opened()) {
-				setOpened(true);
-				requestAnimationFrame(() => moveFocus(menu, 1));
-				return;
-			}
-			moveFocus(menu, event.key === "ArrowDown" ? 1 : -1);
+		const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+		if (step === 0) {
+			return;
 		}
-		if (event.key === "Escape" && opened()) {
-			setOpened(false);
-			trigger.focus();
+		event.preventDefault();
+		if (!opened()) {
+			setOpened(true);
+			requestAnimationFrame(() => moveFocus(menu, step));
+			return;
 		}
+		moveFocus(menu, step);
 	};
 
 	return (
@@ -82,6 +81,7 @@ export const Menu = (props: MenuProps) => {
 					id={menuId}
 					role="menu"
 					aria-label={props.label}
+					onClick={(event) => event.stopPropagation()}
 					class="absolute top-full -right-5 z-10 mt-1 w-[200px] rounded-sm border border-border bg-surface p-1 shadow-md"
 				>
 					<For each={props.items}>

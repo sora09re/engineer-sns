@@ -1,12 +1,8 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 
-import {
-	ConflictError,
-	ForbiddenError,
-	NotFoundError,
-	ValidationError,
-} from "../application/errors";
+import { ApplicationError, type ApplicationErrorKind } from "../application/errors";
 import type { AccessTokenVerifier } from "../application/ports";
 import type { UseCases } from "../application/use-cases";
 import { requireAccount } from "./middleware/require-account";
@@ -15,15 +11,11 @@ import { meRoutes } from "./routes/me";
 import { postsRoutes } from "./routes/posts";
 import { usersRoutes } from "./routes/users";
 
-const statuses = [
-	[ValidationError, 422],
-	[NotFoundError, 404],
-	[ForbiddenError, 403],
-	[ConflictError, 409],
-] as const;
-
-const statusOf = (error: Error) => {
-	return statuses.find(([type]) => error instanceof type)?.[1];
+const statuses: Record<ApplicationErrorKind, ContentfulStatusCode> = {
+	validation: 422,
+	notFound: 404,
+	forbidden: 403,
+	conflict: 409,
 };
 
 export type HttpAppDeps = {
@@ -50,9 +42,8 @@ export const createHttpApp = (deps: HttpAppDeps) => {
 					error.status === 400 ? "リクエストの形式が正しくありません。" : error.message;
 				return c.json({ message }, error.status);
 			}
-			const status = statusOf(error);
-			if (status) {
-				return c.json({ message: error.message }, status);
+			if (error instanceof ApplicationError) {
+				return c.json({ message: error.message }, statuses[error.kind]);
 			}
 			console.error(error);
 			return c.json({ message: "サーバーでエラーが発生しました。" }, 500);

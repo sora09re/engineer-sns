@@ -24,7 +24,12 @@ export const Sidebar = () => {
 				<Button class="mt-6 text-base! font-bold!" onClick={() => setPostModalOpened(true)}>
 					投稿する
 				</Button>
-				<Modal size={800} opened={isPostModalOpened()} onClose={closePostModal}>
+				<Modal
+					size={800}
+					ariaLabel="新規投稿"
+					opened={isPostModalOpened()}
+					onClose={closePostModal}
+				>
 					<NewPostForm onPosted={closePostModal} />
 				</Modal>
 				<div class="mt-4">

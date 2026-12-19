@@ -42,4 +42,5 @@ FROM (VALUES
     ('823e4567-e89b-12d3-a456-426614174007', 'naturepix@example.com'),
     ('923e4567-e89b-12d3-a456-426614174008', 'devpixel@example.com'),
     ('a23e4567-e89b-12d3-a456-426614174009', 'numbersnarrative@example.com')
-) AS u (id, email);
+) AS u (id, email)
+ON CONFLICT DO NOTHING;

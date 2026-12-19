@@ -10,6 +10,9 @@ export const useToggleFollow = () => {
 			const args = { param: { userId } };
 			await ensureOk(await (follow ? endpoint.$put(args) : endpoint.$delete(args)));
 		},
-		onSettled: () => afterUsersChanged(queryClient),
+		onSuccess: () => afterUsersChanged(queryClient),
+		onError: () => {
+			void afterUsersChanged(queryClient);
+		},
 	}));
 };

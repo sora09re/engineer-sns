@@ -1,11 +1,18 @@
-import { screen, waitFor } from "@solidjs/testing-library";
+import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { findNotification, renderWithApp, server } from "@/shared/testing";
+import type { PostView } from "@/shared/api";
+import { findNotification, makePost, renderWithApp, server } from "@/shared/testing";
 
 import { NewPostForm } from "./NewPostForm";
 
 vi.mock("@/shared/api/http", () => import("@/shared/testing"));
+
+const parentId = "00000000-0000-0000-0000-0000000000aa" as PostView["id"];
+
+const created = (parentPostId: PostView["parentPostId"] = null) => {
+	return Response.json(makePost({ parentPostId }), { status: 201 });
+};
 
 const setup = (props: Parameters<typeof NewPostForm>[0]) => {
 	return renderWithApp(() => <NewPostForm {...props} />);
@@ -13,6 +20,7 @@ const setup = (props: Parameters<typeof NewPostForm>[0]) => {
 
 describe("NewPostForm", () => {
 	it("親投稿がなければ、本文を投稿として送り、送れたら空にする", async () => {
+		server.respond = () => created();
 		const onPosted = vi.fn();
 		const { user } = setup({ onPosted });
 
@@ -27,21 +35,22 @@ describe("NewPostForm", () => {
 	});
 
 	it("親投稿があれば、本文をその投稿へのコメントとして送る", async () => {
+		server.respond = () => created(parentId);
 		const onPosted = vi.fn();
-		const { user } = setup({ parentPostId: "parent-id", onPosted });
+		const { user } = setup({ parentPostId: parentId, onPosted });
 
 		await user.type(screen.getByPlaceholderText("コメント"), "いいですね");
 		await user.click(screen.getByRole("button", { name: "コメントする" }));
 
 		await waitFor(() => expect(onPosted).toHaveBeenCalledOnce());
 		expect(server.requests).toEqual([
-			{ method: "POST", path: "/api/posts/parent-id/comments", body: { content: "いいですね" } },
+			{ method: "POST", path: `/api/posts/${parentId}/comments`, body: { content: "いいですね" } },
 		]);
 		expect(screen.getByPlaceholderText("コメント")).toHaveValue("");
 	});
 
 	it("本文が空白だけのあいだは送れない", async () => {
-		const { user } = setup({ parentPostId: "parent-id" });
+		const { user } = setup({ parentPostId: parentId });
 		const button = screen.getByRole("button", { name: "コメントする" });
 
 		expect(button).toBeDisabled();
@@ -54,6 +63,7 @@ describe("NewPostForm", () => {
 	it.each(["Meta", "Control"])(
 		"%s+Enter で本文を投稿として送り、送れたら空にする",
 		async (modifier) => {
+			server.respond = () => created();
 			const onPosted = vi.fn();
 			const { user } = setup({ onPosted });
 
@@ -65,6 +75,21 @@ describe("NewPostForm", () => {
 				{ method: "POST", path: "/api/posts", body: { content: "こんにちは" } },
 			]);
 			expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("");
+		},
+	);
+
+	it.each([{ metaKey: true }, { ctrlKey: true }])(
+		"IME の変換中なら %o の Enter でも送らない",
+		async (modifier) => {
+			const { user } = setup({});
+			const field = screen.getByPlaceholderText("今どうしてる？");
+
+			await user.type(field, "こんにちは");
+			fireEvent.keyDown(field, { key: "Enter", isComposing: true, ...modifier });
+			await new Promise((resolve) => setTimeout(resolve, 50));
+
+			expect(server.requests).toEqual([]);
+			expect(field).toHaveValue("こんにちは");
 		},
 	);
 
@@ -87,7 +112,7 @@ describe("NewPostForm", () => {
 	});
 
 	it("送れなかったら本文を残す", async () => {
-		server.respond = () => Response.json({}, { status: 500 });
+		server.respond = () => Response.json({ message: "投稿できません。" }, { status: 500 });
 		const onPosted = vi.fn();
 		const { user } = setup({ onPosted });
 
@@ -118,7 +143,7 @@ describe("NewPostForm", () => {
 		rerender(() => null);
 		rerender(() => <NewPostForm onPosted={second} />);
 		await user.type(screen.getByPlaceholderText("今どうしてる？"), "新しい本文");
-		respond(Response.json({}, { status: 201 }));
+		respond(created());
 
 		await waitFor(() => {
 			expect(screen.queryByText("投稿中...")).not.toBeInTheDocument();

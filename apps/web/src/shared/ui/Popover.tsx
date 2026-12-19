@@ -12,11 +12,13 @@ interface PopoverProps {
 export const Popover = (props: PopoverProps) => {
 	const [opened, setOpened] = createSignal(false);
 	let root!: HTMLDivElement;
+	let trigger!: HTMLButtonElement;
 	const id = createUniqueId();
 	useDismiss(
 		opened,
 		() => setOpened(false),
 		() => root,
+		() => trigger,
 	);
 
 	return (
@@ -27,6 +29,9 @@ export const Popover = (props: PopoverProps) => {
 			class="relative"
 		>
 			<button
+				ref={(element) => {
+					trigger = element;
+				}}
 				type="button"
 				aria-label={props.label}
 				aria-expanded={opened() ? "true" : "false"}

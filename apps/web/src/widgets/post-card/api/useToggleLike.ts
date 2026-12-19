@@ -11,6 +11,8 @@ export const useToggleLike = () => {
 			await ensureOk(await (like ? endpoint.$put(args) : endpoint.$delete(args)));
 		},
 		onSuccess: (_, { like, postId }) => afterPostLiked(queryClient, postId, like),
-		onError: () => afterPostsChanged(queryClient),
+		onError: () => {
+			void afterPostsChanged(queryClient);
+		},
 	}));
 };

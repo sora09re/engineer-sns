@@ -1,13 +1,19 @@
+import { createSignal } from "solid-js";
+
 import { errorNotification, notifications } from "@/shared/lib";
 import { Button, FullScreenCenter } from "@/shared/ui";
 
 import { signInWithGitHub } from "../api/signInWithGitHub";
 
 export const SignInPage = () => {
+	const [isPending, setIsPending] = createSignal(false);
+
 	const handleSignIn = async () => {
+		setIsPending(true);
 		try {
 			await signInWithGitHub();
 		} catch {
+			setIsPending(false);
 			notifications.show({
 				id: "signin-error",
 				...errorNotification("ログインに失敗しました。"),
@@ -31,7 +37,12 @@ export const SignInPage = () => {
 					<p>ユーザー名：Engineer-1234</p>
 					<p>パスワード：EngineerTestUser1234</p>
 				</div>
-				<Button fullWidth variant="dark-outline" onClick={() => void handleSignIn()}>
+				<Button
+					fullWidth
+					variant="dark-outline"
+					loading={isPending()}
+					onClick={() => void handleSignIn()}
+				>
 					Githubでログイン
 				</Button>
 			</div>

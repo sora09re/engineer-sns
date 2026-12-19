@@ -70,11 +70,17 @@ export const afterPostCreated = (queryClient: QueryClient, created: PostView) =>
 type PostPages = InfiniteData<{ items: PostView[]; nextCursor: string | null }>;
 
 const isPostPages = (data: unknown): data is PostPages => {
-	return typeof data === "object" && data !== null && "pages" in data;
-};
-
-const isPost = (data: unknown): data is PostView => {
-	return typeof data === "object" && data !== null && "id" in data;
+	if (typeof data !== "object" || data === null || !("pages" in data)) {
+		return false;
+	}
+	const { pages } = data;
+	return (
+		Array.isArray(pages) &&
+		pages.every(
+			(page: unknown) =>
+				typeof page === "object" && page !== null && "items" in page && Array.isArray(page.items),
+		)
+	);
 };
 
 export const afterPostLiked = (queryClient: QueryClient, postId: string, like: boolean) => {
@@ -84,15 +90,21 @@ export const afterPostLiked = (queryClient: QueryClient, postId: string, like: b
 		}
 		return { ...post, isLiked: like, likeCount: post.likeCount + (like ? 1 : -1) };
 	};
-	queryClient.setQueriesData({ queryKey: queryKeys.posts.all }, (data: unknown) => {
-		if (isPostPages(data)) {
+	queryClient.setQueryData<PostView>(queryKeys.posts.detail(postId), (post) =>
+		post ? patch(post) : post,
+	);
+	queryClient.setQueriesData(
+		{ queryKey: queryKeys.posts.all, predicate: (query) => query.queryKey[1] !== "detail" },
+		(data: unknown) => {
+			if (!isPostPages(data)) {
+				return data;
+			}
 			return {
 				...data,
 				pages: data.pages.map((page) => ({ ...page, items: page.items.map(patch) })),
 			};
-		}
-		return isPost(data) ? patch(data) : data;
-	});
+		},
+	);
 };
 
 export const afterPostDeleted = async (queryClient: QueryClient, postId: string) => {

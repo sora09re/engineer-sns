@@ -14,7 +14,7 @@ const appliedColorScheme = () => {
 
 afterEach(() => {
 	window.localStorage.clear();
-	vi.restoreAllMocks();
+	document.documentElement.removeAttribute("data-color-scheme");
 });
 
 describe("ColorSchemeControl", () => {

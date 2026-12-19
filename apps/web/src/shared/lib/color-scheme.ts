@@ -5,9 +5,18 @@ export type ColorScheme = "auto" | "light" | "dark";
 const storageKey = "mantine-color-scheme-value";
 const darkQuery = "(prefers-color-scheme: dark)";
 
+let unsaved: ColorScheme | null = null;
+
 const stored = (): ColorScheme => {
-	const value = window.localStorage.getItem(storageKey);
-	return value === "light" || value === "dark" ? value : "auto";
+	if (unsaved !== null) {
+		return unsaved;
+	}
+	try {
+		const value = window.localStorage.getItem(storageKey);
+		return value === "light" || value === "dark" ? value : "auto";
+	} catch {
+		return "auto";
+	}
 };
 
 const [colorScheme, setStoredColorScheme] = createSignal(stored());
@@ -18,7 +27,12 @@ const apply = (scheme: ColorScheme) => {
 };
 
 export const setColorScheme = (scheme: ColorScheme) => {
-	window.localStorage.setItem(storageKey, scheme);
+	try {
+		window.localStorage.setItem(storageKey, scheme);
+		unsaved = null;
+	} catch {
+		unsaved = scheme;
+	}
 	apply(scheme);
 	setStoredColorScheme(scheme);
 };

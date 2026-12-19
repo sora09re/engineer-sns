@@ -3,20 +3,22 @@ import { type Accessor, createEffect } from "solid-js";
 export const useDismiss = (
 	opened: Accessor<boolean>,
 	close: () => void,
-	root: () => HTMLElement,
+	root: () => HTMLElement | undefined,
+	trigger: () => HTMLElement | undefined,
 ) => {
 	createEffect(opened, (isOpened) => {
 		if (!isOpened) {
 			return;
 		}
 		const onPointerDown = (event: PointerEvent) => {
-			if (!root().contains(event.target as Node)) {
+			if (!(event.target instanceof Node) || !root()?.contains(event.target)) {
 				close();
 			}
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
 				close();
+				trigger()?.focus();
 			}
 		};
 		document.addEventListener("pointerdown", onPointerDown);

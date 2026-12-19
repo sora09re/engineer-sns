@@ -106,9 +106,15 @@ export interface TestUser extends TestAccount {
 	username: string;
 }
 
+export interface CreateUserOptions {
+	withProfile?: boolean;
+	name?: string;
+	bio?: string;
+}
+
 export const createTestUser = async (
 	prefix: string,
-	{ withProfile = true, name }: { withProfile?: boolean; name?: string } = {},
+	{ withProfile = true, name, bio }: CreateUserOptions = {},
 ): Promise<TestUser> => {
 	const suffix = crypto.randomUUID().slice(0, 8);
 	const account = await createAccount(`${prefix}-${suffix}@example.com`);
@@ -119,10 +125,37 @@ export const createTestUser = async (
 	};
 	if (withProfile) {
 		await insertRows("users", [
-			{ id: user.id, name: user.name, username: user.username, email: user.email },
+			{
+				id: user.id,
+				name: user.name,
+				username: user.username,
+				email: user.email,
+				...(bio === undefined ? {} : { bio }),
+			},
 		]);
 	}
 	return user;
+};
+
+const PROFILE_IMAGE_BUCKET = "profile_image";
+const DELETE_CONCURRENCY = 8;
+
+const deleteProfileImages = async (userId: string) => {
+	const objects = await request<{ name: string }[]>(
+		`/storage/v1/object/list/${PROFILE_IMAGE_BUCKET}`,
+		{ method: "POST", body: JSON.stringify({ prefix: userId, limit: 1000 }) },
+	);
+	if (objects.length === 0) {
+		return;
+	}
+	await request(`/storage/v1/object/${PROFILE_IMAGE_BUCKET}`, {
+		method: "DELETE",
+		body: JSON.stringify({
+			prefixes: objects.map((object) => {
+				return `${userId}/${object.name}`;
+			}),
+		}),
+	});
 };
 
 export const deleteTestAccounts = async () => {
@@ -140,6 +173,14 @@ export const deleteTestAccounts = async () => {
 			break;
 		}
 	}
+	const queue = targets.values();
+	await Promise.all(
+		Array.from({ length: DELETE_CONCURRENCY }, async () => {
+			for (const user of queue) {
+				await deleteProfileImages(user.id);
+			}
+		}),
+	);
 	for (const user of targets) {
 		await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
 	}

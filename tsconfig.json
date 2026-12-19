@@ -2,8 +2,16 @@
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
 		"lib": ["dom", "esnext"],
-		"types": ["node"]
+		"types": ["node"],
+		"allowImportingTsExtensions": true
 	},
-	"include": ["e2e", "e2e.config.ts", "vite.config.ts", "api", "lint"],
+	"include": [
+		"e2e",
+		"e2e.config.ts",
+		"vite.config.ts",
+		"api",
+		"lint",
+		".claude/skills/verify-engineer-sns/scripts"
+	],
 	"exclude": ["node_modules"]
 }

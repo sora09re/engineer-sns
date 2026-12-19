@@ -1,7 +1,10 @@
-const controls = "a, button, [role='button'], pre";
+const controls = "a, button, [role='button'], pre, dialog, [role='menu']";
 
 export const isCardClick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
-	const target = event.target as Element;
+	const target = event.target;
+	if (!(target instanceof Element)) {
+		return false;
+	}
 	const control = target.closest(controls);
 	return (
 		event.currentTarget.contains(target) &&
