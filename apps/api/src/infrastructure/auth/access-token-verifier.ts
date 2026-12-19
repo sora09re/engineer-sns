@@ -1,8 +1,7 @@
 import { errors, type JWTVerifyGetKey, jwtVerify } from "jose";
-import { z } from "zod";
 
 import type { AccessTokenVerifier } from "../../application/ports";
-import type { AccountId } from "../../domain/account";
+import { isAccountId } from "../../domain/account";
 
 const rejectedTokenErrors = [
 	errors.JWTExpired,
@@ -34,7 +33,7 @@ export const createAccessTokenVerifier = (
 				throw error;
 			},
 		);
-		const accountId = z.guid().safeParse(payload?.sub);
-		return accountId.success ? { accountId: accountId.data as AccountId } : null;
+		const accountId = payload?.sub;
+		return isAccountId(accountId) ? { accountId } : null;
 	};
 };

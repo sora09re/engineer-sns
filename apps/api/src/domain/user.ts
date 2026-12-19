@@ -1,6 +1,10 @@
-import type { AccountId } from "./account";
+import { type AccountId, isGuid } from "./account";
 
 export type UserId = string & { readonly __brand: "UserId" };
+
+export const isUserId = (value: unknown): value is UserId => {
+	return isGuid(value);
+};
 
 export const userIdOf = (accountId: AccountId): UserId => {
 	return accountId as string as UserId;
