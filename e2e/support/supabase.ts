@@ -125,6 +125,27 @@ export const createTestUser = async (
 	return user;
 };
 
+const PROFILE_IMAGE_BUCKET = "profile_image";
+const DELETE_CONCURRENCY = 8;
+
+const deleteProfileImages = async (userId: string) => {
+	const objects = await request<{ name: string }[]>(
+		`/storage/v1/object/list/${PROFILE_IMAGE_BUCKET}`,
+		{ method: "POST", body: JSON.stringify({ prefix: userId, limit: 1000 }) },
+	);
+	if (objects.length === 0) {
+		return;
+	}
+	await request(`/storage/v1/object/${PROFILE_IMAGE_BUCKET}`, {
+		method: "DELETE",
+		body: JSON.stringify({
+			prefixes: objects.map((object) => {
+				return `${userId}/${object.name}`;
+			}),
+		}),
+	});
+};
+
 export const deleteTestAccounts = async () => {
 	const targets: { id: string }[] = [];
 	for (let page = 1; ; page++) {
@@ -140,6 +161,14 @@ export const deleteTestAccounts = async () => {
 			break;
 		}
 	}
+	const queue = targets.values();
+	await Promise.all(
+		Array.from({ length: DELETE_CONCURRENCY }, async () => {
+			for (const user of queue) {
+				await deleteProfileImages(user.id);
+			}
+		}),
+	);
 	for (const user of targets) {
 		await request(`/auth/v1/admin/users/${user.id}`, { method: "DELETE" });
 	}
