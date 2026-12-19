@@ -1,4 +1,4 @@
-export type JsonResponse = { ok: boolean; status: number; json: () => Promise<unknown> };
+export type JsonResponse<T = unknown> = { ok: boolean; status: number; json: () => Promise<T> };
 
 export class ApiError extends Error {
 	readonly status: number;
@@ -11,20 +11,23 @@ export class ApiError extends Error {
 }
 
 const toError = async (response: JsonResponse) => {
-	const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
-	if (typeof body?.message === "string") {
+	const body: unknown = await response.json().catch(() => null);
+	if (
+		typeof body === "object" &&
+		body !== null &&
+		"message" in body &&
+		typeof body.message === "string"
+	) {
 		return new ApiError(response.status, body.message);
 	}
 	return new Error(`API がエラーを返しました（${response.status}）。`);
 };
 
-export const parse = async <R extends JsonResponse>(
-	response: R,
-): Promise<Awaited<ReturnType<R["json"]>>> => {
+export const parse = async <T>(response: JsonResponse<T>): Promise<T> => {
 	if (!response.ok) {
 		throw await toError(response);
 	}
-	return (await response.json()) as Awaited<ReturnType<R["json"]>>;
+	return response.json();
 };
 
 export const ensureOk = async (response: JsonResponse): Promise<void> => {
@@ -33,9 +36,7 @@ export const ensureOk = async (response: JsonResponse): Promise<void> => {
 	}
 };
 
-export const parseOrNull = async <R extends JsonResponse>(
-	response: R,
-): Promise<Awaited<ReturnType<R["json"]>> | null> => {
+export const parseOrNull = async <T>(response: JsonResponse<T>): Promise<T | null> => {
 	if (response.status === 404) {
 		return null;
 	}

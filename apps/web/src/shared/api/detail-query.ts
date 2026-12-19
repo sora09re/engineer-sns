@@ -3,17 +3,12 @@ import { notFound, rootRouteId } from "@tanstack/react-router";
 
 import { type JsonResponse, parseOrNull } from "./response";
 
-interface DetailQueryOptions<R extends JsonResponse> {
+interface DetailQueryOptions<Data> {
 	queryKey: (id: string) => readonly unknown[];
-	request: (id: string) => Promise<R>;
+	request: (id: string) => Promise<JsonResponse<Data>>;
 }
 
-export const defineDetailQuery = <R extends JsonResponse>({
-	queryKey,
-	request,
-}: DetailQueryOptions<R>) => {
-	type Data = Awaited<ReturnType<R["json"]>>;
-
+export const defineDetailQuery = <Data>({ queryKey, request }: DetailQueryOptions<Data>) => {
 	const query = (id: string) => {
 		return queryOptions({
 			queryKey: queryKey(id),

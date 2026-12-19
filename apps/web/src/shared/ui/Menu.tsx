@@ -18,7 +18,7 @@ interface MenuProps {
 
 const moveFocus = (menu: HTMLElement | null, step: number) => {
 	const items = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-	const index = items.indexOf(document.activeElement as HTMLElement);
+	const index = items.findIndex((item) => item === document.activeElement);
 	const next = index === -1 ? (step > 0 ? 0 : items.length - 1) : index + step;
 	items.at(next % items.length)?.focus();
 };
@@ -32,22 +32,20 @@ export const Menu = ({ label, trigger, items, className = "relative" }: MenuProp
 	const close = useCallback(() => {
 		setOpened(false);
 	}, []);
-	useDismiss(opened, close, root);
+	useDismiss(opened, close, root, triggerRef);
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-			event.preventDefault();
-			if (!opened) {
-				setOpened(true);
-				requestAnimationFrame(() => moveFocus(menu.current, 1));
-				return;
-			}
-			moveFocus(menu.current, event.key === "ArrowDown" ? 1 : -1);
+		const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+		if (step === 0) {
+			return;
 		}
-		if (event.key === "Escape" && opened) {
-			setOpened(false);
-			triggerRef.current?.focus();
+		event.preventDefault();
+		if (!opened) {
+			setOpened(true);
+			requestAnimationFrame(() => moveFocus(menu.current, step));
+			return;
 		}
+		moveFocus(menu.current, step);
 	};
 
 	return (

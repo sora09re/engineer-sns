@@ -36,6 +36,7 @@ const show = (data: NotificationData) => {
 	const id = data.id ?? `notification-${nextId++}`;
 	const notification = { ...data, id };
 	clearTimeout(timers.get(id));
+	timers.delete(id);
 	const exists = shown.some((item) => item.id === id);
 	publish(
 		exists ? shown.map((item) => (item.id === id ? notification : item)) : [...shown, notification],
@@ -96,6 +97,7 @@ const Notification = ({ notification }: { notification: Shown }) => {
 	return (
 		<div
 			role="alert"
+			aria-live={color === "red" ? "assertive" : "polite"}
 			className="pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-sm border border-border bg-surface py-2.5 pr-2.5 pl-5.5 shadow-md"
 		>
 			{loading ? (

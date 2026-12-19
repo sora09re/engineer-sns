@@ -11,15 +11,17 @@ interface PopoverProps {
 export const Popover = ({ label, trigger, children }: PopoverProps) => {
 	const [opened, setOpened] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
+	const triggerRef = useRef<HTMLButtonElement>(null);
 	const id = useId();
 	const close = useCallback(() => {
 		setOpened(false);
 	}, []);
-	useDismiss(opened, close, root);
+	useDismiss(opened, close, root, triggerRef);
 
 	return (
 		<div ref={root} className="relative">
 			<button
+				ref={triggerRef}
 				type="button"
 				aria-label={label}
 				aria-expanded={opened}

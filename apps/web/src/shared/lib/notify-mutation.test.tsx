@@ -48,6 +48,7 @@ describe("notifyMutation", () => {
 		const pending = await findNotification("投稿中...");
 		expect(pending).toHaveTextContent("しばらくお待ちください。");
 		expect(within(pending).queryByRole("button")).toBeNull();
+		expect(pending).toHaveAttribute("aria-live", "polite");
 
 		await act(async () => {
 			resolve();
@@ -56,6 +57,7 @@ describe("notifyMutation", () => {
 		expect(await result).toBe(true);
 		const done = await findNotification("投稿に成功しました！");
 		expect(within(done).getByText("成功")).toBeVisible();
+		expect(done).toHaveAttribute("aria-live", "polite");
 		expect(screen.queryByText("投稿中...")).not.toBeInTheDocument();
 	});
 
@@ -126,6 +128,7 @@ describe("notifyMutation", () => {
 		expect(result).toBe(false);
 		const failed = await findNotification("そのユーザー名はすでに使われています。");
 		expect(within(failed).getByText("エラー")).toBeVisible();
+		expect(failed).toHaveAttribute("aria-live", "assertive");
 		expect(screen.queryByText("更新中...")).not.toBeInTheDocument();
 	});
 
