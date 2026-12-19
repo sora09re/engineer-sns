@@ -3,6 +3,7 @@ import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import { expect, test } from "vite-plus/test";
 
 import * as schema from "../infrastructure/db/schema";
+import { handledConstraintNames } from "../infrastructure/repositories/constraint-errors";
 import { withRollback } from "./db";
 
 type Column = { table: string; name: string; type: string; notNull: boolean };
@@ -34,5 +35,19 @@ test("schema.ts の列が、マイグレーションを適用した DB の publi
 		`);
 
 		expect(declared.toSorted(byTableAndName)).toEqual([...actual].toSorted(byTableAndName));
+	});
+});
+
+test("constraint-errors.ts が扱う制約が、マイグレーションを適用した DB の public にある", async () => {
+	await withRollback(async (db) => {
+		const rows = await db.execute<{ name: string }>(sql`
+			select con.conname as name
+			from pg_constraint con
+			join pg_namespace ns on ns.oid = con.connamespace
+			where ns.nspname = 'public'
+		`);
+		const actual = new Set(rows.map((row) => row.name));
+
+		expect(handledConstraintNames.filter((name) => !actual.has(name))).toEqual([]);
 	});
 });

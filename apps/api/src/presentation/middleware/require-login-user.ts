@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
 
-import { ForbiddenError, notRegisteredMessage } from "../../application/errors";
+import { ApplicationError, notRegisteredMessage } from "../../application/errors";
 import type { UserId } from "../../domain/user";
 import type { AccountEnv } from "./require-account";
 
@@ -10,7 +10,7 @@ type LoginUserEnv = {
 
 export const requireLoginUser = createMiddleware<LoginUserEnv>(async (c, next) => {
 	if (!c.var.loginUser) {
-		throw new ForbiddenError(notRegisteredMessage);
+		throw new ApplicationError("forbidden", notRegisteredMessage);
 	}
 	c.set("loginUserId", c.var.loginUser.id);
 	await next();

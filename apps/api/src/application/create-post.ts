@@ -1,6 +1,6 @@
 import type { UserId } from "../domain/user";
 import { type PostId, isValidPostContent } from "../domain/post";
-import { emptyPostContentMessage, ValidationError } from "./errors";
+import { ApplicationError, emptyPostContentMessage } from "./errors";
 import type { PostRepository } from "./ports";
 import { type PostView, viewPost } from "./post-view";
 
@@ -11,7 +11,7 @@ export const createPost = (deps: { posts: PostRepository }) => {
 		parentPostId?: PostId;
 	}): Promise<PostView> => {
 		if (!isValidPostContent(input.content)) {
-			throw new ValidationError(emptyPostContentMessage);
+			throw new ApplicationError("validation", emptyPostContentMessage);
 		}
 		const post = await deps.posts.create({
 			authorId: input.loginUserId,

@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { ValidationError } from "../application/errors";
 import { parseUserValues } from "../application/parse-user-values";
 import type { ProfileImageStorage } from "../application/ports";
 
@@ -9,6 +8,10 @@ const uploadedUrl = "https://storage.example.com/profile_image/me.png";
 const storage: ProfileImageStorage = {
 	createUploadTarget: async () => ({ uploadUrl: uploadedUrl, publicUrl: uploadedUrl }),
 	isPublicUrl: (url) => url === uploadedUrl,
+};
+
+const validationError = (message: string) => {
+	return expect.objectContaining({ kind: "validation", message });
 };
 
 const values = {
@@ -39,7 +42,7 @@ describe("ユーザーの値の検証", () => {
 	test("自己紹介は空白を落とす前の長さで数える", () => {
 		expect(() => {
 			return parseUserValues(storage, { ...values, bio: ` ${"あ".repeat(160)}` });
-		}).toThrow(new ValidationError("自己紹介は160文字以内で入力してください。"));
+		}).toThrow(validationError("自己紹介は160文字以内で入力してください。"));
 	});
 
 	test("160文字ちょうどの自己紹介は通る", () => {
@@ -55,7 +58,7 @@ describe("ユーザーの値の検証", () => {
 				profileImageUrl: " https://example.com/me.png",
 			});
 		}).toThrow(
-			new ValidationError(
+			validationError(
 				"プロフィール画像は、アップロードした画像か GitHub のアイコンにしてください。",
 			),
 		);
