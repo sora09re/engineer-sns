@@ -8,7 +8,7 @@ import {
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { queryKeys } from "@/shared/api";
+import { type PostView, queryKeys } from "@/shared/api";
 import { findNotification, makePost, renderWithApp, server } from "@/shared/testing";
 
 import { PostActionsButtonGroup } from "./PostActionsButtonGroup";
@@ -19,7 +19,7 @@ const post = makePost({ commentCount: 3 });
 
 let fetched = false;
 
-const StalledRefetch = () => {
+const StalledRefetch = ({ post }: { post: PostView }) => {
 	useQuery({
 		queryKey: queryKeys.posts.detail(post.id),
 		queryFn: () => {
@@ -33,15 +33,15 @@ const StalledRefetch = () => {
 	return null;
 };
 
-const setup = () => {
+const setup = (target: PostView = post) => {
 	fetched = false;
 	const router = createRouter({
 		routeTree: createRootRoute({
 			component: () => {
 				return (
 					<>
-						<StalledRefetch />
-						<PostActionsButtonGroup post={post} />
+						<StalledRefetch post={target} />
+						<PostActionsButtonGroup post={target} />
 					</>
 				);
 			},
@@ -84,5 +84,32 @@ describe("PostActionsButtonGroup", () => {
 		const like = screen.getByRole("button", { name: "いいね" });
 		expect(like).toHaveAttribute("aria-pressed", "false");
 		expect(like.textContent).toBe("0");
+	});
+
+	it("いいね済みで「いいねを取り消す」を押すと、応答を待たずに戻して数を 1 減らし、取り消しを送る", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = setup(makePost({ isLiked: true, likeCount: 1 }));
+
+		await user.click(await screen.findByRole("button", { name: "いいねを取り消す" }));
+
+		const like = await screen.findByRole("button", { name: "いいね" });
+		expect(like).toHaveAttribute("aria-pressed", "false");
+		expect(like.textContent).toBe("0");
+		await waitFor(() => {
+			expect(server.requests).toEqual([{ method: "DELETE", path: `/api/posts/${post.id}/like` }]);
+		});
+	});
+
+	it("送っているあいだにもう一度押しても、送るのは 1 回だけ", async () => {
+		server.respond = () => new Promise<Response>(() => {});
+		const { user } = setup();
+
+		await user.click(await screen.findByRole("button", { name: "いいね" }));
+		await user.click(await screen.findByRole("button", { name: "いいねを取り消す" }));
+
+		await waitFor(() => expect(server.requests).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(server.requests).toEqual([{ method: "PUT", path: `/api/posts/${post.id}/like` }]);
+		expect(screen.getByRole("button", { name: "いいねを取り消す" }).textContent).toBe("1");
 	});
 });
