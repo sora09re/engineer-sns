@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 export const useDebouncedCallback = <A extends unknown[]>(
 	callback: (...args: A) => void,
@@ -9,13 +9,18 @@ export const useDebouncedCallback = <A extends unknown[]>(
 	useEffect(() => {
 		latest.current = callback;
 	});
-	useEffect(() => {
-		return () => {
-			clearTimeout(timer.current);
-		};
-	}, []);
-	return (...args: A) => {
+	const cancel = useCallback(() => {
 		clearTimeout(timer.current);
-		timer.current = setTimeout(() => latest.current(...args), delay);
-	};
+	}, []);
+	useEffect(() => cancel, [cancel]);
+	const run = useCallback(
+		(...args: A) => {
+			clearTimeout(timer.current);
+			timer.current = setTimeout(() => {
+				latest.current(...args);
+			}, delay);
+		},
+		[delay],
+	);
+	return useMemo(() => ({ run, cancel }), [run, cancel]);
 };
