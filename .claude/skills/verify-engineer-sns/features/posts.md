@@ -10,7 +10,7 @@
 - `post-code`: ` ```ts ` のコードブロックがハイライトされて表示される。
 - `post-like`: いいねを付けて外せ、数が再読み込み後も残る。
 - `post-comment`: 投稿の詳細でコメントし、コメント一覧とホームのコメント数に出る。
-- `post-delete`: 投稿メニューの `削除` で、タイムラインまたは詳細から消える。詳細で消すと前のページ（無ければホーム）に戻る。
+- `post-delete`: 投稿メニューの `削除` から確認の `削除する` を押すと、タイムラインまたは詳細から消える。詳細で消すと前のページ（無ければホーム）に戻る。
 - `comment-delete`: 詳細でコメントを消しても詳細に留まる。
 
 ## How to get to it (user POV)
@@ -34,8 +34,8 @@ Preconditions:
 - **コード（`post-code`）。** 本文に `` `${content}\n```ts\nconst answer: number = 42;\n``` `` を入れて投稿。`postCard(page, content).locator("pre")` が `const answer: number = 42;` を含み、中の `span` が 2 つ以上（ハイライトされている）。
 - **いいね（`post-like`）。** カードの `getByRole("button", { name: "いいね", exact: true })` を押す。ボタンの名前が `いいねを取り消す`、テキストが `1`。`page.reload()` 後も `1`。もう一度押すと名前が `いいね`、テキストが `0`。DB は `selectRows("likes", "post_id=eq.<id>")`。
 - **コメント（`post-comment`）。** カードの本文 `postCard(page, content).getByText(content).click()` で詳細へ（URL `/posts/<uuid>`、タイトル `投稿 | Engineer-SNS`）。`getByPlaceholder("コメント").fill(comment)`、`getByRole("button", { name: "コメントする" }).click()`。通知 `コメントに成功しました！` と `postCard(page, comment)`。`page.goto("/")` でホームのカードの `getByRole("link", { name: "コメント" })` が `1`。DB はコメントが `posts` の行で `parent_post_id` が親の ID。
-- **投稿の削除（`post-delete`）。** カードの `getByRole("button", { name: "投稿メニュー" }).click()`、`page.getByRole("menuitem", { name: "削除" }).click()`。通知 `削除しました。`、`postCard(page, content)` が 0 件。詳細で消したときはタイトルが `ホーム | Engineer-SNS` に戻る。DB の行が無い。
-- **コメントの削除（`comment-delete`）。** 詳細でコメントのカードの `投稿メニュー` → `削除`。コメントのカードが消え、タイトルは `投稿 | Engineer-SNS` のまま、親のカードは残る。
+- **投稿の削除（`post-delete`）。** カードの `getByRole("button", { name: "投稿メニュー" }).click()`、`page.getByRole("menuitem", { name: "削除" }).click()`。確認のモーダル `投稿を削除しますか？` が開くので `page.getByRole("button", { name: "削除する" }).click()`。通知 `削除しました。`、`postCard(page, content)` が 0 件。詳細で消したときはタイトルが `ホーム | Engineer-SNS` に戻る。DB の行が無い。
+- **コメントの削除（`comment-delete`）。** 詳細でコメントのカードの `投稿メニュー` → `削除` → モーダル `投稿を削除しますか？` の `削除する`。コメントのカードが消え、タイトルは `投稿 | Engineer-SNS` のまま、親のカードは残る。
 - **証拠。** 各操作の前後で `evidence.step`、DB の行を `evidence.note`。
 
 ## Gotchas
