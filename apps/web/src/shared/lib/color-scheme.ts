@@ -1,10 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { createSignal } from "solid-js";
 
 export type ColorScheme = "auto" | "light" | "dark";
 
 const storageKey = "mantine-color-scheme-value";
 const darkQuery = "(prefers-color-scheme: dark)";
-const listeners = new Set<() => void>();
 
 let unsaved: ColorScheme | null = null;
 
@@ -20,6 +19,8 @@ const stored = (): ColorScheme => {
 	}
 };
 
+const [colorScheme, setStoredColorScheme] = createSignal(stored());
+
 const apply = (scheme: ColorScheme) => {
 	const dark = scheme === "auto" ? window.matchMedia(darkQuery).matches : scheme === "dark";
 	document.documentElement.setAttribute("data-color-scheme", dark ? "dark" : "light");
@@ -33,7 +34,7 @@ export const setColorScheme = (scheme: ColorScheme) => {
 		unsaved = scheme;
 	}
 	apply(scheme);
-	listeners.forEach((listener) => listener());
+	setStoredColorScheme(scheme);
 };
 
 export const watchColorScheme = () => {
@@ -46,13 +47,6 @@ export const watchColorScheme = () => {
 	};
 };
 
-const subscribe = (listener: () => void) => {
-	listeners.add(listener);
-	return () => {
-		listeners.delete(listener);
-	};
-};
-
 export const useColorScheme = () => {
-	return useSyncExternalStore(subscribe, stored);
+	return colorScheme;
 };

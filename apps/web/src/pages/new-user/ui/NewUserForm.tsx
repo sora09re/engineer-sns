@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
 
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useCreateCurrentUser } from "../api/useCreateCurrentUser";
@@ -9,7 +9,7 @@ interface NewUserFormProps {
 	account: Account;
 }
 
-export const NewUserForm = ({ account }: NewUserFormProps) => {
+export const NewUserForm = (props: NewUserFormProps) => {
 	const navigate = useNavigate();
 	const createUser = useCreateCurrentUser();
 
@@ -21,17 +21,17 @@ export const NewUserForm = ({ account }: NewUserFormProps) => {
 	};
 
 	return (
-		<div className="mx-auto max-w-[400px] p-5">
-			<div className="p-4">
-				<h1 className="text-center text-lg leading-[1.45] font-bold">ユーザー新規登録</h1>
-				<div className="mt-[15px]">
+		<div class="mx-auto max-w-[400px] p-5">
+			<div class="p-4">
+				<h1 class="text-center text-lg leading-[1.45] font-bold">ユーザー新規登録</h1>
+				<div class="mt-[15px]">
 					<UserValuesForm
 						initialValues={{
 							bio: null,
-							email: account.email ?? "",
+							email: props.account.email ?? "",
 							location: null,
-							name: account.name ?? "",
-							profileImageUrl: account.avatarUrl ?? null,
+							name: props.account.name ?? "",
+							profileImageUrl: props.account.avatarUrl ?? null,
 							username: "",
 							website: null,
 						}}

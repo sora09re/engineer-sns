@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/solid-router";
 
 import { FollowButton } from "@/features/toggle-follow";
 import type { UserView } from "@/shared/api";
@@ -9,33 +9,33 @@ type UserItemProps = {
 	user: UserView;
 };
 
-export const UserItem = ({ user }: UserItemProps) => {
+export const UserItem = (props: UserItemProps) => {
 	const navigate = useNavigate();
 
 	return (
 		<div
-			className="w-full cursor-pointer border-b border-border p-4"
+			class="w-full cursor-pointer border-b border-border p-4"
 			onClick={(event) => {
 				if (isCardClick(event)) {
-					void navigate({ to: "/profile/$userId", params: { userId: user.id } });
+					void navigate({ to: "/profile/$userId", params: { userId: props.user.id } });
 				}
 			}}
 		>
-			<div className="flex gap-4">
-				<Link to="/profile/$userId" params={{ userId: user.id }} className="flex self-start">
-					<Avatar src={user.profileImageUrl} alt="プロフィール画像" />
+			<div class="flex gap-4">
+				<Link to="/profile/$userId" params={{ userId: props.user.id }} class="flex self-start">
+					<Avatar src={props.user.profileImageUrl} alt="プロフィール画像" />
 				</Link>
-				<div className="w-full">
-					<div className="flex justify-between">
+				<div class="w-full">
+					<div class="flex justify-between">
 						<div>
-							<Link to="/profile/$userId" params={{ userId: user.id }}>
-								<span className="block font-bold text-bright">{user.name}</span>
+							<Link to="/profile/$userId" params={{ userId: props.user.id }}>
+								<span class="block font-bold text-bright">{props.user.name}</span>
 							</Link>
-							<p className="text-dimmed">@{user.username}</p>
+							<p class="text-dimmed">@{props.user.username}</p>
 						</div>
-						<FollowButton user={user} />
+						<FollowButton user={props.user} />
 					</div>
-					<p>{user.bio}</p>
+					<p>{props.user.bio}</p>
 				</div>
 			</div>
 		</div>

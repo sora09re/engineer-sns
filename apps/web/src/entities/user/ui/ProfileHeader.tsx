@@ -1,35 +1,39 @@
-import { IconLink, IconMapPinPin } from "@tabler/icons-react";
+import { Show } from "solid-js";
 
 import type { UserProfile } from "@/shared/api";
-import { Avatar } from "@/shared/ui";
+import { Avatar, IconLink, IconMapPinPin } from "@/shared/ui";
 
 interface ProfileHeaderProps {
 	user: UserProfile;
 }
 
-export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
+export const ProfileHeader = (props: ProfileHeaderProps) => {
 	return (
 		<>
-			<div className="flex justify-center">
-				<Avatar src={user.profileImageUrl} alt="プロフィール画像" size={120} />
+			<div class="flex justify-center">
+				<Avatar src={props.user.profileImageUrl} alt="プロフィール画像" size={120} />
 			</div>
-			<p className="mt-4 text-center text-xl font-bold">{user.name}</p>
-			<p className="text-center text-dimmed">@{user.username}</p>
-			{user.bio && <p className="mt-4 text-center">{user.bio}</p>}
-			{user.location && (
-				<div className="mt-3 flex items-center justify-center gap-2.5">
+			<p class="mt-4 text-center text-xl font-bold">{props.user.name}</p>
+			<p class="text-center text-dimmed">@{props.user.username}</p>
+			<Show when={props.user.bio}>
+				<p class="mt-4 text-center">{props.user.bio}</p>
+			</Show>
+			<Show when={props.user.location}>
+				<div class="mt-3 flex items-center justify-center gap-2.5">
 					<IconMapPinPin size="1.2rem" />
-					<span className="text-dimmed">{user.location}</span>
+					<span class="text-dimmed">{props.user.location}</span>
 				</div>
-			)}
-			{user.website && (
-				<div className="mt-3 flex items-center justify-center gap-2.5">
-					<IconLink size="1.2rem" />
-					<a href={user.website} className="text-link underline">
-						{user.website}
-					</a>
-				</div>
-			)}
+			</Show>
+			<Show when={props.user.website}>
+				{(website) => (
+					<div class="mt-3 flex items-center justify-center gap-2.5">
+						<IconLink size="1.2rem" />
+						<a href={website()} class="text-link underline">
+							{website()}
+						</a>
+					</div>
+				)}
+			</Show>
 		</>
 	);
 };

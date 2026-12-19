@@ -1,4 +1,5 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
+import { Show } from "solid-js";
 
 import { isCardClick } from "@/shared/lib";
 import { PostActionMenu } from "./PostActionMenu";
@@ -11,20 +12,22 @@ interface PostProps {
 	onDeleted?: () => void;
 }
 
-export const Post = ({ post, onDeleted }: PostProps) => {
+export const Post = (props: PostProps) => {
 	const navigate = useNavigate();
 
 	return (
 		<article
-			className="relative w-full cursor-pointer border-b border-border p-4"
+			class="relative w-full cursor-pointer border-b border-border p-4"
 			onClick={(event) => {
 				if (isCardClick(event)) {
-					void navigate({ to: "/posts/$postId", params: { postId: post.id } });
+					void navigate({ to: "/posts/$postId", params: { postId: props.post.id } });
 				}
 			}}
 		>
-			{post.canDelete && <PostActionMenu postId={post.id} onDeleted={onDeleted} />}
-			<PostBody post={post} footer={<PostActionsButtonGroup post={post} />} />
+			<Show when={props.post.canDelete}>
+				<PostActionMenu postId={props.post.id} onDeleted={props.onDeleted} />
+			</Show>
+			<PostBody post={props.post} footer={<PostActionsButtonGroup post={props.post} />} />
 		</article>
 	);
 };

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { CallbackErrorPage } from "@/pages/auth-callback";
 
@@ -18,6 +18,6 @@ export const Route = createFileRoute("/auth/callback")({
 });
 
 function RouteComponent() {
-	const { error_description } = Route.useSearch();
-	return <CallbackErrorPage errorDescription={error_description} />;
+	const search = Route.useSearch();
+	return <CallbackErrorPage errorDescription={search().error_description} />;
 }

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { commentsQuery, postDetail } from "@/entities/post";
 import { PostDetailPage } from "@/pages/post-detail";
@@ -16,6 +16,6 @@ export const Route = createFileRoute("/_authed/posts/$postId")({
 });
 
 function RouteComponent() {
-	const { postId } = Route.useParams();
-	return <PostDetailPage postId={postId} />;
+	const params = Route.useParams();
+	return <PostDetailPage postId={params().postId} />;
 }

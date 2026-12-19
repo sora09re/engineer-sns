@@ -1,8 +1,6 @@
-import type { MouseEvent } from "react";
-
 const controls = "a, button, [role='button'], pre, dialog, [role='menu']";
 
-export const isCardClick = (event: MouseEvent<HTMLElement>) => {
+export const isCardClick = (event: MouseEvent & { currentTarget: HTMLElement }) => {
 	const target = event.target;
 	if (!(target instanceof Element)) {
 		return false;

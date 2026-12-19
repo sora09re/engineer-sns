@@ -2,8 +2,9 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"lib": ["dom", "dom.iterable", "esnext"],
-		"types": ["vite/client", "vitest/globals", "react-syntax-highlighter"],
-		"jsx": "react-jsx",
+		"types": ["vite/client", "vitest/globals"],
+		"jsx": "preserve",
+		"jsxImportSource": "@solidjs/web",
 		"paths": {
 			"@/*": ["./src/*"]
 		}

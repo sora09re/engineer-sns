@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/solid-router";
 
 import { requireSession } from "../session";
 import { Sidebar, sideBarWidthBase } from "@/widgets/sidebar";
@@ -12,9 +12,9 @@ export const Route = createFileRoute("/_authed")({
 
 function AuthedLayout() {
 	return (
-		<div className="flex">
+		<div class="flex">
 			<Sidebar />
-			<main className="w-full" style={{ marginLeft: sideBarWidthBase }}>
+			<main class="w-full" style={{ "margin-left": `${sideBarWidthBase}px` }}>
 				<Outlet />
 			</main>
 		</div>

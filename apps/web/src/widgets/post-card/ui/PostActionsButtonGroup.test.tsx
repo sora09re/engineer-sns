@@ -1,11 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/solid-query";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRouter,
 	RouterProvider,
-} from "@tanstack/react-router";
-import { screen, waitFor } from "@testing-library/react";
+} from "@tanstack/solid-router";
+import { screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { type PostView, queryKeys } from "@/shared/api";
@@ -19,17 +19,17 @@ const post = makePost({ commentCount: 3 });
 
 let fetched = false;
 
-const StalledRefetch = ({ post }: { post: PostView }) => {
-	useQuery({
-		queryKey: queryKeys.posts.detail(post.id),
+const StalledRefetch = (props: { post: PostView }) => {
+	useQuery(() => ({
+		queryKey: queryKeys.posts.detail(props.post.id),
 		queryFn: () => {
 			if (fetched) {
 				return new Promise<never>(() => {});
 			}
 			fetched = true;
-			return post;
+			return props.post;
 		},
-	});
+	}));
 	return null;
 };
 
@@ -48,7 +48,7 @@ const setup = (target: PostView = post) => {
 		}),
 		history: createMemoryHistory({ initialEntries: ["/"] }),
 	});
-	return renderWithApp(<RouterProvider router={router} />);
+	return renderWithApp(() => <RouterProvider router={router} />);
 };
 
 describe("PostActionsButtonGroup", () => {

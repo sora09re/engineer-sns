@@ -29,7 +29,7 @@ If any of these files changed, inspect the diff before trusting a pass and updat
 ## Properties verified
 
 1. **`NoDuplicateInTimeline`**: The timeline cache never contains the same post ID twice.
-   - Harm if broken: A created post appears duplicated in `TimelinePage` and triggers duplicate React `key={post.id}` collisions.
+   - Harm if broken: A created post appears twice in `TimelinePage`.
 2. **`NoLostCreatedPost`**: Once all in-flight post creations and timeline fetches settle, every post saved on the server is present in the timeline cache.
    - Harm if broken: A post the user just created disappears from their timeline.
 3. **`SettledOrderMatchesServer`**: Once all in-flight operations settle, the timeline cache matches the server's post order (`cache = db`).

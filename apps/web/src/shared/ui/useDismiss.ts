@@ -1,24 +1,24 @@
-import { type RefObject, useEffect } from "react";
+import { type Accessor, createEffect } from "solid-js";
 
 export const useDismiss = (
-	opened: boolean,
+	opened: Accessor<boolean>,
 	close: () => void,
-	root: RefObject<HTMLElement | null>,
-	trigger: RefObject<HTMLElement | null>,
+	root: () => HTMLElement | undefined,
+	trigger: () => HTMLElement | undefined,
 ) => {
-	useEffect(() => {
-		if (!opened) {
+	createEffect(opened, (isOpened) => {
+		if (!isOpened) {
 			return;
 		}
 		const onPointerDown = (event: PointerEvent) => {
-			if (!(event.target instanceof Node) || !root.current?.contains(event.target)) {
+			if (!(event.target instanceof Node) || !root()?.contains(event.target)) {
 				close();
 			}
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
 				close();
-				trigger.current?.focus();
+				trigger()?.focus();
 			}
 		};
 		document.addEventListener("pointerdown", onPointerDown);
@@ -27,5 +27,5 @@ export const useDismiss = (
 			document.removeEventListener("pointerdown", onPointerDown);
 			document.removeEventListener("keydown", onKeyDown);
 		};
-	}, [opened, close, root, trigger]);
+	});
 };

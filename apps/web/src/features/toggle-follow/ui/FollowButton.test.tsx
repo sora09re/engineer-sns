@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@solidjs/testing-library";
+import { useQuery } from "@tanstack/solid-query";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { queryKeys, type UserView } from "@/shared/api";
@@ -15,12 +16,18 @@ const noContent = () => {
 	return new Response(null, { status: 204 });
 };
 
-const button = (relation: UserView["relation"]) => {
-	return <FollowButton user={{ id: userId, relation }} />;
-};
-
-const setup = (relation: UserView["relation"]) => {
-	return renderWithApp(button(relation));
+const setup = (initial: UserView["relation"]) => {
+	const [relation, setRelation] = createSignal(initial);
+	const rendered = renderWithApp(() => (
+		<FollowButton user={{ id: userId, relation: relation() }} />
+	));
+	return {
+		...rendered,
+		relate: (next: UserView["relation"]) => {
+			setRelation(next);
+			flush();
+		},
+	};
 };
 
 describe("FollowButton", () => {
@@ -63,14 +70,14 @@ describe("FollowButton", () => {
 
 	it("ホバーして解除し、ホバーせずにフォローし直すと「フォロー中」を出す", async () => {
 		server.respond = noContent;
-		const { user, rerender } = setup("following");
+		const { user, relate } = setup("following");
 		const following = screen.getByRole("button");
 
 		await user.hover(following);
 		await user.click(following);
-		rerender(button("notFollowing"));
+		relate("notFollowing");
 		await user.unhover(screen.getByRole("button", { name: "フォロー" }));
-		rerender(button("following"));
+		relate("following");
 
 		expect(screen.getByRole("button")).toHaveTextContent("フォロー中");
 	});
@@ -99,7 +106,7 @@ describe("FollowButton", () => {
 	it("フォローできなかったら、取り直しを待たずに知らせて、また押せるようにする", async () => {
 		let fetched = false;
 		const StalledRefetch = () => {
-			useQuery({
+			useQuery(() => ({
 				queryKey: queryKeys.users.profile(userId),
 				queryFn: () => {
 					if (fetched) {
@@ -108,16 +115,16 @@ describe("FollowButton", () => {
 					fetched = true;
 					return null;
 				},
-			});
+			}));
 			return null;
 		};
 		server.respond = () => Response.json({ message: "フォローできません。" }, { status: 500 });
-		const { user } = renderWithApp(
+		const { user } = renderWithApp(() => (
 			<>
 				<StalledRefetch />
-				{button("notFollowing")}
-			</>,
-		);
+				<FollowButton user={{ id: userId, relation: "notFollowing" }} />
+			</>
+		));
 		await waitFor(() => expect(fetched).toBe(true));
 
 		await user.click(screen.getByRole("button", { name: "フォロー" }));

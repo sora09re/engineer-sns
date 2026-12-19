@@ -1,26 +1,28 @@
-import SyntaxHighlighter from "react-syntax-highlighter/dist/esm/light";
-import bash from "react-syntax-highlighter/dist/esm/languages/hljs/bash";
-import c from "react-syntax-highlighter/dist/esm/languages/hljs/c";
-import cpp from "react-syntax-highlighter/dist/esm/languages/hljs/cpp";
-import css from "react-syntax-highlighter/dist/esm/languages/hljs/css";
-import diff from "react-syntax-highlighter/dist/esm/languages/hljs/diff";
-import dockerfile from "react-syntax-highlighter/dist/esm/languages/hljs/dockerfile";
-import go from "react-syntax-highlighter/dist/esm/languages/hljs/go";
-import java from "react-syntax-highlighter/dist/esm/languages/hljs/java";
-import javascript from "react-syntax-highlighter/dist/esm/languages/hljs/javascript";
-import json from "react-syntax-highlighter/dist/esm/languages/hljs/json";
-import markdown from "react-syntax-highlighter/dist/esm/languages/hljs/markdown";
-import php from "react-syntax-highlighter/dist/esm/languages/hljs/php";
-import plaintext from "react-syntax-highlighter/dist/esm/languages/hljs/plaintext";
-import python from "react-syntax-highlighter/dist/esm/languages/hljs/python";
-import ruby from "react-syntax-highlighter/dist/esm/languages/hljs/ruby";
-import rust from "react-syntax-highlighter/dist/esm/languages/hljs/rust";
-import shell from "react-syntax-highlighter/dist/esm/languages/hljs/shell";
-import sql from "react-syntax-highlighter/dist/esm/languages/hljs/sql";
-import typescript from "react-syntax-highlighter/dist/esm/languages/hljs/typescript";
-import xml from "react-syntax-highlighter/dist/esm/languages/hljs/xml";
-import yaml from "react-syntax-highlighter/dist/esm/languages/hljs/yaml";
-import monokaiSublime from "react-syntax-highlighter/dist/esm/styles/hljs/monokai-sublime";
+import "highlight.js/styles/monokai-sublime.css";
+
+import hljs from "highlight.js/lib/core";
+import bash from "highlight.js/lib/languages/bash";
+import c from "highlight.js/lib/languages/c";
+import cpp from "highlight.js/lib/languages/cpp";
+import css from "highlight.js/lib/languages/css";
+import diff from "highlight.js/lib/languages/diff";
+import dockerfile from "highlight.js/lib/languages/dockerfile";
+import go from "highlight.js/lib/languages/go";
+import java from "highlight.js/lib/languages/java";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import markdown from "highlight.js/lib/languages/markdown";
+import php from "highlight.js/lib/languages/php";
+import plaintext from "highlight.js/lib/languages/plaintext";
+import python from "highlight.js/lib/languages/python";
+import ruby from "highlight.js/lib/languages/ruby";
+import rust from "highlight.js/lib/languages/rust";
+import shell from "highlight.js/lib/languages/shell";
+import sql from "highlight.js/lib/languages/sql";
+import typescript from "highlight.js/lib/languages/typescript";
+import xml from "highlight.js/lib/languages/xml";
+import yaml from "highlight.js/lib/languages/yaml";
+import { Show } from "solid-js";
 
 import { CopyButton } from "@/shared/ui";
 
@@ -51,27 +53,38 @@ const registeredLanguages = {
 } as const;
 
 for (const [name, language] of Object.entries(registeredLanguages)) {
-	SyntaxHighlighter.registerLanguage(name, language);
+	hljs.registerLanguage(name, language);
 }
 
-type ContentPartProps = {
-	part: ParsedContent;
+const highlight = (code: string, language: string | null) => {
+	const known = language !== null && hljs.getLanguage(language) ? language : "plaintext";
+	return hljs.highlight(code, { language: known }).value;
 };
 
-export const ContentPart: React.FC<ContentPartProps> = ({ part }) => {
-	if (part.type === "code") {
-		const value = part.content.replace(/^(?:[ \t]*\r?\n)+/, "").replace(/\s+$/, "");
-		return (
-			<div className="relative my-4 cursor-auto">
-				<div className="absolute top-2.5 right-2.5">
-					<CopyButton value={value} />
-				</div>
-				<SyntaxHighlighter language={part.language ?? "plaintext"} style={monokaiSublime}>
-					{value}
-				</SyntaxHighlighter>
-			</div>
-		);
-	}
+type CodePart = Extract<ParsedContent, { type: "code" }>;
 
-	return <p style={{ whiteSpace: "pre-wrap" }}>{part.content.trim()}</p>;
+const CodeBlock = (props: { part: CodePart }) => {
+	const value = () => props.part.content.replace(/^(?:[ \t]*\r?\n)+/, "").replace(/\s+$/, "");
+	return (
+		<div class="relative my-4 cursor-auto">
+			<div class="absolute top-2.5 right-2.5">
+				<CopyButton value={value()} />
+			</div>
+			<pre class="hljs block overflow-x-auto p-[0.5em]">
+				<code innerHTML={highlight(value(), props.part.language)} />
+			</pre>
+		</div>
+	);
+};
+
+export const ContentPart = (props: { part: ParsedContent }) => {
+	const code = () => (props.part.type === "code" ? props.part : undefined);
+	return (
+		<Show
+			when={code()}
+			fallback={<p style={{ "white-space": "pre-wrap" }}>{props.part.content.trim()}</p>}
+		>
+			{(part) => <CodeBlock part={part()} />}
+		</Show>
+	);
 };

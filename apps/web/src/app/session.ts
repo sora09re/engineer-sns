@@ -1,5 +1,5 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { redirect } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/solid-query";
+import { redirect } from "@tanstack/solid-router";
 
 import { type Account, getSignedInAccount } from "@/entities/account";
 import { currentUserQuery } from "@/entities/user";

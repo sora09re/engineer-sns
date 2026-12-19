@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createSignal, Show } from "solid-js";
 
 import type { UserView } from "@/shared/api";
 import { notifyMutation } from "@/shared/lib";
@@ -10,37 +10,36 @@ interface FollowButtonProps {
 	user: Pick<UserView, "id" | "relation">;
 }
 
-export const FollowButton = ({ user }: FollowButtonProps) => {
-	const [hovered, setHovered] = useState(false);
+export const FollowButton = (props: FollowButtonProps) => {
+	const [hovered, setHovered] = createSignal(false);
 	const toggleFollow = useToggleFollow();
 
-	if (user.relation !== "following" && user.relation !== "notFollowing") {
-		return null;
-	}
-
-	const follow = user.relation === "notFollowing";
-	const label = follow ? "フォロー" : hovered ? "フォロー解除" : "フォロー中";
+	const relation = () => props.user.relation;
+	const follow = () => relation() === "notFollowing";
+	const label = () => (follow() ? "フォロー" : hovered() ? "フォロー解除" : "フォロー中");
 
 	return (
-		<Button
-			variant={follow ? "filled" : "dark-outline"}
-			className={
-				follow
-					? undefined
-					: "hover:not-disabled:border-danger hover:not-disabled:bg-body hover:not-disabled:text-danger"
-			}
-			loading={toggleFollow.isPending}
-			onMouseEnter={() => setHovered(true)}
-			onMouseLeave={() => setHovered(false)}
-			onClick={() => {
-				void notifyMutation(
-					toggleFollow,
-					{ follow, userId: user.id },
-					{ label: follow ? "フォロー" : "フォロー解除", report: "failure" },
-				);
-			}}
-		>
-			{label}
-		</Button>
+		<Show when={relation() === "following" || relation() === "notFollowing"}>
+			<Button
+				variant={follow() ? "filled" : "dark-outline"}
+				class={
+					follow()
+						? undefined
+						: "hover:not-disabled:border-danger hover:not-disabled:bg-body hover:not-disabled:text-danger"
+				}
+				loading={toggleFollow.isPending}
+				onMouseEnter={() => setHovered(true)}
+				onMouseLeave={() => setHovered(false)}
+				onClick={() => {
+					void notifyMutation(
+						toggleFollow,
+						{ follow: follow(), userId: props.user.id },
+						{ label: follow() ? "フォロー" : "フォロー解除", report: "failure" },
+					);
+				}}
+			>
+				{label()}
+			</Button>
+		</Show>
 	);
 };

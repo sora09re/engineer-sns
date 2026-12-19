@@ -2,7 +2,6 @@ packages:
   - apps/*
   - packages/*
 overrides:
-  "@types/react": 19.3.0
   vite@*: "catalog:"
   vitest@*: "catalog:"
   typed-rest-client>qs: ^6.16.1
@@ -20,9 +19,11 @@ peerDependencyRules:
 allowBuilds:
   esbuild: false
 permissions:
-  "@tanstack/react-router":
+  "@tanstack/solid-router":
     skills: false
   "@tanstack/router-plugin":
+    skills: false
+  solid-js:
     skills: false
   e2e:
     skills: false

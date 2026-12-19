@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { userPostsQuery } from "@/entities/post";
 import { userProfileDetail } from "@/entities/user";
@@ -17,6 +17,6 @@ export const Route = createFileRoute("/_authed/profile/$userId/")({
 });
 
 function RouteComponent() {
-	const { userId } = Route.useParams();
-	return <ProfilePage userId={userId} />;
+	const params = Route.useParams();
+	return <ProfilePage userId={params().userId} />;
 }

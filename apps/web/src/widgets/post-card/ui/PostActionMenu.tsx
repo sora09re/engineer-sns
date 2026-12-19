@@ -1,8 +1,7 @@
-import { IconDots, IconTrash } from "@tabler/icons-react";
-import { useState } from "react";
+import { createSignal, onCleanup, onFlush } from "solid-js";
 
-import { notifyMutation, useIsMounted } from "@/shared/lib";
-import { Button, Menu, Modal } from "@/shared/ui";
+import { notifyMutation } from "@/shared/lib";
+import { Button, IconDots, IconTrash, Menu, Modal } from "@/shared/ui";
 
 import { useDeletePost } from "../api/useDeletePost";
 
@@ -11,17 +10,20 @@ interface PostActionMenuProps {
 	onDeleted?: () => void;
 }
 
-export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
-	const [confirming, setConfirming] = useState(false);
+export const PostActionMenu = (props: PostActionMenuProps) => {
+	const [confirming, setConfirming] = createSignal(false);
 	const removePost = useDeletePost();
-	const isMounted = useIsMounted();
+	let mounted = true;
+	onCleanup(() => {
+		mounted = false;
+	});
 
 	const deletePost = async () => {
 		const notice = { label: "削除", success: "削除しました。" };
-		const deleted = await notifyMutation(removePost, postId, notice);
-		setConfirming(false);
-		if (deleted && isMounted()) {
-			onDeleted?.();
+		const deleted = await notifyMutation(removePost, props.postId, notice);
+		onFlush(() => setConfirming(false));
+		if (deleted && mounted) {
+			props.onDeleted?.();
 		}
 	};
 
@@ -35,20 +37,20 @@ export const PostActionMenu = ({ postId, onDeleted }: PostActionMenuProps) => {
 		<>
 			<Menu
 				label="投稿メニュー"
-				className="absolute top-2.5 right-5"
+				class="absolute top-2.5 right-5"
 				trigger={<IconDots />}
 				items={[
 					{
 						label: "削除",
-						icon: <IconTrash size={14} />,
+						icon: () => <IconTrash size={14} />,
 						danger: true,
 						onClick: () => setConfirming(true),
 					},
 				]}
 			/>
-			<Modal opened={confirming} onClose={cancel} title="投稿を削除しますか？" centered>
-				<p className="text-sm">削除した投稿は元に戻せません。</p>
-				<div className="mt-4 flex justify-end gap-4">
+			<Modal opened={confirming()} onClose={cancel} title="投稿を削除しますか？" centered>
+				<p class="text-sm">削除した投稿は元に戻せません。</p>
+				<div class="mt-4 flex justify-end gap-4">
 					<Button variant="default" disabled={removePost.isPending} onClick={cancel}>
 						キャンセル
 					</Button>

@@ -1,13 +1,19 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
+import { flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { CopyButton } from "./CopyButton";
 
 const click = async () => {
-	await act(async () => {
-		fireEvent.click(screen.getByRole("button"));
-	});
+	fireEvent.click(screen.getByRole("button"));
+	await Promise.resolve();
+	flush();
+};
+
+const advance = (ms: number) => {
+	vi.advanceTimersByTime(ms);
+	flush();
 };
 
 describe("CopyButton", () => {
@@ -23,48 +29,38 @@ describe("CopyButton", () => {
 
 	it("コピーすると 2 秒だけ Copied を見せる", async () => {
 		const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
-		render(<CopyButton value="npm i" />);
+		render(() => <CopyButton value="npm i" />);
 
 		await click();
 
 		expect(writeText).toHaveBeenCalledWith("npm i");
 		expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
-		act(() => {
-			vi.advanceTimersByTime(2000);
-		});
+		advance(2000);
 		expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
 	});
 
 	it("続けてコピーすると、2 秒を数え直す", async () => {
 		vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
-		render(<CopyButton value="npm i" />);
+		render(() => <CopyButton value="npm i" />);
 
 		await click();
-		act(() => {
-			vi.advanceTimersByTime(1500);
-		});
+		advance(1500);
 		await click();
-		act(() => {
-			vi.advanceTimersByTime(1500);
-		});
+		advance(1500);
 
 		expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
-		act(() => {
-			vi.advanceTimersByTime(500);
-		});
+		advance(500);
 		expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
 	});
 
 	it("書き込めなければ、失敗を見せる", async () => {
 		vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
-		render(<CopyButton value="npm i" />);
+		render(() => <CopyButton value="npm i" />);
 
 		await click();
 
 		expect(screen.getByRole("button", { name: "Copy failed" })).toBeInTheDocument();
-		act(() => {
-			vi.advanceTimersByTime(2000);
-		});
+		advance(2000);
 		expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
 	});
 });

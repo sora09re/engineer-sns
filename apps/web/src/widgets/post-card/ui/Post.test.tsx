@@ -3,8 +3,8 @@ import {
 	createRootRoute,
 	createRouter,
 	RouterProvider,
-} from "@tanstack/react-router";
-import { screen, waitFor, within } from "@testing-library/react";
+} from "@tanstack/solid-router";
+import { screen, waitFor, within } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { makePost, renderWithApp } from "@/shared/testing";
@@ -20,7 +20,7 @@ const setup = () => {
 		routeTree: createRootRoute({ component: () => <Post post={post} /> }),
 		history: createMemoryHistory({ initialEntries: ["/"] }),
 	});
-	return { router, ...renderWithApp(<RouterProvider router={router} />) };
+	return { router, ...renderWithApp(() => <RouterProvider router={router} />) };
 };
 
 describe("Post", () => {

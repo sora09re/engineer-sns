@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/solid-router";
 
 import { SignInPage } from "@/pages/sign-in";
 import { pageTitle } from "@/shared/lib";

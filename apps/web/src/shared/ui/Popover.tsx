@@ -1,44 +1,54 @@
-import { type ReactNode, useCallback, useId, useRef, useState } from "react";
+import type { JSX } from "@solidjs/web";
+import { createSignal, createUniqueId, Show } from "solid-js";
 
 import { useDismiss } from "./useDismiss";
 
 interface PopoverProps {
 	label: string;
-	trigger: ReactNode;
-	children: ReactNode;
+	trigger: JSX.Element;
+	children: JSX.Element;
 }
 
-export const Popover = ({ label, trigger, children }: PopoverProps) => {
-	const [opened, setOpened] = useState(false);
-	const root = useRef<HTMLDivElement>(null);
-	const triggerRef = useRef<HTMLButtonElement>(null);
-	const id = useId();
-	const close = useCallback(() => {
-		setOpened(false);
-	}, []);
-	useDismiss(opened, close, root, triggerRef);
+export const Popover = (props: PopoverProps) => {
+	const [opened, setOpened] = createSignal(false);
+	let root!: HTMLDivElement;
+	let trigger!: HTMLButtonElement;
+	const id = createUniqueId();
+	useDismiss(
+		opened,
+		() => setOpened(false),
+		() => root,
+		() => trigger,
+	);
 
 	return (
-		<div ref={root} className="relative">
+		<div
+			ref={(element) => {
+				root = element;
+			}}
+			class="relative"
+		>
 			<button
-				ref={triggerRef}
+				ref={(element) => {
+					trigger = element;
+				}}
 				type="button"
-				aria-label={label}
-				aria-expanded={opened}
-				aria-controls={opened ? id : undefined}
-				className="block cursor-pointer text-left"
+				aria-label={props.label}
+				aria-expanded={opened() ? "true" : "false"}
+				aria-controls={opened() ? id : undefined}
+				class="block cursor-pointer text-left"
 				onClick={() => setOpened((prev) => !prev)}
 			>
-				{trigger}
+				{props.trigger}
 			</button>
-			{opened && (
+			<Show when={opened()}>
 				<div
 					id={id}
-					className="absolute bottom-full left-0 z-10 mb-2 w-60 rounded-sm border border-border bg-surface px-4 py-3 shadow-md"
+					class="absolute bottom-full left-0 z-10 mb-2 w-60 rounded-sm border border-border bg-surface px-4 py-3 shadow-md"
 				>
-					{children}
+					{props.children}
 				</div>
-			)}
+			</Show>
 		</div>
 	);
 };

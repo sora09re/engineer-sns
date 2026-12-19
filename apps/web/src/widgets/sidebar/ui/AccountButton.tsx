@@ -7,21 +7,21 @@ interface AccountButtonProps {
 	currentUser: Pick<LoginUser, "name" | "username" | "profileImageUrl">;
 }
 
-export const AccountButton = ({ currentUser }: AccountButtonProps) => {
+export const AccountButton = (props: AccountButtonProps) => {
 	return (
 		<Popover
 			label="アカウントメニュー"
 			trigger={
-				<span className="flex items-center gap-4">
-					<Avatar src={currentUser.profileImageUrl} size={40} />
+				<span class="flex items-center gap-4">
+					<Avatar src={props.currentUser.profileImageUrl} size={40} />
 					<span>
-						<span className="block">{currentUser.name}</span>
-						<span className="block text-xs text-dimmed">@{currentUser.username}</span>
+						<span class="block">{props.currentUser.name}</span>
+						<span class="block text-xs text-dimmed">@{props.currentUser.username}</span>
 					</span>
 				</span>
 			}
 		>
-			<p className="mb-2.5 text-xs text-dimmed">テーマ</p>
+			<p class="mb-2.5 text-xs text-dimmed">テーマ</p>
 			<ColorSchemeControl />
 		</Popover>
 	);

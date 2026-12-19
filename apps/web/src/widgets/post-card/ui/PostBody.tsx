@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import { Link } from "@tanstack/solid-router";
+import { For } from "solid-js";
 
 import { ContentPart, parseContent } from "@/entities/post";
 import type { PostView } from "@/shared/api";
@@ -7,32 +8,30 @@ import { Avatar, DateFormat } from "@/shared/ui";
 
 interface PostBodyProps {
 	post: Pick<PostView, "author" | "content" | "createdAt">;
-	footer: ReactNode;
+	footer: JSX.Element;
 }
 
-export const PostBody = ({ post, footer }: PostBodyProps) => {
-	const parsedContent = parseContent(post.content);
-
+export const PostBody = (props: PostBodyProps) => {
 	return (
-		<div className="flex items-start gap-4">
-			<Link to="/profile/$userId" params={{ userId: post.author.id }} className="flex">
-				<Avatar src={post.author.profileImageUrl} alt="投稿したユーザーのプロフィール画像" />
+		<div class="flex items-start gap-4">
+			<Link to="/profile/$userId" params={{ userId: props.post.author.id }} class="flex">
+				<Avatar src={props.post.author.profileImageUrl} alt="投稿したユーザーのプロフィール画像" />
 			</Link>
-			<div className="min-w-0">
-				<div className="flex flex-wrap items-center gap-2.5">
-					<Link to="/profile/$userId" params={{ userId: post.author.id }}>
-						<span className="block font-bold text-bright">{post.author.name}</span>
+			<div class="min-w-0">
+				<div class="flex flex-wrap items-center gap-2.5">
+					<Link to="/profile/$userId" params={{ userId: props.post.author.id }}>
+						<span class="block font-bold text-bright">{props.post.author.name}</span>
 					</Link>
-					<span className="text-dimmed">@{post.author.username}</span>
-					<span className="text-dimmed">
-						<DateFormat date={post.createdAt} />
+					<span class="text-dimmed">@{props.post.author.username}</span>
+					<span class="text-dimmed">
+						<DateFormat date={props.post.createdAt} />
 					</span>
 				</div>
-				{parsedContent.map((part) => {
-					return <ContentPart key={part.offset} part={part} />;
-				})}
-				<div className="h-4" />
-				{footer}
+				<For each={parseContent(props.post.content)} keyed={(part) => part.offset}>
+					{(part) => <ContentPart part={part()} />}
+				</For>
+				<div class="h-4" />
+				{props.footer}
 			</div>
 		</div>
 	);

@@ -1,12 +1,12 @@
-import { QueryClient, QueryClientProvider, useSuspenseQuery } from "@tanstack/react-query";
+import { render, screen } from "@solidjs/testing-library";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/solid-query";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRoute,
 	createRouter,
 	RouterProvider,
-} from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
+} from "@tanstack/solid-router";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -17,7 +17,7 @@ const setup = (failure: Error) => {
 	let failing = true;
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	const Page = () => {
-		const { data } = useSuspenseQuery({
+		const query = useQuery(() => ({
 			queryKey: ["item"],
 			queryFn: async () => {
 				if (failing) {
@@ -25,8 +25,9 @@ const setup = (failure: Error) => {
 				}
 				return "取れたデータ";
 			},
-		});
-		return <p>{data}</p>;
+			throwOnError: true,
+		}));
+		return <p>{query.data}</p>;
 	};
 	const rootRoute = createRootRoute();
 	const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Page });
@@ -37,11 +38,11 @@ const setup = (failure: Error) => {
 	});
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	vi.spyOn(console, "warn").mockImplementation(() => {});
-	render(
+	render(() => (
 		<QueryClientProvider client={queryClient}>
 			<RouterProvider router={router} />
-		</QueryClientProvider>,
-	);
+		</QueryClientProvider>
+	));
 	return {
 		recover: () => {
 			failing = false;

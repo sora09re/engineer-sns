@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { setColorScheme, useColorScheme, watchColorScheme } from "./color-scheme";
@@ -151,22 +151,24 @@ describe("useColorScheme", () => {
 	it("ストレージを読み書きできなくても、選んだテーマを当てて画面に返す", () => {
 		blockStorage("getItem");
 		blockStorage("setItem");
-		const { result } = renderHook(() => useColorScheme());
-		expect(result.current).toBe("auto");
+		const scheme = useColorScheme();
+		expect(scheme()).toBe("auto");
 
-		act(() => setColorScheme("dark"));
+		setColorScheme("dark");
+		flush();
 
-		expect(result.current).toBe("dark");
+		expect(scheme()).toBe("dark");
 		expect(appliedColorScheme()).toBe("dark");
 	});
 
 	it("書き込みだけ失敗しても、古い保存値でなく選んだテーマを返す", () => {
 		window.localStorage.setItem(storageKey, "light");
 		blockStorage("setItem");
-		const { result } = renderHook(() => useColorScheme());
+		const scheme = useColorScheme();
 
-		act(() => setColorScheme("dark"));
+		setColorScheme("dark");
+		flush();
 
-		expect(result.current).toBe("dark");
+		expect(scheme()).toBe("dark");
 	});
 });

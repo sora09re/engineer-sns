@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { PostView } from "@/shared/api";
@@ -15,7 +15,7 @@ const created = (parentPostId: PostView["parentPostId"] = null) => {
 };
 
 const setup = (props: Parameters<typeof NewPostForm>[0]) => {
-	return renderWithApp(<NewPostForm {...props} />);
+	return renderWithApp(() => <NewPostForm {...props} />);
 };
 
 describe("NewPostForm", () => {
@@ -140,8 +140,8 @@ describe("NewPostForm", () => {
 		await waitFor(() => expect(server.requests).toHaveLength(1));
 
 		await findNotification("投稿中...");
-		rerender(null);
-		rerender(<NewPostForm onPosted={second} />);
+		rerender(() => null);
+		rerender(() => <NewPostForm onPosted={second} />);
 		await user.type(screen.getByPlaceholderText("今どうしてる？"), "新しい本文");
 		respond(created());
 

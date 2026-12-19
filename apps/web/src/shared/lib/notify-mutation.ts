@@ -1,5 +1,4 @@
-import { IconCheck } from "@tabler/icons-react";
-
+import { IconCheck } from "../ui/icons";
 import { ApiError } from "../api/response";
 import { errorNotification } from "./error-notification";
 import { notifications } from "./notifications";
@@ -11,19 +10,19 @@ export interface MutationNotice {
 }
 
 interface Mutation<V> {
-	mutateAsync: (variables: V) => Promise<unknown>;
+	mutate: (variables: V) => Promise<unknown>;
 }
 
 const failure = (error: unknown, label: string) => {
 	return errorNotification(error instanceof ApiError ? error.message : `${label}に失敗しました。`);
 };
 
-export const notifyMutation = async <V,>(
+export const notifyMutation = async <V>(
 	mutation: Mutation<V>,
 	variables: V,
 	{ label, success = `${label}に成功しました！`, report = "all" }: MutationNotice,
 ): Promise<boolean> => {
-	const result = mutation.mutateAsync(variables);
+	const result = mutation.mutate(variables);
 	if (report === "all") {
 		notifications.promise(result, {
 			loading: {
@@ -35,7 +34,7 @@ export const notifyMutation = async <V,>(
 			success: {
 				autoClose: 2000,
 				color: "green",
-				icon: <IconCheck size="1rem" />,
+				icon: IconCheck,
 				message: success,
 				title: "成功",
 			},

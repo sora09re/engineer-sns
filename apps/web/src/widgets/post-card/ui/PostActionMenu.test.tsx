@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { findNotification, renderWithApp, server } from "@/shared/testing";
@@ -19,7 +19,7 @@ describe("PostActionMenu", () => {
 	it("メニューの「削除」だけでは消さず、確認で「削除する」を押すと消す", async () => {
 		server.respond = () => new Response(null, { status: 204 });
 		const onDeleted = vi.fn();
-		const { user } = renderWithApp(<PostActionMenu postId={postId} onDeleted={onDeleted} />);
+		const { user } = renderWithApp(() => <PostActionMenu postId={postId} onDeleted={onDeleted} />);
 
 		const dialog = await openConfirm(user);
 		expect(server.requests).toEqual([]);
@@ -32,7 +32,7 @@ describe("PostActionMenu", () => {
 	});
 
 	it("キーボードだけでメニューを開き、削除の確認まで進める", async () => {
-		const { user } = renderWithApp(<PostActionMenu postId={postId} />);
+		const { user } = renderWithApp(() => <PostActionMenu postId={postId} />);
 
 		await user.tab();
 		expect(screen.getByRole("button", { name: "投稿メニュー" })).toHaveFocus();
@@ -46,7 +46,7 @@ describe("PostActionMenu", () => {
 
 	it("確認で「キャンセル」を押すと消さない", async () => {
 		const onDeleted = vi.fn();
-		const { user } = renderWithApp(<PostActionMenu postId={postId} onDeleted={onDeleted} />);
+		const { user } = renderWithApp(() => <PostActionMenu postId={postId} onDeleted={onDeleted} />);
 
 		const dialog = await openConfirm(user);
 		await user.click(within(dialog).getByRole("button", { name: "キャンセル" }));
@@ -59,7 +59,7 @@ describe("PostActionMenu", () => {
 	it("サーバーが消せなかったら、消えたことにしない", async () => {
 		server.respond = () => Response.json({ message: "削除できません。" }, { status: 403 });
 		const onDeleted = vi.fn();
-		const { user } = renderWithApp(<PostActionMenu postId={postId} onDeleted={onDeleted} />);
+		const { user } = renderWithApp(() => <PostActionMenu postId={postId} onDeleted={onDeleted} />);
 
 		const dialog = await openConfirm(user);
 		await user.click(within(dialog).getByRole("button", { name: "削除する" }));
@@ -71,7 +71,7 @@ describe("PostActionMenu", () => {
 
 	it("消しているあいだは確認を開いたままにし、もう一度は消せず、閉じられない", async () => {
 		server.respond = () => new Promise<Response>(() => {});
-		const { user } = renderWithApp(<PostActionMenu postId={postId} />);
+		const { user } = renderWithApp(() => <PostActionMenu postId={postId} />);
 
 		const dialog = await openConfirm(user);
 		const confirm = within(dialog).getByRole("button", { name: "削除する" });
@@ -94,14 +94,14 @@ describe("PostActionMenu", () => {
 			});
 		};
 		const onDeleted = vi.fn();
-		const { user, rerender } = renderWithApp(
-			<PostActionMenu postId={postId} onDeleted={onDeleted} />,
-		);
+		const { user, rerender } = renderWithApp(() => (
+			<PostActionMenu postId={postId} onDeleted={onDeleted} />
+		));
 
 		const dialog = await openConfirm(user);
 		await user.click(within(dialog).getByRole("button", { name: "削除する" }));
 		await waitFor(() => expect(server.requests).toHaveLength(1));
-		rerender(null);
+		rerender(() => null);
 		respond(new Response(null, { status: 204 }));
 
 		expect(await findNotification("削除しました。")).toBeVisible();

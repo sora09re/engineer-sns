@@ -1,18 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 
 import { Tabs } from "./Tabs";
 
 const Controlled = () => {
-	const [value, setValue] = useState<"posts" | "users">("posts");
+	const [value, setValue] = createSignal<"posts" | "users">("posts");
 	return (
 		<Tabs
-			value={value}
+			value={value()}
 			onChange={setValue}
 			tabs={[
-				{ value: "posts", label: "投稿", panel: <p>投稿の一覧</p> },
-				{ value: "users", label: "ユーザー", panel: <p>ユーザーの一覧</p> },
+				{ value: "posts", label: "投稿", panel: () => <p>投稿の一覧</p> },
+				{ value: "users", label: "ユーザー", panel: () => <p>ユーザーの一覧</p> },
 			]}
 		/>
 	);
@@ -20,7 +20,7 @@ const Controlled = () => {
 
 describe("Tabs", () => {
 	it("選ばれたタブだけが、表示中のパネルを指す", () => {
-		render(<Controlled />);
+		render(() => <Controlled />);
 
 		const panel = screen.getByRole("tabpanel", { name: "投稿" });
 		expect(screen.getByRole("tab", { name: "投稿" })).toHaveAttribute("aria-controls", panel.id);
@@ -28,11 +28,12 @@ describe("Tabs", () => {
 	});
 
 	it("→ で次のタブを選んでフォーカスし、既定の動きを止める", () => {
-		render(<Controlled />);
+		render(() => <Controlled />);
 		const posts = screen.getByRole("tab", { name: "投稿" });
 		posts.focus();
 
 		const notPrevented = fireEvent.keyDown(posts, { key: "ArrowRight" });
+		flush();
 
 		expect(notPrevented).toBe(false);
 		const users = screen.getByRole("tab", { name: "ユーザー" });
@@ -42,7 +43,7 @@ describe("Tabs", () => {
 	});
 
 	it("← は先頭から最後のタブに回る", () => {
-		render(<Controlled />);
+		render(() => <Controlled />);
 		const posts = screen.getByRole("tab", { name: "投稿" });
 		posts.focus();
 

@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { JSX } from "@solidjs/web";
+import { omit, Show } from "solid-js";
 
 import { Loader } from "./Loader";
 
@@ -18,44 +19,45 @@ const variants: Record<Variant, string> = {
 	default: "border-input-border bg-surface text-text hover:bg-hover",
 };
 
-export const buttonClass = ({ variant = "filled", fullWidth = false }: ButtonStyle = {}) => {
+export const buttonClass = (style: ButtonStyle = {}) => {
 	return [
 		"relative inline-flex h-9 cursor-pointer items-center border justify-center gap-2 rounded-sm px-[18px] text-sm leading-none font-semibold no-underline select-none active:translate-y-px",
 		"disabled:cursor-not-allowed disabled:active:translate-y-0 [&:disabled:not([data-loading])]:border-transparent [&:disabled:not([data-loading])]:bg-disabled [&:disabled:not([data-loading])]:text-disabled-text",
-		variants[variant],
-		fullWidth ? "w-full" : "",
-	].join(" ");
+		variants[style.variant ?? "filled"],
+		{ "w-full": style.fullWidth ?? false },
+	];
 };
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyle {
+interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyle {
 	loading?: boolean;
 }
 
-export const Button = ({
-	variant,
-	fullWidth,
-	loading = false,
-	disabled,
-	className = "",
-	children,
-	type = "button",
-	...props
-}: ButtonProps) => {
+export const Button = (props: ButtonProps) => {
+	const rest = omit(
+		props,
+		"variant",
+		"fullWidth",
+		"loading",
+		"disabled",
+		"class",
+		"children",
+		"type",
+	);
 	return (
 		<button
-			type={type}
-			className={`${buttonClass({ variant, fullWidth })} ${className}`}
-			disabled={disabled || loading}
-			data-loading={loading || undefined}
-			{...props}
+			type={props.type ?? "button"}
+			class={[buttonClass({ variant: props.variant, fullWidth: props.fullWidth }), props.class]}
+			disabled={props.disabled || props.loading}
+			data-loading={props.loading || undefined}
+			{...rest}
 		>
-			{loading && (
-				<span className="absolute inset-0 flex items-center justify-center">
-					<Loader size="sm" className="text-inherit!" />
+			<Show when={props.loading}>
+				<span class="absolute inset-0 flex items-center justify-center">
+					<Loader size="sm" class="text-inherit!" />
 				</span>
-			)}
-			<span className={`inline-flex items-center gap-2 ${loading ? "invisible" : ""}`}>
-				{children}
+			</Show>
+			<span class={["inline-flex items-center gap-2", { invisible: props.loading }]}>
+				{props.children}
 			</span>
 		</button>
 	);

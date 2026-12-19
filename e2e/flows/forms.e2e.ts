@@ -169,6 +169,7 @@ test("コメントフォームは空白だけでは送れず、Enter は改行�
 	const main = screen.getByRole("main");
 	await main.getByPlaceholder("今どうしてる？").fill(content);
 	await main.getByRole("button", "投稿する").click();
+	await expect(notification(screen, "投稿に成功しました！")).toBeVisible();
 	await postCard(screen, content).getByText(content).click();
 	await expect(browser).toHaveTitle("投稿 | Engineer-SNS");
 

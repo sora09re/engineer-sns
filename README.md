@@ -19,7 +19,7 @@ https://engineer-sns.vercel.app/
 
 # 使用技術 / ツール
 
-- React + Vite (Vite+)
+- Solid 2 + Vite (Vite+)
 - TanStack Router / TanStack Query
 - TypeScript
 - Tailwind CSS
@@ -32,7 +32,7 @@ pnpm workspace のモノレポ。
 
 | ディレクトリ      | 内容                                                               |
 | ----------------- | ------------------------------------------------------------------ |
-| `apps/web`        | SPA（React + Vite）                                                |
+| `apps/web`        | SPA（Solid 2 + Vite）                                              |
 | `apps/api`        | API サーバー（Hono）。本番は Vercel Functions で `/api/*` を受ける |
 | `packages/shared` | FE と BE で共有する入力のルール                                    |
 | `api/`            | Vercel Functions の入口（`apps/api` を公開するだけ）               |

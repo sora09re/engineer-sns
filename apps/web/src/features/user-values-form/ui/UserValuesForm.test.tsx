@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
@@ -32,15 +32,15 @@ const setup = (
 	props: { initialValues?: UserValues; withEmail?: boolean; applyAccept?: boolean } = {},
 ) => {
 	const onSubmit = vi.fn();
-	render(
+	render(() => (
 		<UserValuesForm
 			initialValues={props.initialValues ?? blank}
 			withEmail={props.withEmail ?? true}
 			submitLabel="送信"
 			isSubmitting={false}
 			onSubmit={onSubmit}
-		/>,
-	);
+		/>
+	));
 	return {
 		onSubmit,
 		submit: screen.getByRole("button", { name: "送信" }),

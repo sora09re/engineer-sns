@@ -1,9 +1,5 @@
-import {
-	type InputHTMLAttributes,
-	type ReactNode,
-	type TextareaHTMLAttributes,
-	useId,
-} from "react";
+import type { JSX } from "@solidjs/web";
+import { createUniqueId, omit, Show } from "solid-js";
 
 const control =
 	"block w-full rounded-sm border border-input-border bg-surface px-3 dark:bg-dark-6 text-sm text-text outline-none placeholder:text-input-placeholder focus:border-primary";
@@ -13,74 +9,68 @@ interface FieldProps {
 	withAsterisk?: boolean;
 }
 
-const Label = ({ id, label, withAsterisk }: FieldProps & { id: string }) => {
-	if (!label) {
-		return null;
-	}
+const Label = (props: FieldProps & { id: string }) => {
 	return (
-		<label htmlFor={id} className="inline-block text-sm leading-[1.55] font-medium text-label">
-			{label}
-			{withAsterisk && (
-				<span className="pl-1 text-danger" aria-hidden>
-					*
-				</span>
-			)}
-		</label>
+		<Show when={props.label}>
+			<label for={props.id} class="inline-block text-sm leading-[1.55] font-medium text-label">
+				{props.label}
+				<Show when={props.withAsterisk}>
+					<span class="pl-1 text-danger" aria-hidden="true">
+						*
+					</span>
+				</Show>
+			</label>
+		</Show>
 	);
 };
 
-interface TextInputProps extends InputHTMLAttributes<HTMLInputElement>, FieldProps {
-	leftSection?: ReactNode;
+interface TextInputProps extends JSX.InputHTMLAttributes<HTMLInputElement>, FieldProps {
+	leftSection?: JSX.Element;
 }
 
-export const TextInput = ({
-	label,
-	withAsterisk,
-	leftSection,
-	className = "",
-	...props
-}: TextInputProps) => {
-	const id = useId();
+export const TextInput = (props: TextInputProps) => {
+	const id = createUniqueId();
+	const rest = omit(props, "label", "withAsterisk", "leftSection", "class");
 	return (
 		<div>
-			<Label id={id} label={label} withAsterisk={withAsterisk} />
-			<div className="relative">
-				{leftSection && (
-					<span className="pointer-events-none absolute inset-y-0 left-0 flex w-9 items-center justify-center text-gray-5">
-						{leftSection}
+			<Label id={id} label={props.label} withAsterisk={props.withAsterisk} />
+			<div class="relative">
+				<Show when={props.leftSection}>
+					<span class="pointer-events-none absolute inset-y-0 left-0 flex w-9 items-center justify-center text-gray-5">
+						{props.leftSection}
 					</span>
-				)}
+				</Show>
 				<input
 					id={id}
-					aria-required={withAsterisk || undefined}
-					className={`${control} h-9 ${leftSection ? "pl-9" : ""} ${className}`}
-					{...props}
+					aria-required={props.withAsterisk ? "true" : undefined}
+					class={[control, "h-9", { "pl-9": !!props.leftSection }, props.class]}
+					{...rest}
 				/>
 			</div>
 		</div>
 	);
 };
 
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {
+interface TextareaProps extends JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {
 	autosize?: boolean;
 }
 
-export const Textarea = ({
-	label,
-	withAsterisk,
-	autosize = false,
-	className = "",
-	...props
-}: TextareaProps) => {
-	const id = useId();
+export const Textarea = (props: TextareaProps) => {
+	const id = createUniqueId();
+	const rest = omit(props, "label", "withAsterisk", "autosize", "class");
 	return (
 		<div>
-			<Label id={id} label={label} withAsterisk={withAsterisk} />
+			<Label id={id} label={props.label} withAsterisk={props.withAsterisk} />
 			<textarea
 				id={id}
-				aria-required={withAsterisk || undefined}
-				className={`${control} resize-none py-[5.5px] leading-[1.55] ${autosize ? "field-sizing-content" : ""} ${className}`}
-				{...props}
+				aria-required={props.withAsterisk ? "true" : undefined}
+				class={[
+					control,
+					"resize-none py-[5.5px] leading-[1.55]",
+					{ "field-sizing-content": props.autosize ?? false },
+					props.class,
+				]}
+				{...rest}
 			/>
 		</div>
 	);
