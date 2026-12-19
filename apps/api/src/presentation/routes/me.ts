@@ -22,7 +22,7 @@ const invalidBodyMessage = "入力の形式が正しくありません。";
 const userValuesBody = jsonBody(userValuesSchema, invalidBodyMessage);
 
 const profileImageBody = jsonBody(
-	z.object({ contentType: z.string(), size: z.number() }),
+	z.object({ contentType: z.string(), size: z.number().int().nonnegative() }),
 	invalidBodyMessage,
 );
 

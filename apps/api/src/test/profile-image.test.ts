@@ -103,20 +103,22 @@ describe("POST /api/me/profile-image", () => {
 		});
 	});
 
-	test.each([{ contentType: "image/png" }, { contentType: "image/png", size: "100" }])(
-		"項目が足りないか型が違えば 422（%j）",
-		async (body) => {
-			await withRollback(async (db) => {
-				const { send } = await setupApp(db);
-				const accountId = await createAccount(db, "new@example.com");
+	test.each([
+		{ contentType: "image/png" },
+		{ contentType: "image/png", size: "100" },
+		{ contentType: "image/png", size: -1 },
+		{ contentType: "image/png", size: 1.5 },
+	])("項目が足りないか型が違えば 422（%j）", async (body) => {
+		await withRollback(async (db) => {
+			const { send } = await setupApp(db);
+			const accountId = await createAccount(db, "new@example.com");
 
-				const res = await send("POST", "/api/me/profile-image", accountId, body);
+			const res = await send("POST", "/api/me/profile-image", accountId, body);
 
-				expect(res.status).toBe(422);
-				expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
-			});
-		},
-	);
+			expect(res.status).toBe(422);
+			expect(await res.json()).toEqual({ message: "入力の形式が正しくありません。" });
+		});
+	});
 });
 
 describe("Storage の profile_image バケット", () => {
