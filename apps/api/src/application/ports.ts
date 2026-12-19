@@ -68,7 +68,7 @@ export type PostRepository = {
 		paging: Paging,
 	) => Promise<Page<PostSummary>>;
 	create: (values: {
-		authorId: UserId;
+		author: User;
 		content: string;
 		parentPostId?: PostId;
 	}) => Promise<PostSummary>;

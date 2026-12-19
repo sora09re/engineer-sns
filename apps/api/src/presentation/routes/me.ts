@@ -41,7 +41,7 @@ export const meRoutes = (useCases: UseCases) => {
 		})
 		.put("/", requireLoginUser, userValuesBody, async (c) => {
 			const user = await useCases.updateLoginUser({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				values: c.req.valid("json"),
 			});
 			return c.json(toLoginUserResponse(user));

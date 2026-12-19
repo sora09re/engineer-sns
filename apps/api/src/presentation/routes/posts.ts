@@ -47,13 +47,13 @@ export const postsRoutes = (useCases: UseCases) => {
 		})
 		.post("/", requireLoginUser, postBody, async (c) => {
 			const { content } = c.req.valid("json");
-			const post = await useCases.createPost({ loginUserId: c.var.loginUserId, content });
+			const post = await useCases.createPost({ author: c.var.loginUser, content });
 			return c.json(toPostResponse(post), 201);
 		})
 		.post("/:postId/comments", requireLoginUser, postIdParam, postBody, async (c) => {
 			const { content } = c.req.valid("json");
 			const comment = await useCases.createPost({
-				loginUserId: c.var.loginUserId,
+				author: c.var.loginUser,
 				content,
 				parentPostId: c.req.valid("param").postId,
 			});
@@ -61,21 +61,21 @@ export const postsRoutes = (useCases: UseCases) => {
 		})
 		.delete("/:postId", requireLoginUser, postIdParam, async (c) => {
 			await useCases.deletePost({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
 		})
 		.put("/:postId/like", requireLoginUser, postIdParam, async (c) => {
 			await useCases.likePost({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
 		})
 		.delete("/:postId/like", requireLoginUser, postIdParam, async (c) => {
 			await useCases.unlikePost({
-				loginUserId: c.var.loginUserId,
+				loginUserId: c.var.loginUser.id,
 				postId: c.req.valid("param").postId,
 			});
 			return c.body(null, 204);
