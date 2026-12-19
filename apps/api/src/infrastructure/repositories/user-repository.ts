@@ -100,7 +100,10 @@ export const createUserRepository = (db: Db): UserRepository => {
 					.values({ ...values, id: userIdOf(accountId) })
 					.returning(),
 			);
-			return user!;
+			if (!user) {
+				throw new Error(`作成したユーザー（${accountId}）が INSERT ... RETURNING で返りません。`);
+			}
+			return user;
 		},
 		update: async (userId, values) => {
 			const [row] = await mapConstraintErrors(

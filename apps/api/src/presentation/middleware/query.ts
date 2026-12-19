@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 
 import type { FollowCursor, PostCursor, UsernameCursor } from "../../application/ports";
-import type { PostId } from "../../domain/post";
+import { isPostId, type PostId } from "../../domain/post";
 
 const separator = "_";
 
@@ -29,8 +29,8 @@ export const encodeUsernameCursor = (cursor: UsernameCursor) => {
 const postCursor = z
 	.string()
 	.transform(splitOnce)
-	.pipe(z.tuple([timestamp, z.guid()]))
-	.transform(([createdAt, id]): PostCursor => ({ createdAt, id: id as PostId }));
+	.pipe(z.tuple([timestamp, z.custom<PostId>(isPostId)]))
+	.transform(([createdAt, id]): PostCursor => ({ createdAt, id }));
 
 const followCursor = z
 	.string()

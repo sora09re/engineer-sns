@@ -15,11 +15,21 @@ export const createProfileImageStorage = ({
 	url,
 	secretKey,
 }: StorageConfig): ProfileImageStorage => {
-	const storageUrl = `${url}/storage/v1`;
+	const storageUrl = new URL("/storage/v1", url).href;
 	const publicPrefix = `${storageUrl}/object/public/${BUCKET}/`;
 	return {
 		isPublicUrl: (value) => {
-			return URL.canParse(value) && new URL(value).href.startsWith(publicPrefix);
+			if (!URL.canParse(value)) {
+				return false;
+			}
+			const { href, origin, pathname } = new URL(value);
+			const objectPath = href.slice(publicPrefix.length);
+			return (
+				href === `${origin}${pathname}` &&
+				href.startsWith(publicPrefix) &&
+				objectPath !== "" &&
+				!objectPath.endsWith("/")
+			);
 		},
 		createUploadTarget: async (path) => {
 			const response = await fetch(`${storageUrl}/object/upload/sign/${BUCKET}/${path}`, {

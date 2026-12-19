@@ -4,13 +4,7 @@ import { canDeletePost, type PostId } from "../domain/post";
 import { parseProfileImage, profileImageExtension } from "../domain/profile-image";
 import type { User, UserId, UserValues } from "../domain/user";
 import { createPost } from "./create-post";
-import {
-	ForbiddenError,
-	NotFoundError,
-	postNotFoundMessage,
-	userNotFoundMessage,
-	ValidationError,
-} from "./errors";
+import { ApplicationError, postNotFoundMessage, userNotFoundMessage } from "./errors";
 import { parseUserValues } from "./parse-user-values";
 import type {
 	FollowCursor,
@@ -54,7 +48,7 @@ export const createUseCases = (ports: Ports) => {
 		getPost: async (input: Viewing<{ postId: PostId }>): Promise<PostView> => {
 			const post = await ports.posts.findSummaryById(input.postId, input.viewerId);
 			if (!post) {
-				throw new NotFoundError(postNotFoundMessage);
+				throw new ApplicationError("notFound", postNotFoundMessage);
 			}
 			return viewPost(input.viewerId)(post);
 		},
@@ -81,10 +75,10 @@ export const createUseCases = (ports: Ports) => {
 		deletePost: async (input: Acting<{ postId: PostId }>): Promise<void> => {
 			const post = await ports.posts.findById(input.postId);
 			if (!post) {
-				throw new NotFoundError(postNotFoundMessage);
+				throw new ApplicationError("notFound", postNotFoundMessage);
 			}
 			if (!canDeletePost(post, input.loginUserId)) {
-				throw new ForbiddenError("この投稿は削除できません。");
+				throw new ApplicationError("forbidden", "この投稿は削除できません。");
 			}
 			await ports.posts.delete(post.id);
 		},
@@ -97,7 +91,7 @@ export const createUseCases = (ports: Ports) => {
 		followUser: async (input: Acting<{ userId: UserId }>): Promise<void> => {
 			const follow = { followerId: input.loginUserId, followeeId: input.userId };
 			if (isSelfFollow(follow)) {
-				throw new ValidationError("自分はフォローできません。");
+				throw new ApplicationError("validation", "自分はフォローできません。");
 			}
 			await ports.follows.add(follow);
 		},
@@ -135,7 +129,7 @@ export const createUseCases = (ports: Ports) => {
 		getUserProfile: async (input: Viewing<{ userId: UserId }>): Promise<UserProfile> => {
 			const profile = await ports.users.findProfile(input.userId);
 			if (!profile) {
-				throw new NotFoundError(userNotFoundMessage);
+				throw new ApplicationError("notFound", userNotFoundMessage);
 			}
 			const view = await viewUser(ports, { viewerId: input.viewerId, user: profile.user });
 			return {
@@ -157,7 +151,7 @@ export const createUseCases = (ports: Ports) => {
 		}): Promise<{ uploadUrl: string; publicUrl: string }> => {
 			const image = parseProfileImage(input);
 			if (!image.ok) {
-				throw new ValidationError(image.error);
+				throw new ApplicationError("validation", image.error);
 			}
 			return ports.storage.createUploadTarget(
 				`${input.accountId}/${crypto.randomUUID()}.${profileImageExtension(image.contentType)}`,

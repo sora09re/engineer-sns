@@ -1,6 +1,6 @@
 import { isGitHubAvatarUrl } from "../domain/profile-image";
 import { findUserValuesError, type UserValues, type ValidUserValues } from "../domain/user";
-import { ValidationError } from "./errors";
+import { ApplicationError } from "./errors";
 import type { ProfileImageStorage } from "./ports";
 
 const optionalText = (value: string | null) => {
@@ -13,7 +13,7 @@ export const parseUserValues = (
 ): ValidUserValues => {
 	const error = findUserValuesError(values);
 	if (error) {
-		throw new ValidationError(error);
+		throw new ApplicationError("validation", error);
 	}
 	const normalized: UserValues = {
 		name: values.name.trim(),
@@ -26,7 +26,8 @@ export const parseUserValues = (
 	};
 	const url = normalized.profileImageUrl;
 	if (url && !storage.isPublicUrl(url) && !isGitHubAvatarUrl(url)) {
-		throw new ValidationError(
+		throw new ApplicationError(
+			"validation",
 			"プロフィール画像は、アップロードした画像か GitHub のアイコンにしてください。",
 		);
 	}
