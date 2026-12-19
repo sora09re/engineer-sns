@@ -1,13 +1,19 @@
+import { useState } from "react";
+
 import { errorNotification, notifications } from "@/shared/lib";
 import { Button, FullScreenCenter } from "@/shared/ui";
 
 import { signInWithGitHub } from "../api/signInWithGitHub";
 
 export const SignInPage = () => {
+	const [isPending, setIsPending] = useState(false);
+
 	const handleSignIn = async () => {
+		setIsPending(true);
 		try {
 			await signInWithGitHub();
 		} catch {
+			setIsPending(false);
 			notifications.show({
 				id: "signin-error",
 				...errorNotification("ログインに失敗しました。"),
@@ -33,7 +39,7 @@ export const SignInPage = () => {
 					<p>ユーザー名：Engineer-1234</p>
 					<p>パスワード：EngineerTestUser1234</p>
 				</div>
-				<Button fullWidth variant="dark-outline" onClick={handleSignIn}>
+				<Button fullWidth variant="dark-outline" loading={isPending} onClick={handleSignIn}>
 					Githubでログイン
 				</Button>
 			</div>

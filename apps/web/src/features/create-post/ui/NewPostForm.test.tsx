@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { PostView } from "@/shared/api";
@@ -75,6 +75,21 @@ describe("NewPostForm", () => {
 				{ method: "POST", path: "/api/posts", body: { content: "こんにちは" } },
 			]);
 			expect(screen.getByPlaceholderText("今どうしてる？")).toHaveValue("");
+		},
+	);
+
+	it.each([{ metaKey: true }, { ctrlKey: true }])(
+		"IME の変換中なら %o の Enter でも送らない",
+		async (modifier) => {
+			const { user } = setup({});
+			const field = screen.getByPlaceholderText("今どうしてる？");
+
+			await user.type(field, "こんにちは");
+			fireEvent.keyDown(field, { key: "Enter", isComposing: true, ...modifier });
+			await new Promise((resolve) => setTimeout(resolve, 50));
+
+			expect(server.requests).toEqual([]);
+			expect(field).toHaveValue("こんにちは");
 		},
 	);
 

@@ -96,12 +96,16 @@ export const UserValuesForm = ({
 		<form
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (valuesError === null) {
+				if (valuesError === null && !isSubmitting) {
 					onSubmit({ imageFile, values });
 				}
 			}}
 			onKeyDown={(event) => {
-				if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+				if (
+					event.key === "Enter" &&
+					!event.nativeEvent.isComposing &&
+					event.target instanceof HTMLInputElement
+				) {
 					setTouched(new Set(textFields));
 				}
 			}}

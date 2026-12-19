@@ -1,6 +1,6 @@
 import { IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { searchPostsQuery } from "@/entities/post";
 import { searchUsersQuery } from "@/entities/user";
@@ -32,7 +32,8 @@ interface SearchPageProps {
 export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: SearchPageProps) => {
 	const [input, setInput] = useState(keyword);
 	const [shownKeyword, setShownKeyword] = useState(keyword);
-	const commitKeyword = useDebouncedCallback((value: string) => {
+	const [externalSync, setExternalSync] = useState(0);
+	const { run: commitKeyword, cancel: cancelKeyword } = useDebouncedCallback((value: string) => {
 		onKeywordChange(value.trim());
 	}, 300);
 
@@ -40,8 +41,15 @@ export const SearchPage = ({ keyword, tab, onKeywordChange, onTabChange }: Searc
 		setShownKeyword(keyword);
 		if (keyword !== input.trim()) {
 			setInput(keyword);
+			setExternalSync((count) => count + 1);
 		}
 	}
+
+	useEffect(() => {
+		if (externalSync > 0) {
+			cancelKeyword();
+		}
+	}, [externalSync, cancelKeyword]);
 
 	const searching = keyword !== "";
 	const options = {
