@@ -1,14 +1,21 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import type { UserValues } from "@/shared/api";
 
 import { UserValuesForm } from "./UserValuesForm";
 
+const { createObjectURL, revokeObjectURL } = URL;
+
 beforeAll(() => {
 	URL.createObjectURL = () => "blob:preview";
 	URL.revokeObjectURL = () => {};
+});
+
+afterAll(() => {
+	URL.createObjectURL = createObjectURL;
+	URL.revokeObjectURL = revokeObjectURL;
 });
 
 const blank: UserValues = {
@@ -73,6 +80,12 @@ describe("UserValuesForm", () => {
 		await user.type(screen.getByLabelText(/^名前/), "{Enter}");
 		expect(onSubmit).not.toHaveBeenCalled();
 		expect(screen.getByRole("alert")).toHaveTextContent("ユーザーネームを入力してください。");
+	});
+
+	it("IME の変換を確定する Enter では、触れていない欄の理由を出さない", () => {
+		setup();
+		fireEvent.keyDown(screen.getByLabelText(/^名前/), { key: "Enter", isComposing: true });
+		expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 	});
 
 	it("メールアドレスの欄を出さないときは、初期値のメールアドレスをそのまま送る", async () => {
