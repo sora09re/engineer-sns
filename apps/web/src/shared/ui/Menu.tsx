@@ -70,6 +70,7 @@ export const Menu = ({ label, trigger, items, className = "relative" }: MenuProp
 					id={menuId}
 					role="menu"
 					aria-label={label}
+					onClick={(event) => event.stopPropagation()}
 					className="absolute top-full -right-5 z-10 mt-1 w-[200px] rounded-sm border border-border bg-surface p-1 shadow-md"
 				>
 					{items.map((item) => {

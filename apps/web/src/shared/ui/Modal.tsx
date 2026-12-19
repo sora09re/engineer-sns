@@ -58,6 +58,7 @@ export const Modal = ({
 				onClose();
 			}}
 			onClick={(event) => {
+				event.stopPropagation();
 				if (event.target === event.currentTarget) {
 					onClose();
 				}
