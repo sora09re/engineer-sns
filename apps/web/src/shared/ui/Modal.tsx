@@ -15,24 +15,25 @@ const CloseIcon = () => {
 	);
 };
 
-interface ModalProps {
+type ModalProps = {
 	opened: boolean;
 	onClose: () => void;
-	title?: string;
 	size?: number;
 	centered?: boolean;
 	children: ReactNode;
-}
+} & ({ title: string; ariaLabel?: never } | { ariaLabel: string; title?: never });
 
 export const Modal = ({
 	opened,
 	onClose,
 	title,
+	ariaLabel,
 	size = 440,
 	centered = false,
 	children,
 }: ModalProps) => {
 	const ref = useRef<HTMLDialogElement>(null);
+	const pressedBackdrop = useRef(false);
 	const titleId = useId();
 
 	useEffect(() => {
@@ -50,16 +51,22 @@ export const Modal = ({
 	return (
 		<dialog
 			ref={ref}
-			aria-labelledby={title ? titleId : undefined}
+			aria-labelledby={title === undefined ? undefined : titleId}
+			aria-label={ariaLabel}
 			className={`m-auto w-[calc(100%-2rem)] rounded-sm bg-surface text-text shadow-[0_1px_3px_rgb(0_0_0/5%),0_36px_28px_-7px_rgb(0_0_0/5%),0_17px_17px_-7px_rgb(0_0_0/4%)] backdrop:bg-black/60 ${centered ? "" : "mt-[5dvh]"}`}
 			style={{ maxWidth: size }}
 			onCancel={(event) => {
 				event.preventDefault();
 				onClose();
 			}}
+			onPointerDown={(event) => {
+				pressedBackdrop.current = event.target === event.currentTarget;
+			}}
 			onClick={(event) => {
 				event.stopPropagation();
-				if (event.target === event.currentTarget) {
+				const fromBackdrop = pressedBackdrop.current;
+				pressedBackdrop.current = false;
+				if (fromBackdrop && event.target === event.currentTarget) {
 					onClose();
 				}
 			}}
@@ -67,7 +74,7 @@ export const Modal = ({
 			{opened && (
 				<>
 					<div className="flex items-center justify-between gap-4 py-4 pr-[11px] pl-4">
-						{title ? (
+						{title !== undefined ? (
 							<h2 id={titleId} className="text-base leading-none font-normal">
 								{title}
 							</h2>

@@ -4,19 +4,21 @@ export const useDismiss = (
 	opened: boolean,
 	close: () => void,
 	root: RefObject<HTMLElement | null>,
+	trigger: RefObject<HTMLElement | null>,
 ) => {
 	useEffect(() => {
 		if (!opened) {
 			return;
 		}
 		const onPointerDown = (event: PointerEvent) => {
-			if (!root.current?.contains(event.target as Node)) {
+			if (!(event.target instanceof Node) || !root.current?.contains(event.target)) {
 				close();
 			}
 		};
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") {
 				close();
+				trigger.current?.focus();
 			}
 		};
 		document.addEventListener("pointerdown", onPointerDown);
@@ -25,5 +27,5 @@ export const useDismiss = (
 			document.removeEventListener("pointerdown", onPointerDown);
 			document.removeEventListener("keydown", onKeyDown);
 		};
-	}, [opened, close, root]);
+	}, [opened, close, root, trigger]);
 };
