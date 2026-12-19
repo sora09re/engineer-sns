@@ -4,5 +4,5 @@ export { isCardClick } from "./isCardClick";
 export { type MutationNotice, notifyMutation } from "./notify-mutation";
 export { publicNotifications as notifications, Notifications } from "./notifications";
 export { pageTitle } from "./title";
-export { useGoBack } from "./useGoBack";
+export { createAppHistory, useGoBack } from "./useGoBack";
 export { useDebouncedCallback } from "./useDebouncedCallback";

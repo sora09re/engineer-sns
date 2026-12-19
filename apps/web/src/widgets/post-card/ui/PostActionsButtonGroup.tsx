@@ -1,5 +1,3 @@
-import { Link } from "@tanstack/solid-router";
-
 import type { PostView } from "@/shared/api";
 import { notifyMutation } from "@/shared/lib";
 import { IconMessageCircle, IconThumbUp, Tooltip } from "@/shared/ui";
@@ -35,15 +33,14 @@ export const PostActionsButtonGroup = (props: PostActionsButtonGroupProps) => {
 	return (
 		<div class="flex items-center gap-10">
 			<Tooltip label="コメント" position="bottom">
-				<Link
-					to="/posts/$postId"
-					params={{ postId: props.post.id }}
+				<a
+					href={`/posts/${props.post.id}`}
 					aria-label="コメント"
 					class="flex items-center gap-3 text-bright hover:text-blue-6"
 				>
 					<IconMessageCircle size="1.2rem" />
 					<span>{props.post.commentCount}</span>
-				</Link>
+				</a>
 			</Tooltip>
 			<Tooltip label={likeLabel()} position="bottom">
 				<button

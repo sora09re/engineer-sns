@@ -1,3 +1,3 @@
-export const pageTitle = (title: string) => {
-	return { meta: [{ title: `${title} | Engineer-SNS` }] };
+export const pageTitle = (title?: string) => {
+	return title ? `${title} | Engineer-SNS` : "Engineer-SNS";
 };

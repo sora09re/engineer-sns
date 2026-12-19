@@ -1,13 +1,7 @@
 import { render, screen } from "@solidjs/testing-library";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/solid-query";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/solid-router";
 import userEvent from "@testing-library/user-event";
+import { Errored, Loading } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { ApiError } from "../api/response";
@@ -29,18 +23,15 @@ const setup = (failure: Error) => {
 		}));
 		return <p>{query.data}</p>;
 	};
-	const rootRoute = createRootRoute();
-	const pageRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Page });
-	const router = createRouter({
-		routeTree: rootRoute.addChildren([pageRoute]),
-		defaultErrorComponent: ErrorView,
-		history: createMemoryHistory({ initialEntries: ["/"] }),
-	});
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	vi.spyOn(console, "warn").mockImplementation(() => {});
 	render(() => (
 		<QueryClientProvider client={queryClient}>
-			<RouterProvider router={router} />
+			<Errored fallback={(err, reset) => <ErrorView error={err()} reset={reset} />}>
+				<Loading fallback={<p>読み込み中</p>}>
+					<Page />
+				</Loading>
+			</Errored>
 		</QueryClientProvider>
 	));
 	return {

@@ -1,17 +1,9 @@
 import { render, screen } from "@solidjs/testing-library";
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
-import {
-	createMemoryHistory,
-	createRootRouteWithContext,
-	createRoute,
-	createRouter,
-	Outlet,
-	RouterProvider,
-} from "@tanstack/solid-router";
-import type { Accessor } from "solid-js";
+import { type Accessor, Errored, Loading } from "solid-js";
 import { describe, expect, it } from "vite-plus/test";
 
-import { defineDetailQuery } from "./detail-query";
+import { defineDetailQuery, NotFoundError } from "./detail-query";
 
 const response = (status: number, body: unknown) => {
 	return { ok: status < 400, status, json: async () => body as { name: string } };
@@ -38,31 +30,17 @@ const setup = (initial: Record<string, { name: string } | "broken" | undefined>)
 	});
 
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-		component: () => (
-			<>
-				<p>layout</p>
-				<Outlet />
-			</>
-		),
-		notFoundComponent: () => <p>見つかりません</p>,
-	});
-	const itemRoute = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/items/$id",
-		loader: ({ context, params }) => itemDetail.load(context.queryClient, params.id),
-		component: () => <DataPage id={() => "1"} itemDetail={itemDetail} />,
-	});
-	const router = createRouter({
-		routeTree: rootRoute.addChildren([itemRoute]),
-		context: { queryClient },
-		defaultErrorComponent: () => <p>エラー</p>,
-		history: createMemoryHistory({ initialEntries: ["/items/1"] }),
-	});
 
 	render(() => (
 		<QueryClientProvider client={queryClient}>
-			<RouterProvider router={router} />
+			<Errored
+				fallback={(err) => (err() instanceof NotFoundError ? <p>見つかりません</p> : <p>エラー</p>)}
+			>
+				<Loading fallback={<p>読み込み中</p>}>
+					<p>layout</p>
+					<DataPage id={() => "1"} itemDetail={itemDetail} />
+				</Loading>
+			</Errored>
 		</QueryClientProvider>
 	));
 

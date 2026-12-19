@@ -1,9 +1,4 @@
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/solid-router";
+import { createRouter, memoryHistory } from "@solidjs/router";
 import { screen, waitFor, within } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -16,24 +11,28 @@ vi.mock("@/shared/api/http", () => import("@/shared/testing"));
 const post = makePost({ canDelete: true, content: "本文" });
 
 const setup = () => {
-	const router = createRouter({
-		routeTree: createRootRoute({ component: () => <Post post={post} /> }),
-		history: createMemoryHistory({ initialEntries: ["/"] }),
+	const history = memoryHistory("/");
+	const Router = createRouter({
+		routes: [
+			{ path: "/", component: () => <Post post={post} /> },
+			{ path: "/posts/:postId", component: () => <p>詳細</p> },
+		],
+		history,
 	});
-	return { router, ...renderWithApp(() => <RouterProvider router={router} />) };
+	return { history, ...renderWithApp(() => <Router />) };
 };
 
 describe("Post", () => {
 	it("本文を押すと投稿の詳細へ移る", async () => {
-		const { router, user } = setup();
+		const { history, user } = setup();
 
 		await user.click(await screen.findByText("本文"));
 
-		await waitFor(() => expect(router.state.location.pathname).toBe(`/posts/${post.id}`));
+		await waitFor(() => expect(history.get()).toBe(`/posts/${post.id}`));
 	});
 
 	it("メニューと削除の確認の中を押しても、投稿の詳細へ移らない", async () => {
-		const { router, user } = setup();
+		const { history, user } = setup();
 
 		await user.click(await screen.findByRole("button", { name: "投稿メニュー" }));
 		await user.click(screen.getByRole("menu"));
@@ -43,6 +42,6 @@ describe("Post", () => {
 		await user.click(dialog);
 
 		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-		expect(router.state.location.pathname).toBe("/");
+		expect(history.get()).toBe("/");
 	});
 });

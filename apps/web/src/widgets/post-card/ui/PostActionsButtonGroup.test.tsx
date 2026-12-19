@@ -1,10 +1,4 @@
 import { useQuery } from "@tanstack/solid-query";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/solid-router";
 import { screen, waitFor } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -35,20 +29,12 @@ const StalledRefetch = (props: { post: PostView }) => {
 
 const setup = (target: PostView = post) => {
 	fetched = false;
-	const router = createRouter({
-		routeTree: createRootRoute({
-			component: () => {
-				return (
-					<>
-						<StalledRefetch post={target} />
-						<PostActionsButtonGroup post={target} />
-					</>
-				);
-			},
-		}),
-		history: createMemoryHistory({ initialEntries: ["/"] }),
-	});
-	return renderWithApp(() => <RouterProvider router={router} />);
+	return renderWithApp(() => (
+		<>
+			<StalledRefetch post={target} />
+			<PostActionsButtonGroup post={target} />
+		</>
+	));
 };
 
 describe("PostActionsButtonGroup", () => {

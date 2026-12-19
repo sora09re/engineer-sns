@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/solid-router";
+import { useNavigate } from "@solidjs/router";
 
 import { UserValuesForm, type UserValuesSubmission } from "@/features/user-values-form";
 import { useCreateCurrentUser } from "../api/useCreateCurrentUser";
@@ -16,7 +16,7 @@ export const NewUserForm = (props: NewUserFormProps) => {
 	const handleSubmit = async (submission: UserValuesSubmission) => {
 		const notice = { label: "ユーザー登録", report: "failure" } as const;
 		if (await notifyMutation(createUser, submission, notice)) {
-			await navigate({ to: "/" });
+			navigate("/");
 		}
 	};
 

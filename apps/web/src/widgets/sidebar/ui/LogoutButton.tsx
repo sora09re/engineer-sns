@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/solid-router";
+import { useNavigate } from "@solidjs/router";
 import { createSignal } from "solid-js";
 
 import { errorNotification, notifications } from "@/shared/lib";
@@ -14,7 +14,7 @@ export const LogoutButton = () => {
 		setIsPending(true);
 		try {
 			await signOut();
-			await navigate({ to: "/auth/signin" });
+			navigate("/auth/signin");
 		} catch {
 			setIsPending(false);
 			notifications.show({

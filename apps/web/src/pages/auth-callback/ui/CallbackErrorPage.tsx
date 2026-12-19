@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/solid-router";
 import { Show } from "solid-js";
 
 import { buttonClass, FullScreenCenter } from "@/shared/ui";
@@ -15,9 +14,9 @@ export const CallbackErrorPage = (props: CallbackErrorPageProps) => {
 				<Show when={props.errorDescription}>
 					<p class="text-sm text-dimmed">{props.errorDescription}</p>
 				</Show>
-				<Link to="/auth/signin" class={buttonClass({ variant: "outline" })}>
+				<a href="/auth/signin" class={buttonClass({ variant: "outline" })}>
 					ログインページへ戻る
-				</Link>
+				</a>
 			</div>
 		</FullScreenCenter>
 	);

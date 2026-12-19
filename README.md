@@ -20,7 +20,7 @@ https://engineer-sns.vercel.app/
 # 使用技術 / ツール
 
 - Solid 2 + Vite (Vite+)
-- TanStack Router / TanStack Query
+- Solid Router / TanStack Query
 - TypeScript
 - Tailwind CSS
 - Hono（API サーバー） / Drizzle ORM

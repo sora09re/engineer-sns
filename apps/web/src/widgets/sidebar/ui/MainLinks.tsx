@@ -1,5 +1,4 @@
 import type { JSX } from "@solidjs/web";
-import { Link } from "@tanstack/solid-router";
 
 import { IconHome2, IconSearch, IconUserCircle } from "@/shared/ui";
 
@@ -24,18 +23,18 @@ const MainLinkContent = (props: MainLinkContentProps) => {
 export const MainLinks = (props: MainLinksProps) => {
 	return (
 		<div>
-			<Link to="/" class="block">
+			<a href="/" class="block">
 				<MainLinkContent icon={<IconHome2 size="2.0rem" stroke={1.5} />} label="ホーム" />
-			</Link>
-			<Link to="/search" class="block">
+			</a>
+			<a href="/search" class="block">
 				<MainLinkContent icon={<IconSearch size="2.0rem" stroke={1.5} />} label="検索" />
-			</Link>
-			<Link to="/profile/$userId" params={{ userId: props.currentUserId }} class="block">
+			</a>
+			<a href={`/profile/${props.currentUserId}`} class="block">
 				<MainLinkContent
 					icon={<IconUserCircle size="2.0rem" stroke={1.5} />}
 					label="プロフィール"
 				/>
-			</Link>
+			</a>
 		</div>
 	);
 };
