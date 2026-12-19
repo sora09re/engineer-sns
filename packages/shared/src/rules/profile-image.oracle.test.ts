@@ -7,6 +7,7 @@ type History = { contentType: string; size: number };
 
 const MAX = 3 * 1024 * 1024;
 const supported = ["image/gif", "image/jpeg", "image/png", "image/webp"];
+const supportedAt = (n: number) => supported[n % supported.length] ?? "image/gif";
 
 const contentType = fc.oneof(
 	{ arbitrary: fc.constantFrom(...supported), weight: 3 },
@@ -66,12 +67,12 @@ oracleProperty({
 			{
 				name: "上限ちょうど",
 				enters: [accepted],
-				build: (h): History => ({ contentType: supported[h.size % 4], size: MAX }),
+				build: (h): History => ({ contentType: supportedAt(h.size), size: MAX }),
 			},
 			{
 				name: "上限を 1 バイト超える",
 				enters: [sizeError],
-				build: (h): History => ({ contentType: supported[h.size % 4], size: MAX + 1 }),
+				build: (h): History => ({ contentType: supportedAt(h.size), size: MAX + 1 }),
 			},
 			{
 				name: "大きすぎて形式も違う",

@@ -34,7 +34,7 @@ const filled = fc
 		(parts) => parts.join(""),
 		(value) => {
 			if (typeof value !== "string" || value.length === 0) throw new Error("not a filled value");
-			return ["", value[0], value.slice(1), ""];
+			return ["", value.slice(0, 1), value.slice(1), ""];
 		},
 	);
 const required = fc.option(fc.oneof(space, filled), { nil: undefined });

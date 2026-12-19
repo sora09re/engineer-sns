@@ -76,6 +76,12 @@ const clean = () => {
 
 export const notifications = { show, hide, promise, clean };
 
+export const publicNotifications: {
+	show: (data: Omit<NotificationData, "loading">) => string;
+	hide: (id: string) => void;
+	clean: () => void;
+} = { show, hide, clean };
+
 const subscribe = (listener: () => void) => {
 	listeners.add(listener);
 	return () => {

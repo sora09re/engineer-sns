@@ -76,8 +76,10 @@ oracleProperty({
 			differs("parts", "segments", shape(parts), shape(expected)) ??
 			parts.reduce<ReturnType<typeof differs>>((found, part, index) => {
 				if (found) return found;
-				const raw = expected[index].raw;
-				const fits = part.type === "text" ? part.content === raw : raw.endsWith(part.content);
+				const raw = expected[index]?.raw;
+				const fits =
+					raw !== undefined &&
+					(part.type === "text" ? part.content === raw : raw.endsWith(part.content));
 				return fits ? undefined : differs("parts", "segments", part.content, raw);
 			}, undefined) ??
 			pass

@@ -25,6 +25,9 @@ export const Tabs = <V extends string>({ value, onChange, tabs }: TabsProps<V>) 
 		}
 		const index = tabs.findIndex((tab) => tab.value === value);
 		const next = tabs[(index + step + tabs.length) % tabs.length];
+		if (!next) {
+			return;
+		}
 		onChange(next.value);
 		document.getElementById(tabId(next.value))?.focus();
 	};
