@@ -42,15 +42,17 @@ describe("ログイン済みのロール（authenticated）からテーブルに
 	};
 
 	test.each(
-		tables.flatMap((table) => Object.keys(operations).map((operation) => [table, operation])),
-	)("%s を %s できない", async (table, operation) => {
+		tables.flatMap((table) => {
+			return Object.entries(operations).map(([operation, queryOf]) => {
+				return { table, operation, queryOf };
+			});
+		}),
+	)("$table を $operation できない", async ({ table, queryOf }) => {
 		await withRollback(async (db) => {
 			const accountId = await createAccount(db, "direct@example.com");
 
-			const query = operations[operation as keyof typeof operations](table!);
-
-			expect(await errorMessageOf(asAuthenticated(db, accountId, query))).toBe(
-				permissionDenied(table!),
+			expect(await errorMessageOf(asAuthenticated(db, accountId, queryOf(table)))).toBe(
+				permissionDenied(table),
 			);
 		});
 	});
