@@ -7,23 +7,33 @@ export type Account = {
 	avatarUrl?: string;
 };
 
+const asString = (value: unknown) => (typeof value === "string" ? value : undefined);
+
 export const getSignedInAccount = async (): Promise<Account | null> => {
 	const {
 		data: { session },
+		error,
 	} = await supabase.auth.getSession();
 
+	if (error) {
+		throw error;
+	}
 	if (!session) {
 		return null;
 	}
 
 	const { user } = session;
-	const metadata = user.user_metadata as Record<string, string | undefined>;
+	const metadata: unknown = user.user_metadata;
+	const field = (key: string) =>
+		typeof metadata === "object" && metadata !== null && key in metadata
+			? asString(Reflect.get(metadata, key))
+			: undefined;
 
 	return {
 		id: user.id,
-		avatarUrl: metadata.avatar_url,
+		avatarUrl: field("avatar_url"),
 		email: user.email,
-		name: metadata.full_name ?? metadata.name ?? metadata.user_name,
+		name: field("full_name") ?? field("name") ?? field("user_name"),
 	};
 };
 
