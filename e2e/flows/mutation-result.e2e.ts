@@ -1,5 +1,3 @@
-import { setTimeout } from "node:timers/promises";
-
 import { expect, notification, postCard, test } from "../support/test";
 
 test("プロフィールの編集で使われているユーザーネームにすると、API の理由が表示されて閉じない", async ({
@@ -73,10 +71,13 @@ test("投稿のモーダルを閉じて開き直したあとに前の投稿が�
 
 	await open.click();
 	await expect(dialog).toBeVisible();
+	const draft = `開き直したあとの下書き ${crypto.randomUUID().slice(0, 8)}`;
+	const textbox = dialog.getByPlaceholder("今どうしてる？");
+	await textbox.fill(draft);
 	release();
 
 	await expect(notification(screen, "投稿に成功しました！")).toBeVisible();
 	await expect(postCard(screen, content)).toBeVisible();
-	await setTimeout(500);
 	await expect(dialog).toBeVisible();
+	await expect(textbox).toHaveValue(draft);
 });
